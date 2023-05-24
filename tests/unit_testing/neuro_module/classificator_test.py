@@ -1,4 +1,5 @@
 import pytest
+from data.classificator_data import empty_str, correct_str
 
 class TestClassificator:
     # int входная последовательность
