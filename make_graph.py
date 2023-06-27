@@ -1,62 +1,62 @@
 import json
 import copy
+import pprint
 
-config_path = 'configs/classifier_old.json'
-
-graph = {}
-cnt = 0
-
-# id : node
-lst_node = {}
+CONFIG_PATH = 'configs/classifier_old.json'
 
 
-def dfs(node):
-    global cnt
-    print('dfs', node['class_name'], node['id'])
+class Node:
+    def __init__(self, id = None, text = None, 
+                  buttoms = None, input_tupe = None, node_type = None,
+                  class_name = None, parent_id = None):
+        self.id = id
+        self.text = text
+        self.buttoms = buttoms
+        self.input_tupe = input_tupe
+        self.node_type = node_type
+        self.class_name = class_name
+        
+        if not parent_id is None:
+            self.parent_id = parent_id
+        else:
+            self.parent_id = -1
 
-    for name, content in node['buttoms'].items():
-        print('dfs buttoms names', name)
-        print('content', content, '\n\n')
+    def __repr__(self):
+        id = str(self.id) if not self.id is None else 'None'
+        class_name = str(self.class_name) if not self.class_name is None else 'None'
+        return 'Node(id=' + id + ', class_name=' + class_name + ')'
+
+
+def dfs(node, graph, id):
+    # print('dfs', f'{node.class_name=}', f'{node.id=}')
+
+    for name, content in node.buttoms.items():
+        # print('dfs buttoms names', name)
         
         if content['node_type'] == 'SKIP':
-            cur_node = {
-                        'id' : cnt,
-                        'node_type' : content['node_type'],
-                        'parent' : node['id'],
-                        'class_name' : name
-                        }
+            cur_node = Node(id = id, parent_id = node.id, class_name = name) 
+
         else:
-            cur_node = {
-                        'id' : cnt,
-                        'text' : content['text'],
-                        'buttoms' : content['buttoms'],
-                        'input_type' : content['input_type'],
-                        'node_type' : content['node_type'],
-                        'parent' : node['id'],
-                        'class_name' : name
-                        }
-        
-        cur_node = copy.deepcopy(cur_node)
-        lst_node[cnt] = cur_node
+            cur_node = Node(id, content['text'], content['buttoms'], content['input_type'], 
+                            content['node_type'], name, node.id) 
 
-        if not node['id'] in graph.keys():
-            graph[node['id']] = [cnt]
+        id += 1
+
+        if not node in graph.keys():
+            graph[node] = [cur_node]
         else:
-            graph[node['id']].append(cnt)
+            graph[node].append(cur_node)
 
-        cnt += 1
-
-        print('ok node')
-
-        if cur_node['node_type'] != 'SKIP' and\
-            type(cur_node['buttoms']) is dict:
-            dfs(cur_node)
+        if cur_node.node_type != 'SKIP' and\
+            type(cur_node.buttoms) is dict:
+            graph, id = dfs(cur_node, graph, id)
         
-        if cur_node['node_type'] != 'SKIP' and\
-            type(cur_node['buttoms']) is list:
-            for tmp_node in cur_node['buttoms']:
+        if cur_node.node_type != 'SKIP' and\
+            type(cur_node.buttoms) is list:
+            for tmp_node in cur_node.buttoms:
                 if type(tmp_node) is dict:
-                    dfs(tmp_node)
+                    graph, id = dfs(tmp_node, graph, id)
+    return graph, id
 
 
 def make_graph(config_path):
@@ -66,21 +66,20 @@ def make_graph(config_path):
 
     json_dct  = sheme['main_classes']
     
-    global cnt
-    node = {
-        'id' : cnt,
-        'text' : json_dct['text'],
-        'buttoms' : json_dct['buttoms'],
-        'input_type' : json_dct['input_type'],
-        'node_type' : json_dct['node_type'],
-        'parent' : -1,
-        'class_name' : 'main_classes'
+    id = 0
+    node = Node(id, json_dct['text'], json_dct['buttoms'], 
+                json_dct['input_type'], json_dct['node_type'], 
+                'main_classes', -1)
+
+    id += 1
+    graph = {
+        node : []
     }
+    graph, _ = dfs(node, graph, id)
 
-    print('make_graph', 'main_classes', cnt)
-    lst_node[cnt] = node
-    cnt += 1
-    dfs(node)
+    return graph
 
 
-make_graph(config_path)
+# graph = make_graph(CONFIG_PATH)
+
+# pprint.pprint(graph)

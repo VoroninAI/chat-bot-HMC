@@ -4,55 +4,6 @@ import json
 import copy
 
 bot = telebot.TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')
-config_path = 'configs/classifier.json'
-
-# id : node
-graph = {}
-cnt = 0
-lst_node = {}
-
-def dfs(node, parent_id):
-    
-    for name, content in node['buttoms']:
-        cur_node = {
-                        'id' : cnt,
-                        'text' : content['text'],
-                        'buttoms' : content['buttoms'],
-                        'type' : content['type'],
-                        'parent' : parent_id,
-                        'class_name' : name
-                    }
-        cur_node = copy.deepcopy(cur_node)
-        lst_node[cnt] = cur_node
-
-        if graph[parent_id] is None:
-            graph[parent_id] = [cnt]
-        else:
-            graph[parent_id].append(cnt)
-
-        cnt += 1
-
-
-def make_graph(config_path):
-    f = open(config_path)
-    sheme = json.load(f)
-
-    json_dct  = sheme['main_classes']
-    
-    node = {
-        'id' : cnt,
-        'text' : json_dct['text'],
-        'buttoms' : json_dct['buttoms'],
-        'type' : json_dct['type'],
-        'parent' : -1,
-        'class_name' : 'main_classes'
-    }
-
-    lst_node[cnt] = node
-    cnt += 1
-    dfs(node, cnt)
-
-
 
 
 # Функция, обрабатывающая команду /start храним информацию о пользователе
