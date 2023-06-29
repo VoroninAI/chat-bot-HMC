@@ -8,8 +8,8 @@ def show_net(graph):
     nt = Network(
         height="900px",
         width="100%",
-        bgcolor="#222222",
-        font_color="white",
+        bgcolor="#FFFFFF",
+        font_color="black",
         notebook=True,
     )
     nt.barnes_hut()
@@ -23,18 +23,24 @@ def show_graph(dict_graph):
     net_graph = nx.Graph()
 
     for parent_node, edges in dict_graph.items():
-        parent_text = parent_node.class_name + "\n" + str(parent_node.id)
-        net_graph.add_node(parent_node.id, label=parent_text, size=10)
+        if not lst_nodes[parent_node].text is None:
+            parent_text = lst_nodes[parent_node].class_name + "\n" + str(lst_nodes[parent_node].id) #+ lst_nodes[parent_node].text
+        else:
+            parent_text = lst_nodes[parent_node].class_name
+        net_graph.add_node(parent_node, label=parent_text, size=9, mass=1)
 
         for cur_node in edges:
-            cur_text = cur_node.class_name + "\n" + str(cur_node.id)
-            net_graph.add_node(cur_node.id, label=cur_text, size=10)
-            net_graph.add_edge(parent_node.id, cur_node.id, physics=True)
+            if not lst_nodes[cur_node].text is None:
+                cur_text = lst_nodes[cur_node].class_name + "\n" + str(lst_nodes[cur_node].id) # + lst_nodes[cur_node].text
+            else:
+                cur_text = lst_nodes[cur_node].class_name
+            net_graph.add_node(cur_node, label=cur_text, size=9, mass=1)
+            net_graph.add_edge(parent_node, cur_node, physics=True)
 
     return show_net(net_graph)
 
 
-graph = make_graph("configs/classifier_old.json")
+graph, lst_nodes = make_graph("configs/classifier_old.json")
 
 pprint.pprint(graph)
 

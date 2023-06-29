@@ -1,67 +1,76 @@
 import telebot
 from telebot import types
-import json
-import copy
+from make_graph import make_graph
 
 bot = telebot.TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')
+graph, lst_nodes = make_graph('configs/classifier_old.json')
+
+last_class = 0
 
 
-# Функция, обрабатывающая команду /start храним информацию о пользователе
 @bot.message_handler(commands=['start'])
 def start(message):
-    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+    markup = types.ReplyKeyboardMarkup()
 
-    for name, _ in sheme['main_classes']['buttoms']:
-        btn = types.KeyboardButton(name)
+    start_node_id = 0
+    
+    # вывод первого уровня классов
+    for cur_node_id in graph[start_node_id]:
+        buttom_text = lst_nodes[cur_node_id].class_name
+        btn = types.KeyboardButton(buttom_text)
         markup.add(btn)
     
-    bot.send_message(message.from_user.id, BOT_DESCRIPTION, reply_markup=markup)
+    # вывод приветственного сообщения
+    bot.send_message(message.from_user.id, lst_nodes[start_node_id].text, reply_markup=markup)
 
 
-# Получение сообщений от пользователя
-@bot.message_handler(content_types=["text"])
-def handle_text(message):
+@bot.message_handler(content_types=['text'])
+def get_text_messages(message):
+    cur_node = None
+    global last_class
 
-    was_classified = False
-    print(2)
-    for name, _ in DCT:
-        if name == message.text:
-            DCT = DCT[name]
-            was_classified = True
-            break
+    # обработка кнопки назад
+    if message.text == 'Назад':
+        # получаем id предыдущей кнопки
+        parent_id = lst_nodes[last_class].parent_id
 
-    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-    for name, _ in DCT:
-        btn = types.KeyboardButton(name)
-        markup.add(btn)
+        if  parent_id != -1:
+            cur_node = lst_nodes[lst_nodes[last_class].parent_id]
+        else:
+            cur_node = lst_nodes[0]
+    else:
+        # поиск выбранного класса в графе
+        for key in graph.keys():
+            if lst_nodes[key].class_name == message.text:
+                cur_node = lst_nodes[key]
+                break
     
-    bot.send_message(message.from_user.id, DCT['text'], reply_markup=markup)
+    #создание новых кнопок
+    markup = types.ReplyKeyboardMarkup()
+    
+    # если вершина не была найдена в ключах графа, 
+    # значит она терминальная, 
+    # обрабатываем такие вершины отдельно
+    if cur_node == None:
+        for _, node in lst_nodes.items():
+            if node.class_name == message.text:
+                text_class = node.class_name
+                break
+        btn = types.KeyboardButton('Назад')
+        markup.add(btn)
+        bot.send_message(message.chat.id, f'Класс вопроса {text_class}')
 
-    if was_classified:
-        bot.send_message(message.chat.id, 'Здесь будет происходить классификация текста')
+    else:
+        # 
+        markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+        for buttom_name in cur_node.buttoms:
+            btn = types.KeyboardButton(buttom_name)
+            last_class = cur_node.id
+            markup.add(btn)
+        
+        btn = types.KeyboardButton('Назад')
+        markup.add(btn)
+        bot.send_message(message.chat.id, cur_node.text, reply_markup=markup)
 
 
-# @bot.message_handler(content_types=['text'])
-# def get_text_messages(message):
-
-#     if message.text == '👋 Поздороваться':
-#         markup = types.ReplyKeyboardMarkup(resize_keyboard=True) #создание новых кнопок
-#         btn1 = types.KeyboardButton('Как стать автором на Хабре?')
-#         btn2 = types.KeyboardButton('Правила сайта')
-#         btn3 = types.KeyboardButton('Советы по оформлению публикации')
-#         markup.add(btn1, btn2, btn3)
-#         bot.send_message(message.from_user.id, '❓ Задайте интересующий вас вопрос', reply_markup=markup) #ответ бота
-
-
-#     elif message.text == 'Как стать автором на Хабре?':
-#         bot.send_message(message.from_user.id, 'Вы пишете первый пост, его проверяют модераторы, и, если всё хорошо, отправляют в основную ленту Хабра, где он набирает просмотры, комментарии и рейтинг. В дальнейшем премодерация уже не понадобится. Если с постом что-то не так, вас попросят его доработать.\n \nПолный текст можно прочитать по ' + '[ссылке](https://habr.com/ru/sandbox/start/)', parse_mode='Markdown')
-
-#     elif message.text == 'Правила сайта':
-#         bot.send_message(message.from_user.id, 'Прочитать правила сайта вы можете по ' + '[ссылке](https://habr.com/ru/docs/help/rules/)', parse_mode='Markdown')
-
-#     elif message.text == 'Советы по оформлению публикации':
-#         bot.send_message(message.from_user.id, 'Подробно про советы по оформлению публикаций прочитать по ' + '[ссылке](https://habr.com/ru/docs/companies/design/)', parse_mode='Markdown')
-
-
-#обязательная для работы бота часть
-bot.polling(none_stop=True, interval=0) 
+bot.polling(none_stop=True, interval=0)
