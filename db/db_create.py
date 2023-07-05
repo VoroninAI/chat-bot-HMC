@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from sqlalchemy import create_engine, Column, Integer, String, DateTime
+from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -15,15 +15,18 @@ url = URL.create(
 
 DeclarativeBase = declarative_base()
 
-class User_info(DeclarativeBase):
+class User_info_tabel(DeclarativeBase):
     __tablename__ = 'user_information'
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    # user_id = Column('user_id', Integer)
+    user_id = Column('user_id', Integer)
     last_buttom = Column('last_buttom', String)
+    phone_number = Column('phone_number', String)
 
     def __repr__(self):
-        return "{}".format(self.user_id)
+        return "user_id={}, last_buttom={}, phone_number={}".format(self.user_id, 
+                                                                    self.last_buttom, 
+                                                                    self.phone_number)
 
 
 def main():
@@ -38,16 +41,15 @@ def main():
     session = Session()
 
     # Создаем новую запись.
-    new_post = User_info(last_buttom='start')
+    new_post = User_info_tabel(user_id = 1, last_buttom='start')
     
     # Добавляем запись
     session.add(new_post)
     
-    #Благодаря этой строчке мы добавляем данные а таблицу
+    #Добавляем данные а таблицу
     session.commit()
     
-    # #А теперь попробуем вывести все записи, которые есть в нашей таблице
-    # for post in session.query(User_info):
+    # for post in session.query(User_info_tabel):
     #     print(post)
 
 if __name__ == "__main__":

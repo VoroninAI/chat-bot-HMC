@@ -9,3 +9,5 @@ services:
     environment:
       POSTGRES_PASSWORD: postgres
     image: postgres
+
+

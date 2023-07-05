@@ -1,27 +1,59 @@
-# import psycopg2
 from sqlalchemy import create_engine
-
-engine = create_engine("postgresql+psycopg2://postgres:postgres@localhost/db_chatbot")
-engine.connect()
-# print(engine)
-
-
-# host = '127.0.0.1'
-# user = 'postrges'
-# password = 'qwerty'
-# db_name = 'bot_users'
+from sqlalchemy.engine.url import URL
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from db_create import User_info_tabel
 
 
-# try:
-#     connection = psycopg2.connect(host=host, user=user, password=password, database=db_name)
+class DB:
+    def __init__(self):
+        self.DB_URL = URL.create(
+            drivername="postgresql",
+            username="postgres",
+            password='postgres',
+            port='5433',
+            host="localhost",
+            database="postgres"
+        )
+        try:
+            self.session = self.connect()
+        except:
+            print('db connection failed')
 
-#     with connection.cursor() as cursor:
-#         cursor.execute("SELECT version();")
+    def connect(self):
+        #Создаем объект Engine, который будет использоваться объектами ниже для связи с БД
+        engine = create_engine(self.DB_URL)
+        
+        # Создаем фабрику для создания экземпляров Session. Для создания фабрики в аргументе 
+        # bind передаем объект engine
+        Session = sessionmaker(bind=engine)
+        # Создаем объект сессии из вышесозданной фабрики  
+        session = Session()
+        return session
 
-# except Exception as _ex:
-#     print('[INFO] Error while working with PostgresSQL', _ex)
-# finally:
-#     if connection:
-#         # cursor.close()
-#         connection.close()
-#         print('[INFO] PostgresSQL connrction closed')
+
+    def write_row(self, user_id, last_buttom):
+        # Создаем новую запись.
+        new_post = User_info_tabel(user_id = user_id, last_buttom=last_buttom)
+        
+        # Добавляем запись
+        self.session.add(new_post)
+        
+        #Добавляем данные а таблицу
+        self.session.commit()
+
+
+    def update_last_buttom(self, user_id, new_buttom):
+        self.session.query(User_info_tabel).\
+        filter(User_info_tabel.user_id == user_id).\
+        update({'last_buttom': new_buttom})
+        self.session.commit()
+
+
+    def get_last_buttom_id(self, user_id):
+        stmt = self.session.query(User_info_tabel).filter(User_info_tabel.user_id == user_id).first()
+        return int(stmt.last_buttom)
+
+    def print_db(self) -> str:
+        for row in self.session.query(User_info_tabel):
+            print(row)
