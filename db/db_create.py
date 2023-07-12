@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from sqlalchemy import create_engine, Column, Integer, String, DateTime, Boolean
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, Boolean, ForeignKey
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
@@ -14,22 +14,6 @@ url = URL.create(
 )
 
 DeclarativeBase = declarative_base()
-
-class Session_info_tabel(DeclarativeBase):
-    __tablename__ = 'session_info'
-
-    session_id        = Column(Integer, primary_key=True, autoincrement=True)
-    start_time        = Column('start_time', DateTime)
-    last_message_time = Column('last_message_time', DateTime)
-    is_end            = Column('is_end', Boolean)
-    last_message_id   = Column('last_message_id', Integer, foreign_keys='Message_history_tabel.message_id')
-    user_id           = Column('user_id', Integer, foreign_keys='User_info_tabel.user_id')
-
-    def __repr__(self):
-        return "(session_id={}, last_message_time={}, is_end={}, \
-            last_message_id={}, user_id={})"\
-            .format(self.session_id, self.start_time, self.last_message_time,
-                    self.is_end, self.last_message_id, self.user_id)
 
 
 class User_info_tabel(DeclarativeBase):
@@ -55,23 +39,40 @@ class User_info_tabel(DeclarativeBase):
                     self.apartment, self.floor, self.entrance)
 
 
-class Message_history_tabel(DeclarativeBase):
-    __tablename__ = 'user_info'
+class Session_info_tabel(DeclarativeBase):
+    __tablename__ = 'session_info'
 
-    message_id   = Column('message_id', Integer, primary_key=True)
-    message_text = Column('message', String)
-    time         = Column('time', String)
-    session_id   = Column('session_id', String, foreign_keys='Session_info_tabel.session_id')
-    street       = Column('street', String)
-    house        = Column('house', String)
-    entrance     = Column('entrance', String)
-    floor        = Column('floor', String)
-    apartment    = Column('apartment', Integer)
-    person       = Column('person', Integer)
-    words        = Column('words', Integer)
+    session_id        = Column(Integer, primary_key=True, autoincrement=True)
+    start_time        = Column('start_time', DateTime)
+    last_message_time = Column('last_message_time', DateTime)
+    is_end            = Column('is_end', Boolean)
+    # last_message_id   = Column('last_message_id', Integer, ForeignKey(Message_history_tabel.message_id))
+    user_id           = Column('user_id', Integer, ForeignKey(User_info_tabel.user_id))
 
     def __repr__(self):
-        return "{}".format(self.user_id)
+        return "(session_id={}, last_message_time={}, is_end={}, user_id={})"\
+            .format(self.session_id, self.start_time, self.last_message_time,
+                    self.is_end, self.user_id)
+
+
+class Message_history_tabel(DeclarativeBase):
+    __tablename__ = 'message_history'
+
+    message_id     = Column('message_id', Integer, primary_key=True)
+    message_text   = Column('message', String)
+    last_buttom_id = Column('last_buttom_id', Integer)
+    time           = Column('time', String)
+    session_id     = Column('session_id', Integer, ForeignKey(Session_info_tabel.session_id))
+    street         = Column('street', String)
+    house          = Column('house', String)
+    entrance       = Column('entrance', String)
+    floor          = Column('floor', String)
+    apartment      = Column('apartment', Integer)
+    person         = Column('person', Integer)
+    words          = Column('words', Integer)
+
+    def __repr__(self):
+        return "{}".format(self.message_id)
 
 
 def main():
