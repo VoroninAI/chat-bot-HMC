@@ -65,9 +65,9 @@ class CRUD_session_info:
                            .filter(self.model.user_id == user_id,
                                    self.model.is_end  == False) \
                            .first()     
-      
-        if session_id is not None:
-            session_id = int(session_id.session_id)
+
+            if session_id is not None:
+                session_id = int(session_id.session_id)
         # else:
         #     raise ProgrammingError('session not found')
         

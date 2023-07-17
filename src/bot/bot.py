@@ -3,7 +3,7 @@ from telebot import types
 from make_graph import make_graph
 from datetime import datetime
 import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\db')
+sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL

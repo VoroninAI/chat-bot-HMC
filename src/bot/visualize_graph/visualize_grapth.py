@@ -1,7 +1,7 @@
 import pprint
 import networkx as nx
 from pyvis.network import Network
-from make_graph import make_graph
+from src.make_graph import make_graph
 
 
 def show_net(graph):

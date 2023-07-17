@@ -1,6 +1,6 @@
 import telebot
 from telebot import types
-from make_graph import make_graph
+from src.make_graph import make_graph
 from datetime import datetime
 import sys
 sys.path.insert(0, 'D:\\code\\chatbot\\db')
@@ -10,13 +10,14 @@ from db.db_connect import DB
 
 bot = telebot.TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')
 graph, lst_nodes = make_graph('configs/classifier_old.json')
-INF = 1000
-CNT_BUTTOMS_ON_KEYBOARD = 3
+
 
 
 class Bot:
     def __init__(self):
         bot.polling(none_stop=True, interval=0)
+        INF = 1000
+        CNT_BUTTOMS_ON_KEYBOARD = 3
 
     @bot.message_handler(commands=['start'])
     def start(message : dict):

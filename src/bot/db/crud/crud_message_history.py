@@ -61,8 +61,8 @@ class CRUD_message_history:
                                .order_by(self.model.time.desc()) \
                                .first()
         
-        if last_buttom_id is not None:
-            last_buttom_id = int(last_buttom_id.last_buttom_id)
+            if last_buttom_id is not None:
+                last_buttom_id = int(last_buttom_id.last_buttom_id)
         # else:
         #     raise ProgrammingError('buttom not found')
 
