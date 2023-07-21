@@ -8,7 +8,7 @@ class Message_history_tabel(DeclarativeBase):
 
     message_id     = Column('message_id', Integer, primary_key=True)
     message_text   = Column('message', String)
-    last_buttom_id = Column('last_buttom_id', Integer)
+    last_button_id = Column('last_button_id', Integer)
     time           = Column('time', String)
     session_id     = Column('session_id', Integer, ForeignKey(Session_info_tabel.session_id))
     street         = Column('street', String)

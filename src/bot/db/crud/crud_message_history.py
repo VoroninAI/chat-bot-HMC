@@ -14,7 +14,7 @@ class CRUD_message_history:
             user_id: int,
             message_id: int, 
             message_text: str, 
-            last_buttom_id: int,
+            last_button_id: int,
             time: datetime) -> None:
         """Добавление нового сообщения в историю сообщений пользователя,
         с привязкой к открытой сессии пользователя
@@ -24,7 +24,7 @@ class CRUD_message_history:
             user_id (int): идентификатор пользователя в телеграмме
             message_id (int): идентификатор сообщения в телеграмме
             message_text (str): текст сообщения
-            last_buttom_id (int): id последней нажатой кнопки
+            last_button_id (int): id последней нажатой кнопки
             time (datetime): время сообщения
         """
         # находим id не закрытой сессии по пользователю
@@ -34,13 +34,13 @@ class CRUD_message_history:
         with session.begin() as db:
             new_row = self.model(message_id=message_id, 
                                 message_text=message_text,
-                                last_buttom_id=last_buttom_id,
+                                last_button_id=last_button_id,
                                 time=time, 
                                 session_id=id_open_session)
             db.add(new_row)
 
 
-    def get_last_buttom_id(self,
+    def get_last_button_id(self,
                            session: Session,
                            user_id : int) -> int:
         """Поиск id последней нажатой пользователем кнопки 
@@ -56,17 +56,17 @@ class CRUD_message_history:
         id_open_session = session_info.get_id_open_session(session, user_id)
 
         with session.begin() as db:
-            last_buttom_id = db.query(self.model) \
+            last_button_id = db.query(self.model) \
                                .filter(self.model.session_id == id_open_session) \
                                .order_by(self.model.time.desc()) \
                                .first()
         
-            if last_buttom_id is not None:
-                last_buttom_id = int(last_buttom_id.last_buttom_id)
+            if last_button_id is not None:
+                last_button_id = int(last_button_id.last_button_id)
         # else:
-        #     raise ProgrammingError('buttom not found')
+        #     raise ProgrammingError('button not found')
 
-        return last_buttom_id
+        return last_button_id
 
 
 message_history = CRUD_message_history(Message_history_tabel)

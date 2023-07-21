@@ -9,7 +9,7 @@ class Node:
         self,
         id=None,
         text=None,
-        buttoms=None,
+        buttons=None,
         input_tupe=None,
         node_type=None,
         class_name=None,
@@ -17,7 +17,7 @@ class Node:
     ):
         self.id = id
         self.text = text
-        self.buttoms = buttoms
+        self.buttons = buttons
         self.input_tupe = input_tupe
         self.node_type = node_type
         self.class_name = class_name
@@ -30,19 +30,19 @@ class Node:
     def __repr__(self):
         id = str(self.id) if not self.id is None else 'None'
         class_name = str(self.class_name) if not self.class_name is None else 'None'
-        buttoms = str(self.buttoms) if not self.buttoms is None else 'None'
-        return 'Node(id=' + id + ', class_name=' + class_name + ' buttoms=' + buttoms + ')'
+        buttons = str(self.buttons) if not self.buttons is None else 'None'
+        return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + ')'
 
 
-def make_buttoms(content):
-    buttoms = None
+def make_buttons(content):
+    buttons = None
 
     if type(content) is list:
-        buttoms = content
+        buttons = content
     elif type(content) is dict:
-        buttoms = list(content.keys())
+        buttons = list(content.keys())
     
-    return buttoms
+    return buttons
 
 
 def dfs(node, graph, lst_nodes, id, json_content):
@@ -50,13 +50,13 @@ def dfs(node, graph, lst_nodes, id, json_content):
     # pprint.pprint(graph)
 
     for name, content in json_content.items():
-        # print('dfs buttoms names', name)
+        # print('dfs buttons names', name)
         
         if content['node_type'] == 'SKIP':
             cur_node = Node(id = id, parent_id = node.id, class_name = name, node_type = content['node_type']) 
         else:
-            buttoms = make_buttoms(content['buttoms'])
-            cur_node = Node(id, content['text'], buttoms, content['input_type'], 
+            buttons = make_buttons(content['buttons'])
+            cur_node = Node(id, content['text'], buttons, content['input_type'], 
                             content['node_type'], name, node.id) 
         
         lst_nodes[cur_node.id] = cur_node
@@ -68,14 +68,14 @@ def dfs(node, graph, lst_nodes, id, json_content):
             graph[node.id].append(cur_node.id)
 
         if cur_node.node_type != 'SKIP' and\
-            type(content['buttoms']) is dict:
-            graph, lst_nodes, id = dfs(cur_node, graph, lst_nodes, id, content['buttoms'])
+            type(content['buttons']) is dict:
+            graph, lst_nodes, id = dfs(cur_node, graph, lst_nodes, id, content['buttons'])
         
         if cur_node.node_type != 'SKIP' and\
-            type(content['buttoms']) is list:
-            for tmp_node in content['buttoms']:
+            type(content['buttons']) is list:
+            for tmp_node in content['buttons']:
                 if type(tmp_node) is dict:
-                    graph, lst_nodes, id = dfs(tmp_node, graph, lst_nodes, id, content['buttoms'])
+                    graph, lst_nodes, id = dfs(tmp_node, graph, lst_nodes, id, content['buttons'])
     return graph, lst_nodes, id
 
 
@@ -87,8 +87,8 @@ def make_graph(config_path):
     json_dct = sheme["main_classes"]
 
     id = 0
-    buttoms = make_buttoms(json_dct['buttoms'])
-    node = Node(id, json_dct['text'], buttoms, 
+    buttons = make_buttons(json_dct['buttons'])
+    node = Node(id, json_dct['text'], buttons, 
                 json_dct['input_type'], json_dct['node_type'], 
                 'start', -1)
 
@@ -100,7 +100,7 @@ def make_graph(config_path):
         node.id : []
     }
 
-    graph, lst_nodes, _ = dfs(node, graph, lst_nodes, id, json_dct['buttoms'])
+    graph, lst_nodes, _ = dfs(node, graph, lst_nodes, id, json_dct['buttons'])
 
     return graph, lst_nodes
 
