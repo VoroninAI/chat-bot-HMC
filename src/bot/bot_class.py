@@ -95,21 +95,21 @@ class Bot:
                      cur_cnt_buttons_on_kb=3,
                      add_return_buttun=True):
         
-        # редактировать добавление кнопок
         all_buttons_cnt = cur_cnt_buttons_on_kb
+
+        # выводим кнопку "полный список", если она не была нажата 
+        # и количество кнопок больше допустимого
+        if cur_cnt_buttons_on_kb != self.INF and \
+            cur_cnt_buttons_on_kb < len(buttons):
+            buttons.append(Buttons.full_list_button.value)
+            all_buttons_cnt += 1
+            buttons = buttons[:all_buttons_cnt]
 
         if add_return_buttun:
             buttons.append(Buttons.return_button.value)
             all_buttons_cnt += 1
 
-        # выводим кнопку "полный список", если она не была нажата 
-        # и количество кнопок больше допустимого
-        if cur_cnt_buttons_on_kb != self.INF and \
-            cur_cnt_buttons_on_kb < len(buttons) - 1:
-            buttons.append(Buttons.full_list_button.value)
-            all_buttons_cnt += 1
-            buttons = buttons[:all_buttons_cnt]
-
+        
         markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(*buttons)
         self.bot.send_message(user_id, message_text, reply_markup=markup)
@@ -165,6 +165,7 @@ class Bot:
         cur_node = None
         cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id
+        message_text = message.text
 
         cur_node, cur_cnt_buttons_on_kb, last_buton_id = self.get_cur_node_by_text(message_text, user_id)
 
