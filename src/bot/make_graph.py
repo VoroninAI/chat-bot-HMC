@@ -104,12 +104,18 @@ class Graph:
 
         # обходим все кнопки в текущем уровне
         for name, content in buttons_content.items():
-            # print('dfs buttons names', name)
+            print('dfs buttons names', name)
+            print('dfs buttons context', content)
             
             # если текущая вершина объединяет 
             # несколько вопросов одного уровня
             if content['node_type'] == 'SKIP':
-                cur_node = self.create_node(node.text, node.id, name, content['node_type']) 
+                if 'buttons' in content:
+                    buttons = self.make_buttons(content['buttons'])
+                    print(node.text, buttons)
+                    cur_node = self.create_node(node.text, node.id, name, content['node_type'], buttons) 
+                else:    
+                    cur_node = self.create_node(node.text, node.id, name, content['node_type']) 
             else:
                 buttons = self.make_buttons(content['buttons'])
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'],
@@ -170,8 +176,8 @@ class Graph:
 
 
 
-# graph = Graph()
-# graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
+graph = Graph()
+graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
 
 # pprint.pprint(graph.graph)
 # pprint.pprint(graph.lst_nodes)

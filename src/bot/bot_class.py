@@ -130,9 +130,9 @@ class Bot:
             
             # new_start_node = self.graph.next_sheme()
             
-            # if new_start_node.node_type == 'SKIP':
-
-
+            # buttons = self.make_buttons(new_start_node)
+            # print(buttons)
+            
             # message_history.add(self.session, 
             #                 user_id=user_id, 
             #                 message_id=message.message_id, 
@@ -141,8 +141,6 @@ class Bot:
             #                 time=self.message_datatime(message))        
             
 
-            # buttons = self.make_buttons(new_start_node)
-            # print(buttons)
             # self.send_message(user_id, new_start_node.text, buttons, cur_cnt_buttons_on_kb, False)
             return
         
