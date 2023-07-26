@@ -2,7 +2,7 @@ import json
 import copy
 import pprint
 
-CONFIG_PATH = "configs/classifier_old.json"
+CONFIG_PATH = "configs/classifier.json"
 
 class Node:
     def __init__(
@@ -34,6 +34,20 @@ class Node:
         return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + ')'
 
 
+class Graph:
+    def __init__(self):
+        self.lst_nodes = {}
+        self.graph = {}
+        self.starts_nodes_id = []
+        self.last_id = 0
+
+    def get_node_by_id(self, id: int) -> Node:
+        if id in lst_nodes.keys():
+            return lst_nodes[id]
+        else:
+            raise IndexError
+
+
 def make_buttons(content):
     buttons = None
 
@@ -45,52 +59,78 @@ def make_buttons(content):
     return buttons
 
 
-def dfs(node, graph, lst_nodes, id, json_content):
+def dfs(node, graph, lst_nodes, id, buttons_content):
     # print('\ndfs', f'{node.class_name=}', f'{node.id=}\n')
     # pprint.pprint(graph)
 
-    for name, content in json_content.items():
+    # обходим все кнопки в текущем уровне
+    for name, content in buttons_content.items():
         # print('dfs buttons names', name)
         
+        # если текущая вершина объединяет 
+        # несколько вопросов одного уровня
         if content['node_type'] == 'SKIP':
-            cur_node = Node(id = id, parent_id = node.id, class_name = name, node_type = content['node_type']) 
+            cur_node = Node(id=id, 
+                            text=node.text,
+                            parent_id=node.id, 
+                            class_name=name, 
+                            node_type=content['node_type']) 
         else:
             buttons = make_buttons(content['buttons'])
             cur_node = Node(id, content['text'], buttons, content['input_type'], 
                             content['node_type'], name, node.id) 
         
+        # добавляем вершину в граф
         lst_nodes[cur_node.id] = cur_node
         id += 1
-
         if not node.id in graph.keys():
             graph[node.id] = [cur_node.id]
         else:
             graph[node.id].append(cur_node.id)
 
-        if cur_node.node_type != 'SKIP' and\
-            type(content['buttons']) is dict:
+        # если содержит только один вопрос на уровне
+        if cur_node.node_type != 'SKIP':
+            # терминальная вершина
+            if cur_node.node_type != 'END':
+                graph, lst_nodes, id = dfs(cur_node, graph, lst_nodes, id, content['buttons'])
+            else:
+                for tmp_node in content['buttons']:
+                    if type(tmp_node) is dict:
+                        graph, lst_nodes, id = dfs(tmp_node, graph, lst_nodes, id, content['buttons'])
+        # если содержит только несколько вопросов на уровне
+        else:
             graph, lst_nodes, id = dfs(cur_node, graph, lst_nodes, id, content['buttons'])
-        
-        if cur_node.node_type != 'SKIP' and\
-            type(content['buttons']) is list:
-            for tmp_node in content['buttons']:
-                if type(tmp_node) is dict:
-                    graph, lst_nodes, id = dfs(tmp_node, graph, lst_nodes, id, content['buttons'])
+
     return graph, lst_nodes, id
 
 
-def make_graph(config_path):
+def make_graph(config_path, id):
 
     with open(config_path, encoding="utf-8") as f:
         sheme = json.load(f)
 
-    json_dct = sheme["main_classes"]
+    start_key = list(sheme.keys())[0]
+    json_dct = sheme[start_key]
+    
+    if 'buttons' in json_dct.keys() and \
+        json_dct['node_type'] != 'SKIP':
+        buttons = json_dct['buttons']
+    else:
+        buttons = None
 
-    id = 0
-    buttons = make_buttons(json_dct['buttons'])
-    node = Node(id, json_dct['text'], buttons, 
-                json_dct['input_type'], json_dct['node_type'], 
-                'start', -1)
+    if 'text' in json_dct.keys():
+        button_text = json_dct['text']
+    else:
+        button_text = None
+
+    if 'input_type' in json_dct.keys():
+        button_input_type = json_dct['input_type']
+    else:
+        button_input_type = None
+
+    node = Node(id, button_text, buttons, 
+                button_input_type, json_dct['node_type'], 
+                start_key, -1)
 
     id += 1
     lst_nodes = {
@@ -100,14 +140,24 @@ def make_graph(config_path):
         node.id : []
     }
 
-    graph, lst_nodes, _ = dfs(node, graph, lst_nodes, id, json_dct['buttons'])
+    graph, lst_nodes, id = dfs(node, graph, lst_nodes, id, json_dct['buttons'])
 
-    return graph, lst_nodes
-
-
-graph, lst_nodes = make_graph(CONFIG_PATH)
-
-# pprint.pprint(graph)
+    return graph, lst_nodes, id
 
 
-# pprint.pprint(lst_nodes)
+def join_configs(configs_paths: list[str]):
+    graph = Graph()
+    main_graph, main_lst_nodes = {}, {}
+    id = -1
+    
+    for path in configs_paths:
+        graph, lst_nodes, id = make_graph(path, id + 1)
+        main_graph.update(graph)
+        main_lst_nodes.update(lst_nodes)
+
+    return main_graph, main_lst_nodes
+
+# graph, lst_nodes = make_graph(CONFIG_PATH, "main_classes")
+graph, lst_nodes = join_configs(["configs/classifier.json", "configs/personal_data.json"])
+pprint.pprint(graph)
+pprint.pprint(lst_nodes)

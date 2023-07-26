@@ -3,7 +3,7 @@ sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 
 from telebot import types, TeleBot
 from datetime import datetime
-from make_graph import make_graph
+from make_graph import Graph, Node
 import enum
 
 from sqlalchemy.orm import sessionmaker
@@ -23,7 +23,9 @@ class Buttons(enum.Enum):
 class Bot:
     def __init__(self):
         self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')        
-        self.graph, self.lst_nodes = make_graph('configs/classifier_old.json')
+        self.graph = Graph()
+        self.graph.make_graph_by_configs(["configs/classifier.json", 
+                                          "configs/personal_data.json"])
         
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
@@ -40,6 +42,7 @@ class Bot:
         engine = create_engine(url)
         self.session = sessionmaker(bind=engine)
 
+
         @self.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
             self.start(message)
@@ -53,6 +56,13 @@ class Bot:
 
 
     def start(self, message : dict) -> None:
+        """Обработка кнопки "start". Выводится приветственное 
+        сообщение и кнопки с первым уровнем классификации.
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+        """
+
         user_id = message.from_user.id
         message_dt = self.message_datatime(message)
 
@@ -74,110 +84,36 @@ class Bot:
                             last_button_id=self.start_node_id,
                             time=message_dt)
 
-        # получаем классы первого уровня
-        buttons = self.make_buttons(self.lst_nodes[self.start_node_id])
+        # получаем классы (кнопки) первого уровня
+        start_node = self.graph.get_node_by_id(self.start_node_id)
+        buttons = self.make_buttons(start_node)
 
-        self.send_message(user_id, self.lst_nodes[self.start_node_id].text,
-                          buttons, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-
-
-    def make_buttons(self, node):
-        buttons = []
-        for button_name in node.buttons:
-            buttons.append(button_name)
-        return buttons
-
-
-    def send_message(self, 
-                     user_id: int, 
-                     message_text: str, 
-                     buttons: list[str],
-                     cur_cnt_buttons_on_kb=3,
-                     add_return_buttun=True):
-        
-        all_buttons_cnt = cur_cnt_buttons_on_kb
-
-        # выводим кнопку "полный список", если она не была нажата 
-        # и количество кнопок больше допустимого
-        if cur_cnt_buttons_on_kb != self.INF and \
-            cur_cnt_buttons_on_kb < len(buttons):
-            buttons.append(Buttons.full_list_button.value)
-            all_buttons_cnt += 1
-            buttons = buttons[:all_buttons_cnt]
-
-        if add_return_buttun:
-            buttons.append(Buttons.return_button.value)
-            all_buttons_cnt += 1
-
-        
-        markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-        markup.add(*buttons)
-        self.bot.send_message(user_id, message_text, reply_markup=markup)
-
-
-    def message_datatime(self, message: dict) -> datetime:
-        dt = datetime.fromtimestamp(message.date)
-        return dt
-
-
-    def get_cur_node_by_text(self, text, user_id):
-        last_button_id = message_history.get_last_button_id(self.session, user_id)
-
-        if text == 'Назад':
-            # получаем id предыдущей кнопки
-            parent_node = self.lst_nodes[last_button_id]
-            
-            # если до этого была выбрана терминальная вершина, 
-            # то надо вернуться на два шага назад
-            if parent_node.node_type == 'END':
-                grandpa_node = self.lst_nodes[parent_node.parent_id]
-                parent_node = self.lst_nodes[grandpa_node.parent_id]
-            
-            parent_id = parent_node.parent_id
-            
-            # получаем объект предыдущей кнопки
-            if parent_id != -1:
-                return self.lst_nodes[self.lst_nodes[last_button_id].parent_id], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-            return self.lst_nodes[0], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-        
-        if text == 'Полный список':
-            # получаем кнопку, которая была выбрана 
-            # на предыдущем шаге
-            return self.lst_nodes[last_button_id], self.INF, last_button_id
-
-        # поиск выбранного класса (кнопки) в графе
-        for key in self.graph.keys():
-            if self.lst_nodes[key].class_name == text:
-                return self.lst_nodes[key], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-        
-        # если вершина не была найдена в ключах графа, 
-        # значит она терминальная, 
-        # обрабатываем такие вершины отдельно
-        for _, node in self.lst_nodes.items():
-            if node.class_name == text:
-                # запоминаем, какую кнопку выбрал пользователь
-                return node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-        
-        return None, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+        self.send_message(user_id, start_node.text, buttons, 
+                          self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
     def get_text_messages(self, message: dict) -> None:
-        cur_node = None
+        """Обработка сообщений
+
+        Args:
+            message (dict): объект сообщения
+        """
         cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id
         message_text = message.text
 
+        # находим состояние, в котором находится диалог
         cur_node, cur_cnt_buttons_on_kb, last_buton_id = self.get_cur_node_by_text(message_text, user_id)
 
         # если был введен текст, 
         # а не выбрана кнопка
         if cur_node is None:
             message_history.add(self.session, 
-                    user_id=user_id, 
-                    message_id=message.message_id, 
-                    message_text=message.text, 
-                    last_button_id=last_buton_id,
-                    time=self.message_datatime(message))
+                                user_id=user_id, 
+                                message_id=message.message_id, 
+                                message_text=message.text, 
+                                last_button_id=last_buton_id,
+                                time=self.message_datatime(message))
 
             self.send_message(user_id, Buttons.send_text_to_nn.value, [], cur_cnt_buttons_on_kb, False)
             return
@@ -198,15 +134,6 @@ class Bot:
         
         # находимся в классификации, 
         # выводим следующий уровень классификации
-        # buttons = []
-        # message_text = ''
-        # cnt_buttons = 0
-        # for button_name in cur_node.buttons:
-        #     buttons.append(button_name)
-        #     cnt_buttons += 1
-        #     if cnt_buttons >= cur_cnt_buttons_on_kb:
-        #         break
-
         buttons = self.make_buttons(cur_node)
 
         if cur_cnt_buttons_on_kb != self.INF:
@@ -214,7 +141,151 @@ class Bot:
         else:
             message_text = Buttons.output_full_list.value
         
-        self.send_message(user_id, message_text, buttons, cur_cnt_buttons_on_kb, True)
+        add_return_button = True
+        if cur_node.id == self.start_node_id:
+            add_return_button = False
+
+        self.send_message(user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
+
+
+    def make_buttons(self, node: Node) -> list[str]:
+        """Получение списка названий кнопок (подклассов)
+        для конкретного состояния (вершины графа).
+
+        Args:
+            node (Node): вершина графа для которой 
+
+            получаем кнопки (подклассы)
+
+        Returns:
+            list[str]: список названий кнопок
+        """
+        buttons = []
+        
+        if node.buttons is None:
+            return buttons
+        
+        for button_name in node.buttons:
+            buttons.append(button_name)
+        return buttons
+
+
+    def send_message(self, 
+                     user_id: int, 
+                     message_text: str, 
+                     buttons: list[str],
+                     cur_cnt_buttons_on_kb=3,
+                     add_return_buttun=True) -> None:
+        """Формирование итогового списка кнопок и 
+        отправка его вместе с текстом сообщения.
+
+        Args:
+            user_id (int): идентификатор пользователя, 
+            которому отправляем сообщение
+            
+            message_text (str): текст сообщения
+
+            buttons (list[str]): полный список кнопок для отправки
+
+            cur_cnt_buttons_on_kb (int, optional): количество кнопок 
+            для вывода без учета "сопутствующих" кнопок. Defaults to 3.
+
+            add_return_buttun (bool, optional): флаг, показывающий добавлять
+            кнопку "Назад" или нет. Defaults to True.
+        """
+
+        # выводим кнопку "полный список", если она не была нажата 
+        # и количество кнопок больше допустимого
+        if cur_cnt_buttons_on_kb != self.INF and \
+            cur_cnt_buttons_on_kb < len(buttons):
+
+            # выводим только часть кнопок
+            buttons = buttons[:cur_cnt_buttons_on_kb]
+            # добавляем кнопку "полный список"
+            buttons.append(Buttons.full_list_button.value)
+
+        # добавляем кнопку "Назад" при необходимости
+        if add_return_buttun:
+            buttons.append(Buttons.return_button.value)
+        
+        # отправляем сообщение и выводим кнопки
+        markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+        markup.add(*buttons)
+
+
+        self.bot.send_message(user_id, message_text, reply_markup=markup)
+
+
+    def message_datatime(self, message: dict) -> datetime:
+        """Преобразование даты и времени 
+        сообщения к типу datetime
+
+        Args:
+            message (dict): объект сообщения
+
+        Returns:
+            datetime: дата и время сообщения в типе datetime
+        """
+        dt = datetime.fromtimestamp(message.date)
+        return dt
+
+
+    def get_cur_node_by_text(self, text: str, user_id: int):
+        """Поиск состояния (вершины графа) по тексту сообщения
+
+        Args:
+            text (str): текст сообщения
+
+            user_id (int): идентификатор пользователя в телеграмме
+
+        Returns:
+            tuple(Node, int, int): вершина графа, 
+            количество кнопок для вывода, id предыдушей кнопки
+        """
+        last_button_id = message_history.get_last_button_id(self.session, user_id)
+
+        if text == 'Назад':
+            # получаем id предыдущей кнопки
+            parent_node = self.graph.get_node_by_id(last_button_id)
+            
+            # если до этого была выбрана терминальная вершина, 
+            # то надо вернуться на два шага назад
+            if parent_node.node_type == 'END':
+                parent_node = self.graph.get_node_by_id(parent_node.parent_id)
+                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                # grandpa_id = max(0, grandpa_node.parent_id) # заменить на grandpa_node.id, чтобы не проскакивать 2 уровня
+                # parent_node = self.graph.get_node_by_id(grandpa_id)
+            
+            parent_id = parent_node.parent_id # заменить на grandpa_node.id, чтобы не проскакивать 2 уровня
+            
+            # получаем объект предыдущей кнопки
+            if parent_id != -1:
+                parent_node = self.classification_lst_nodes[last_button_id].parent_id
+                cur_node = self.graph.get_node_by_id(
+                return self.classification_lst_nodes[self.classification_lst_nodes[last_button_id].parent_id], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+            
+            cur_node = self.graph.get_node_by_id(self.start_node_id)
+            return cur_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+        
+        if text == 'Полный список':
+            # получаем кнопку, которая была выбрана 
+            # на предыдущем шаге
+            return self.classification_lst_nodes[last_button_id], self.INF, last_button_id
+
+        # поиск выбранного класса (кнопки) в графе
+        # for key in self.classification_graph.keys():
+        #     if self.classification_lst_nodes[key].class_name == text:
+        #         return self.classification_lst_nodes[key], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+        
+        # если вершина не была найдена в ключах графа, 
+        # значит она терминальная, 
+        # обрабатываем такие вершины отдельно
+        for _, node in self.classification_lst_nodes.items():
+            if node.class_name == text:
+                # запоминаем, какую кнопку выбрал пользователь
+                return node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+        
+        return None, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
 bot = Bot()

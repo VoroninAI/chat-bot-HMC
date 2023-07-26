@@ -1,0 +1,428 @@
+{
+    "start":{
+        "text" : "Привет! Это ЖКХ бот, здесь вы можете\n\n❓ отрпавить заявку в ЖО\n❓ передать показания\n❓ задать вопрос\n\nДля этого выберете кнопку или введите текст",
+        "node_type" : "INTERMEDIAT",
+        "input_type" : "BUTTOM",
+        "buttons" : {
+            "Задать вопрос о работе УК":{
+                "text" : "Введите вопрос о работе управляющей компании",
+                "input_type" : "TEXT",    
+                "node_type" : "END",
+                "buttons":[]
+            },
+            "Отправить заявку о проблеме":{
+                "text" : "Выберете тип проблемы",
+                "input_type" : "BUTTOMS",    
+                "node_type" : "INTERMEDIAT",
+                "buttons":{
+                    "Благоустройство":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",    
+                        "node_type" : "INTERMEDIAT",   
+                        "buttons":{
+                            "Вывоз растительных отходов/ТБО" :
+                            {
+                                "text" : "Где находятся отходы?",
+                                "buttons" : ["во дворе", "в подъезде", "в квартире", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            },
+                            "Озеленение/покос растительности":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Уборка":
+                            {
+                                "text" : "Где надо провести уборку?",
+                                "buttons" : ["в подъезде", "в квартире", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            },
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Сантехника":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "Канализация":
+                            {
+                                "text" : "Где обнаружена проблема с канализацией?",
+                                "buttons" : ["в подвале", "в подъезде", "в квартире"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Нет воды":
+                            {
+                                "text" : "Нет горячей или холодной воды?",
+                                "buttons" : ["горячей", "холодной", "никакой"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Отопление":
+                            {
+                                "text" : "В какой комнате нет отопления",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Течь":
+                            {
+                                "text" : "Где обнаружена течь?",
+                                "buttons" : ["батарея", "стояк", "кран"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Водоснабжение и теплоснабжение":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "Демонтаж":
+                            {
+                                "text" : "Что надо демонтировать?",
+                                "buttons" : ["радиатор", "трубу", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Замена":
+                            {
+                                "text" : "Что надо заменить?",
+                                "buttons" : ["счетчик", "смеситель", "сифон", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Прочистка":
+                            {
+                                "text" : "Что надо прочистить?",
+                                "buttons" : ["канализацию", "унитаз"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Установка":
+                            {
+                                "text" : "Что надо установить?",
+                                "buttons" : ["смеситель", "счетчик", "унитаз", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Диагеностика неисправностей":{
+                        "text" : "Опишите вашу проблему:",
+                        "input_type" : "TEXT",
+                        "node_type" : "END",
+                        "buttons":[]
+                    },
+                    "Электрика":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "Замена":
+                            {
+                                "text" : "Что надо заменить?",
+                                "buttons" : ["автоматический выключатель", "лампу", "счетчик", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Демонтаж":
+                            {
+                                "text" : "Что надо демонтировать?",
+                                "buttons" : ["розетки и выключатели", "распределительного щита", "светильника", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Сборка":
+                            {
+                                "text" : "Что надо собрать?",
+                                "buttons" : ["распаячную коробку", "шит учета"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Элекстроснабжение. Монтажные работы":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "Сверление отверстий":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Установка":
+                            {
+                                "text" : "Что нужно установить?",
+                                "buttons" : ["Светильник", "Выключатель", "Розетку", "Электросчетчик", "Другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Монтаж":
+                            {
+                                "text" : "Что надо установить?",
+                                "buttons" : ["светильник", "защитный автомат", "кабельканал", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            }, 
+                            "Прокладка кабеля":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Отключение стояка ХВС, ГВС, отопления":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "ГВС":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "ХВС":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Отопление":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Строистельство":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "Двери":
+                            {
+                                "text" : "В каком подъезде надо ремонтировать дверь?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            }, 
+                            "Стены":
+                            {
+                                "text" : "В каком подъезде надо ремонтировать стены?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            }, 
+                            "Подъезд":
+                            {
+                                "text" : "Укажите номер подъезда, который надо ремонтировать:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            }, 
+                            "Подвал":
+                            {
+                                "text" : "В каком подъезде надо ремонтировать подвал?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Кровля":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "Повреждение водостока":
+                            {
+                                "text" : "В каом месте поврежден водосток?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Протечка кровли":
+                            {
+                                "text" : "В каком месте протекает кровля?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Ремонт элементов кровли":
+                            {
+                                "text" : "В каком месте надо ремонтировать кровлю?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    },
+                    "Разное":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "buttons":{
+                            "Газ":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Дератизация":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }, 
+                            "Домофон":
+                            {
+                                "text" : "В каком подъезде проблема с домофоном?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            }, 
+                            "Завоз материалов":
+                            {
+                                "text" : "Какие материалы надо завести?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            },
+                            "Лифт":
+                            {
+                                "text" : "В каком подъезде проблема с лифтом?",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            },
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "TEXT"
+                            }
+                        }
+                    }
+                }
+            },
+            "Передача показаний":{
+                "text" : "Выберете тип проблемы",
+                "input_type" : "BUTTOMS",
+                "node_type" : "INTERMEDIAT",
+                "buttons":{
+                    "Горячая вода":{
+                        "node_type" : "SKIP",
+                        "text":"Выбрана \"Горячая вода\"",
+                        "buttons":{
+                            "question_1" : {
+                                "text" : "Где находится счетчик",
+                                "buttons" : ["на кухне", "в санузле"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            },
+                            "question_2" : {
+                                "text" : "Введите показания:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SCORE"
+                            }
+                        }
+                    },
+                    "Холодная вода":{
+                        "node_type" : "SKIP",
+                        "text":"Выбрана \"Холодная вода\"",
+                        "buttons":{
+                            "question_1" : {
+                                "text" : "Где находится счетчик",
+                                "buttons" : ["на кухне", "в санузле"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            },
+                            "question_2" : {
+                                "text" : "Введите показания:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SCORE"
+                            }
+                        }
+                    },
+                    "Электричство":
+                    {
+                        "text" : "Введите показания:",
+                        "buttons" : [],
+                        "node_type" : "END",
+                        "input_type" : "SCORE"
+                    }
+                }
+            }
+        }
+    }
+}
