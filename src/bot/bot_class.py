@@ -25,8 +25,7 @@ class Bot:
         self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')        
         self.graph = Graph()
         self.graph.make_graph_by_configs(["configs/classifier.json", 
-                                          "configs/personal_data.json"])
-        
+                                          "configs/personal_data.json"]) 
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
@@ -71,7 +70,6 @@ class Bot:
 
         # начинаем новую сессию
         session_info.add(self.session, 
-                        start_time=message_dt, 
                         last_message_time=message_dt,
                         is_end=False,
                         user_id=user_id)
@@ -104,9 +102,8 @@ class Bot:
 
         # находим состояние, в котором находится диалог
         cur_node, cur_cnt_buttons_on_kb, last_buton_id = self.get_cur_node_by_text(message_text, user_id)
-
-        # если был введен текст, 
-        # а не выбрана кнопка
+        
+        # если был введен текст, а не выбрана кнопка
         if cur_node is None:
             message_history.add(self.session, 
                                 user_id=user_id, 
@@ -130,6 +127,23 @@ class Bot:
         if cur_node.node_type == Buttons.end_button.value:
             message_text = f'Класс вопроса {cur_node.class_name}'
             self.send_message(user_id, message_text, [], cur_cnt_buttons_on_kb, True)
+            
+            # new_start_node = self.graph.next_sheme()
+            
+            # if new_start_node.node_type == 'SKIP':
+
+
+            # message_history.add(self.session, 
+            #                 user_id=user_id, 
+            #                 message_id=message.message_id, 
+            #                 message_text=new_start_node.text, 
+            #                 last_button_id=new_start_node.id,
+            #                 time=self.message_datatime(message))        
+            
+
+            # buttons = self.make_buttons(new_start_node)
+            # print(buttons)
+            # self.send_message(user_id, new_start_node.text, buttons, cur_cnt_buttons_on_kb, False)
             return
         
         # находимся в классификации, 
@@ -253,16 +267,17 @@ class Bot:
             if parent_node.node_type == 'END':
                 parent_node = self.graph.get_node_by_id(parent_node.parent_id)
                 return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-                # grandpa_id = max(0, grandpa_node.parent_id) # заменить на grandpa_node.id, чтобы не проскакивать 2 уровня
-                # parent_node = self.graph.get_node_by_id(grandpa_id)
-            
-            parent_id = parent_node.parent_id # заменить на grandpa_node.id, чтобы не проскакивать 2 уровня
-            
-            # получаем объект предыдущей кнопки
-            if parent_id != -1:
-                parent_node = self.classification_lst_nodes[last_button_id].parent_id
-                cur_node = self.graph.get_node_by_id(
-                return self.classification_lst_nodes[self.classification_lst_nodes[last_button_id].parent_id], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                
+            # если дважды нажали кнопку "назад", last_button будет текущей кнопкой, 
+            # надо дважды подняться по предкам
+            if last_button_id == parent_node.id:
+                parent_node = self.graph.get_node_by_id(parent_node.parent_id)
+                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+
+            # получаем объект предыдущей кнопки, 
+            # если не находимся в кнопке start
+            if parent_node.parent_id != -1:
+                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
             
             cur_node = self.graph.get_node_by_id(self.start_node_id)
             return cur_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
@@ -270,17 +285,10 @@ class Bot:
         if text == 'Полный список':
             # получаем кнопку, которая была выбрана 
             # на предыдущем шаге
-            return self.classification_lst_nodes[last_button_id], self.INF, last_button_id
+            return self.graph.get_node_by_id(last_button_id), self.INF, last_button_id
 
-        # поиск выбранного класса (кнопки) в графе
-        # for key in self.classification_graph.keys():
-        #     if self.classification_lst_nodes[key].class_name == text:
-        #         return self.classification_lst_nodes[key], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-        
-        # если вершина не была найдена в ключах графа, 
-        # значит она терминальная, 
-        # обрабатываем такие вершины отдельно
-        for _, node in self.classification_lst_nodes.items():
+        # поиск вершины  в графе
+        for _, node in self.graph.lst_nodes.items():
             if node.class_name == text:
                 # запоминаем, какую кнопку выбрал пользователь
                 return node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id

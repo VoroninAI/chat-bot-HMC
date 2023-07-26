@@ -9,7 +9,6 @@ class CRUD_session_info:
     
     def add(self, 
             session: Session,
-            start_time: datetime, 
             last_message_time: datetime, 
             is_end: bool, 
             user_id: int)  -> None:
@@ -29,8 +28,7 @@ class CRUD_session_info:
 
         # начинаем новую сессию
         with session.begin() as db:
-            new_row = self.model(start_time=start_time, 
-                                last_message_time=last_message_time,
+            new_row = self.model(last_message_time=last_message_time,
                                 is_end=is_end, 
                                 user_id=user_id)
             db.add(new_row)

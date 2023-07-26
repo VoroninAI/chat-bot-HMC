@@ -7,7 +7,6 @@ class Session_info_tabel(DeclarativeBase):
     __tablename__ = 'session_info'
 
     session_id        = Column(Integer, primary_key=True, autoincrement=True)
-    start_time        = Column('start_time', DateTime)
     last_message_time = Column('last_message_time', DateTime)
     is_end            = Column('is_end', Boolean)
     # last_message_id   = Column('last_message_id', Integer, ForeignKey(Message_history_tabel.message_id))
