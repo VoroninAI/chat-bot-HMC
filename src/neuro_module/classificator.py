@@ -160,16 +160,12 @@ class Classificator:
             if regex.match(input):
                 return idx+8
             
-            
         use_cuda = torch.cuda.is_available()
         device = torch.device("cuda" if use_cuda else "cpu")
-
 
         input_ids = torch.tensor([self.tokenizer.encode(input, add_special_tokens=True)])
         attention_mask = torch.ones_like(input_ids)
 
-
-        
         with torch.no_grad():
             mask = attention_mask.to(device)
             input_id = input_ids.squeeze(1).to(device)
