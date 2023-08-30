@@ -67,6 +67,14 @@ class Pipeline(LoggingHandler):
                 self.call_timeout()
                 continue
 
+    def validate_request(self, ) -> tuple[int, str, ]:
+        ret_value = 0
+        msg = ''
+
+        ...
+
+        return ret_value, msg, 
+
     def request_callback(self, ch: pika.adapters.blocking_connection.BlockingChannel,
         method: pika.spec.Basic.Deliver, properties: pika.spec.BasicProperties, 
         body: bytes) -> None:
@@ -87,7 +95,7 @@ class Pipeline(LoggingHandler):
         # ? либо частичная (только ner)
         # ! для полной обработки: self.classify_and_extract_ner()
         # ! для частичной: self.extract_ner()
-        ret_value, msg, job_type = ...
+        ret_value, msg, job_type, job_body = ...
 
         # Если поля невалидны, то прекращаем исполнение данного запроса
         if ret_value > 0:            
@@ -106,10 +114,15 @@ class Pipeline(LoggingHandler):
             ...
 
             try:
+                self.log.info('Начало классификации и NER')
                 result = self.classify_and_extract_ner(...)
+                self.log.info('Классификация и NER успешно отработали')
             except:
-                ...
-            
+                self.log.error('Произошла ошибка при классификации и/или NER')    
+                # TODO: запись в rabbitmq неуспешного результата
+
+
+            # TODO: запись в rabbitmq успешного результата
             ...
         elif job_type == self.job_types[20]:
             # частичная обработка
