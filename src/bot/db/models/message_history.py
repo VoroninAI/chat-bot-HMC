@@ -6,7 +6,8 @@ from .session_info import Session_info_tabel
 class Message_history_tabel(DeclarativeBase):
     __tablename__ = 'message_history'
 
-    message_id     = Column('message_id', Integer, primary_key=True)
+    id             = Column('id', Integer, primary_key=True, autoincrement=True)
+    message_id     = Column('message_id', Integer)
     message_text   = Column('message', String)
     last_button_id = Column('last_button_id', Integer)
     time           = Column('time', String)

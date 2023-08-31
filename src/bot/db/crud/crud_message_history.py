@@ -59,6 +59,7 @@ class CRUD_message_history:
             last_button_id = db.query(self.model) \
                                .filter(self.model.session_id == id_open_session) \
                                .order_by(self.model.time.desc()) \
+                               .order_by(self.model.last_button_id.desc()) \
                                .first()
         
             if last_button_id is not None:

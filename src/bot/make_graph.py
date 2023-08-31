@@ -48,7 +48,7 @@ class Graph:
         self.cur_sheme_in_graph += 1
 
         if self.cur_sheme_in_graph >= len(self.starts_nodes_id):
-            raise IndexError
+            return None
         
         new_start_node_id = self.starts_nodes_id[self.cur_sheme_in_graph]
         new_start_node = self.get_node_by_id(new_start_node_id)
@@ -59,6 +59,17 @@ class Graph:
         if id not in self.lst_nodes.keys():
             raise IndexError
         return self.lst_nodes[id]
+
+
+    def get_child_node(self, id: int) -> Node:
+        if id not in self.graph.keys():
+            return None
+
+        if self.graph[id] is None or len(self.graph[id]) == 0:
+            return None
+
+        child_id = self.graph[id][0]
+        return self.get_node_by_id(child_id)
 
 
     def add_node(self, node, start_node=False):
@@ -98,24 +109,42 @@ class Graph:
         return node
 
 
+    def skip_node_handler(self, node, content):
+        # print('SKIP node')
+        parent_id = node.id
+
+        for q_class_name, q_content in content.items():
+            # print(f'{q_class_name=}, {parent_id=}')
+            if 'buttons' in q_content:
+                buttons = self.make_buttons(q_content['buttons'])
+            else:
+                buttons = []
+            cur_node = self.create_node(q_content['text'], parent_id, q_class_name, q_content['node_type'], buttons)
+            self.add_node(cur_node, False)
+            parent_id = cur_node.id
+
+
     def dfs(self, node, buttons_content):
-        # print('\ndfs', f'{node.class_name=}', f'{node.id=}\n')
+        # print('\nstart dfs', f'{node.class_name=}', f'{node.id=}, {node.node_type=}\n')
         # pprint.pprint(graph)
 
+        if node.node_type == 'SKIP':
+            self.skip_node_handler(node, buttons_content)
+            return
+        
         # обходим все кнопки в текущем уровне
         for name, content in buttons_content.items():
-            print('dfs buttons names', name)
-            print('dfs buttons context', content)
+            # print('dfs buttons names ', name)
+            # print('dfs buttons context', content)
             
             # если текущая вершина объединяет 
             # несколько вопросов одного уровня
             if content['node_type'] == 'SKIP':
-                if 'buttons' in content:
-                    buttons = self.make_buttons(content['buttons'])
-                    print(node.text, buttons)
-                    cur_node = self.create_node(node.text, node.id, name, content['node_type'], buttons) 
-                else:    
-                    cur_node = self.create_node(node.text, node.id, name, content['node_type']) 
+                cur_node = self.create_node(content['text'], node.id, name, content['node_type'], []) 
+                self.add_node(cur_node, False)
+                self.dfs(cur_node, content['buttons'])
+                continue
+                # self.skip_node_handler(node, buttons_content)
             else:
                 buttons = self.make_buttons(content['buttons'])
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'],
@@ -167,7 +196,7 @@ class Graph:
 
         self.add_node(node, True)
         self.dfs(node, json_dct['buttons'])
-
+        
 
     def make_graph_by_configs(self, configs_paths: list[str]):  
         # для каждого сценария строим граф      
@@ -176,8 +205,8 @@ class Graph:
 
 
 
-graph = Graph()
-graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
+# graph = Graph()
+# graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
 
 # pprint.pprint(graph.graph)
 # pprint.pprint(graph.lst_nodes)

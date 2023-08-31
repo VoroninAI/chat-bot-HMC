@@ -385,7 +385,7 @@
                             "question_1" : {
                                 "text" : "Где находится счетчик",
                                 "buttons" : ["на кухне", "в санузле"],
-                                "node_type" : "END",
+                                "node_type" : "INTERMEDIAT",
                                 "input_type" : "BUTTOM"
                             },
                             "question_2" : {
@@ -403,7 +403,7 @@
                             "question_1" : {
                                 "text" : "Где находится счетчик",
                                 "buttons" : ["на кухне", "в санузле"],
-                                "node_type" : "END",
+                                "node_type" : "INTERMEDIAT",
                                 "input_type" : "BUTTOM"
                             },
                             "question_2" : {

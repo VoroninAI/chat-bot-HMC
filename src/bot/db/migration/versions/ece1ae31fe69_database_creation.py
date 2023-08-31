@@ -40,6 +40,7 @@ def upgrade() -> None:
                     sa.PrimaryKeyConstraint('session_id')
     )
     op.create_table('message_history',
+                    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
                     sa.Column('message_id', sa.Integer(), nullable=False),
                     sa.Column('message', sa.String(), nullable=True),
                     sa.Column('last_button_id', sa.Integer(), nullable=True),
@@ -53,7 +54,7 @@ def upgrade() -> None:
                     sa.Column('person', sa.Integer(), nullable=True),
                     sa.Column('words', sa.Integer(), nullable=True),
                     sa.ForeignKeyConstraint(['session_id'], ['session_info.session_id'], ),
-                    sa.PrimaryKeyConstraint('message_id')
+                    sa.PrimaryKeyConstraint('id')
     )
     # ### end Alembic commands ###
 

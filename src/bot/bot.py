@@ -100,57 +100,103 @@ class Bot:
         user_id = message.from_user.id
         message_text = message.text
 
-        # находим состояние, в котором находится диалог
-        cur_node, cur_cnt_buttons_on_kb, last_buton_id = self.get_cur_node_by_text(message_text, user_id)
+        # находим состояние, в котором находится диалог ранее
+        cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, user_id)
         
         # если был введен текст, а не выбрана кнопка
         if cur_node is None:
-            message_history.add(self.session, 
-                                user_id=user_id, 
-                                message_id=message.message_id, 
-                                message_text=message.text, 
-                                last_button_id=last_buton_id,
-                                time=self.message_datatime(message))
+            self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+            return 
 
-            self.send_message(user_id, Buttons.send_text_to_nn.value, [], cur_cnt_buttons_on_kb, False)
+        # если пришли в терминальную вершину,
+        # переходим к следующему сценарию
+        elif cur_node.node_type == Buttons.end_button.value:
+            self.next_sheme(message)
+            return
+        
+        self.button_handler(message, cur_node, cur_cnt_buttons_on_kb)
+
+
+    def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
+        """Обработка текстовых сообщений. 
+        Текстовое сообщение отправляется на нейросетевую обработку.
+        После находим последнее состояние, в котором были, продолжаем диалог.
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+
+            last_button_id (int): id последней нажатой кнопки
+
+            cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
+        """
+        user_id = message.from_user.id
+    
+        message_history.add(self.session, 
+                            user_id=user_id, 
+                            message_id=message.message_id, 
+                            message_text=message.text, 
+                            last_button_id=last_button_id,
+                            time=self.message_datatime(message))
+
+        self.neural_handler(message.text)
+
+        # находим последнее состояние
+        # и переходим в следующее
+        child_node = self.graph.get_child_node(last_button_id)
+        
+        # пришли в терминальную вершину,
+        # переход к следующему сценарию
+        if child_node is None:
+            self.next_sheme(message)
             return
 
+        # находимся в середине сценария, 
+        # продолжаем сценарий по кнопкам
+        self.button_handler(message, child_node, cur_cnt_buttons_on_kb)
+
+
+    def button_handler(self, message, cur_node, cur_cnt_buttons_on_kb) -> None:
+        """Обработка кнопок. 
+        Текстовое сообщение отправляется на нейросетевую обработку.
+        После находим последнее состояние, в котором были, продолжаем диалог.
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+
+            cur_node (Node): вешина (состояние диалога), в котором находимся
+
+            cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
+        """
+        user_id = message.from_user.id
+        message_text = message.text
+
+        # запоминаем последнее состояние диалога
         message_history.add(self.session, 
                             user_id=user_id, 
                             message_id=message.message_id, 
                             message_text=message.text, 
                             last_button_id=cur_node.id,
-                            time=self.message_datatime(message))        
+                            time=self.message_datatime(message))
 
-        # если пришли в терминальную кнопку, 
-        # переходим к следующему сценарию
-        if cur_node.node_type == Buttons.end_button.value:
-            message_text = f'Класс вопроса {cur_node.class_name}'
-            self.send_message(user_id, message_text, [], cur_cnt_buttons_on_kb, True)
-            
-            # new_start_node = self.graph.next_sheme()
-            
-            # buttons = self.make_buttons(new_start_node)
-            # print(buttons)
-            
-            # message_history.add(self.session, 
-            #                 user_id=user_id, 
-            #                 message_id=message.message_id, 
-            #                 message_text=new_start_node.text, 
-            #                 last_button_id=new_start_node.id,
-            #                 time=self.message_datatime(message))        
-            
+        # вершина, которая не содержит кнопок, 
+        # вместо этого список вопросов
+        if cur_node.node_type == 'SKIP':
+            # пропускаем эту вершину, переходим к списку вопросов
+            cur_node = self.graph.get_child_node(cur_node.id)
+            message_history.add(self.session, 
+                            user_id=user_id, 
+                            message_id=message.message_id, 
+                            message_text=message.text, 
+                            last_button_id=cur_node.id,
+                            time=self.message_datatime(message))
 
-            # self.send_message(user_id, new_start_node.text, buttons, cur_cnt_buttons_on_kb, False)
-            return
-        
-        # находимся в классификации, 
         # выводим следующий уровень классификации
         buttons = self.make_buttons(cur_node)
 
         if cur_cnt_buttons_on_kb != self.INF:
             message_text = cur_node.text
         else:
+            # вывод полного списка кнопок
             message_text = Buttons.output_full_list.value
         
         add_return_button = True
@@ -158,6 +204,51 @@ class Bot:
             add_return_button = False
 
         self.send_message(user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
+
+
+    def next_sheme(self, message):
+        """Переход к следующему сценарию. 
+        Если все сценарии пройдены, переходим к отправке заявки.
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+        """
+        cnt_buttoms_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
+        user_id = message.from_user.id 
+        new_start_node = self.graph.next_sheme()
+
+        # прошли все сценарии, 
+        # отправляем заявку в росквартал
+        if new_start_node is None:
+            cnt_buttoms_on_kb = 0
+            self.send_message(user_id, 'Отправка заявки в росквартал', [], 0, False)
+            ...
+            # TODO: отправка заявки в росквартал
+            return
+        
+        message_history.add(self.session, 
+                        user_id=user_id, 
+                        message_id=message.message_id, 
+                        message_text=new_start_node.text,
+                        last_button_id=new_start_node.id,
+                        time=self.message_datatime(message))        
+
+        # если находимся в вершине которую нужно пропустить 
+        # (вершина со списком вопросов вместо кнопок),
+        # переходим в следующую вершину
+        if new_start_node.node_type == 'SKIP':
+            new_start_node = self.graph.get_child_node(new_start_node.id)
+            message_history.add(self.session, 
+                                user_id=user_id, 
+                                message_id=message.message_id, 
+                                message_text=new_start_node.text,
+                                last_button_id=new_start_node.id,
+                                time=self.message_datatime(message)) 
+
+        buttons = self.make_buttons(new_start_node)
+        message_text = new_start_node.text
+
+        self.send_message(user_id, message_text, buttons, cnt_buttoms_on_kb, True)
 
 
     def make_buttons(self, node: Node) -> list[str]:
@@ -292,6 +383,66 @@ class Bot:
                 return node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
         
         return None, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+
+
+    def check_request(self):
+        """
+        Вывод всех полей заявки, запрос у пользователя
+        на подтверждение верности заполненых полей 
+        с вариантами ответа “Да”/”Нет”. 
+        Если “Да”, отправка в РосКвартал. 
+        Если “Нет” предложить редактировать поля заявки.
+        """
+        ...
+
+        # TODO: составление текста сообщения с полями заявки
+
+        # TODO: отправка сообщение с заполнеными полями заявки 
+        # на подтверждение у пользователя???????? 
+        # Вопрос: "Кореектно ли заполнены все поля?"
+        # С вариантами ответа "Да"/"Нет"
+
+        # TODO: Если ответ "Да", return
+
+        # TODO: Если "Нет", предложить кнопки с названиями полей, 
+        # которые надо редактировать??????
+
+
+    def send_request(self):
+        """
+        Отправка заявки в модуль управления данными.
+        Вывод пользователю сообщения, от том что заявка отправлена,
+        вывод номера заявки и предложения начать новый диалог.
+        """
+        ...
+
+        # TODO: check_request
+
+        # TODO: 
+ 
+
+    def neural_handler(self, text):
+        """Интеллектуальная обработка текста.
+        Отправка текста на классификацию и извлечение именнованных сущностей.
+        Валидация именованных сущностей, запись их в БД.
+        Сопоставление класса, полученного от нейросетевого модуля с вершиной графа, запись его в БД.
+        В БД записываем состояние, чтобы потом можно было с него продолжить диалог.
+
+        Args:
+            text (str): текст сообщения для классификации и NER
+        """
+
+        # TODO: узнаем надо текст классифицировать или нет
+
+        # TODO: отправляем текст на нейросетевую обработку, 
+        # получаем класс и именнованные сущности
+
+        # TODO: записываем сущности в БД
+
+        # TODO: подтверждаем класс у пользователя????????
+
+        # TODO: записываем класс в БД
+        ...
 
 
 bot = Bot()
