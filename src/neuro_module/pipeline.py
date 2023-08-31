@@ -28,12 +28,10 @@ class Pipeline(LoggingHandler):
             20: "ner"
         }
 
-    def classify_and_extract_ner(self, text: Union[str, int, float]) -> tuple[int, dict[str, str]]:
+    def classify(self, text: Union[str, int, float]) -> int:
         label = 0#self.classificator.predict(text)
-        entities = self.validator.extract_all_entities(text)
-
-        return label, entities
-
+        return label
+    
     def extract_ner(self, text: str):
         result = self.validator.extract_bio_entities("Протекла труба по адресу Ленина 23, квартира 7.")
         return result
@@ -103,7 +101,7 @@ class Pipeline(LoggingHandler):
             self.rabbitmq.acknowledge(ch, method, 'nack', {'multiple':False, 'requeue':False})
             return
 
-        # TODO: сериализация запроса?
+        # TODO: получение типа/текста для обработки
         # ? по сути, можно обойтись без структур данных по типу TrainingInputData
         # ? достаточно передать текст в виде строки и остальное сделать здесь
         # ? и не писать дополнительно код с dataclasses
@@ -114,11 +112,11 @@ class Pipeline(LoggingHandler):
             ...
 
             try:
-                self.log.info('Начало классификации и NER')
-                result = self.classify_and_extract_ner(...)
-                self.log.info('Классификация и NER успешно отработали')
+                self.log.info('Начало классификации')
+                result = self.classify(...)
+                self.log.info('Классификация успешно отработала')
             except:
-                self.log.error('Произошла ошибка при классификации и/или NER')    
+                self.log.error('Произошла ошибка при классификации')    
                 # TODO: запись в rabbitmq неуспешного результата
 
 
