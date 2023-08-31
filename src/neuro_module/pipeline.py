@@ -24,7 +24,7 @@ class Pipeline(LoggingHandler):
         # possible job types
         # ? поменяй если нужно
         self.job_types = {
-            10: "classification+ner",
+            10: "cls",
             20: "ner"
         }
 
@@ -91,7 +91,7 @@ class Pipeline(LoggingHandler):
         # TODO: валидация запроса
         # ? job_type может быть либо полная обработка
         # ? либо частичная (только ner)
-        # ! для полной обработки: self.classify_and_extract_ner()
+        # ! для полной обработки: self.classify_ner()
         # ! для частичной: self.extract_ner()
         ret_value, msg, job_type, job_body = ...
 
