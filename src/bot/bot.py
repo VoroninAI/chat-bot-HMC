@@ -20,6 +20,8 @@ class Buttons(enum.Enum):
     output_full_list = 'Выведен полный список классов'
 
 
+VERIFICATION_STARTED = False
+
 class Bot:
     def __init__(self):
         self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')        
@@ -29,6 +31,7 @@ class Bot:
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
+        self.verification_started = False
 
         url = URL.create(
             drivername="postgresql",
@@ -51,6 +54,11 @@ class Bot:
         def get_get_text_messages_handel(message: dict) -> None:
             self.get_text_messages(message)
         
+
+        @self.bot.callback_query_handler(func=lambda call: True)
+        def text_class_verification_answer_handler_1(call):
+            self.text_class_verification_answer_handler(call)
+
         self.bot.polling(none_stop=True, interval=0)
 
 
@@ -96,10 +104,12 @@ class Bot:
         Args:
             message (dict): объект сообщения
         """
+        
         cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id
         message_text = message.text
-
+        print(f'{message_text=}')
+        
         # находим состояние, в котором находится диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, user_id)
         
@@ -138,7 +148,15 @@ class Bot:
                             last_button_id=last_button_id,
                             time=self.message_datatime(message))
 
-        self.neural_handler(message.text)
+        last_node = self.graph.get_node_by_id(last_button_id)
+
+        # self.neural_handler(message.text, last_node.input_type, user_id)
+        self.neural_handler(message)
+
+        # если было подтверждение класса, переходим в нужное состояние
+        if self.verification_started:
+            self.verification_started = False
+            return
 
         # находим последнее состояние
         # и переходим в следующее
@@ -296,7 +314,6 @@ class Bot:
             add_return_buttun (bool, optional): флаг, показывающий добавлять
             кнопку "Назад" или нет. Defaults to True.
         """
-
         # выводим кнопку "полный список", если она не была нажата 
         # и количество кнопок больше допустимого
         if cur_cnt_buttons_on_kb != self.INF and \
@@ -314,7 +331,6 @@ class Bot:
         # отправляем сообщение и выводим кнопки
         markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(*buttons)
-
 
         self.bot.send_message(user_id, message_text, reply_markup=markup)
 
@@ -421,7 +437,7 @@ class Bot:
         # TODO: 
  
 
-    def neural_handler(self, text):
+    def neural_handler(self, message) -> None:
         """Интеллектуальная обработка текста.
         Отправка текста на классификацию и извлечение именнованных сущностей.
         Валидация именованных сущностей, запись их в БД.
@@ -432,17 +448,40 @@ class Bot:
             text (str): текст сообщения для классификации и NER
         """
 
+        text_class = 'заглушка'
         # TODO: узнаем надо текст классифицировать или нет
 
         # TODO: отправляем текст на нейросетевую обработку, 
         # получаем класс и именнованные сущности
 
-        # TODO: записываем сущности в БД
+        # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
+        # если совпадают, то записываем в БД, иначе нет
+        self.text_class_verification_form(message, text_class)
 
-        # TODO: подтверждаем класс у пользователя????????
 
-        # TODO: записываем класс в БД
-        ...
+    def text_class_verification_form(self, message, text_class) -> None:
+        """Вывод формы для подтверждения класса текста
+
+        Args:
+            text_class (str): название класса текста
+        """
+        self.verification_started = True
+        markup = types.InlineKeyboardMarkup()
+        markup.add(
+            types.InlineKeyboardButton("Да", callback_data='yes'),
+            types.InlineKeyboardButton("Нет", callback_data='no'))
+        
+        self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {text_class}?', reply_markup=markup)
+        self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
+
+
+    def text_class_verification_answer_handler(self, call):
+        if call.data == 'yes':
+            # запись класса в БД, переход в нужное состояние
+            ...
+        if call.data == 'no':
+            # редактирование класса
+            ...
 
 
 bot = Bot()

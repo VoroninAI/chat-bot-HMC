@@ -4,7 +4,7 @@
         "node_type" : "INTERMEDIAT",
         "input_type" : "BUTTOM",
         "buttons" : {
-            "Задать вопрос о работе УК":{
+            "Информация о работе УК":{
                 "text" : "Введите вопрос о работе управляющей компании",
                 "input_type" : "TEXT",    
                 "node_type" : "END",
@@ -16,9 +16,11 @@
                 "node_type" : "INTERMEDIAT",
                 "buttons":{
                     "Благоустройство":{
+                        
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",    
-                        "node_type" : "INTERMEDIAT",   
+                        "node_type" : "INTERMEDIAT",
+                        "class_number" : 1,   
                         "buttons":{
                             "Вывоз растительных отходов/ТБО" :
                             {
@@ -54,6 +56,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 4,
                         "buttons":{
                             "Канализация":
                             {
@@ -96,6 +99,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 5,
                         "buttons":{
                             "Демонтаж":
                             {
@@ -138,12 +142,14 @@
                         "text" : "Опишите вашу проблему:",
                         "input_type" : "TEXT",
                         "node_type" : "END",
+                        "class_number" : 7,
                         "buttons":[]
                     },
                     "Электрика":{
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 3,
                         "buttons":{
                             "Замена":
                             {
@@ -179,6 +185,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 9,
                         "buttons":{
                             "Сверление отверстий":
                             {
@@ -221,6 +228,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 10,
                         "buttons":{
                             "ГВС":
                             {
@@ -249,6 +257,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 11,
                         "buttons":{
                             "Двери":
                             {
@@ -291,6 +300,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 12,
                         "buttons":{
                             "Повреждение водостока":
                             {
@@ -326,6 +336,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number" : 2,
                         "buttons":{
                             "Газ":
                             {
@@ -377,6 +388,7 @@
                 "text" : "Выберете тип проблемы",
                 "input_type" : "BUTTOMS",
                 "node_type" : "INTERMEDIAT",
+                "class_number" : 6,
                 "buttons":{
                     "Горячая вода":{
                         "node_type" : "SKIP",

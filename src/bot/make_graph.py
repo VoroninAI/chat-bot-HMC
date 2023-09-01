@@ -9,7 +9,7 @@ class Node:
         id=None,
         text=None,
         buttons=None,
-        input_tupe=None,
+        input_type=None,
         node_type=None,
         class_name=None,
         parent_id=None,
@@ -17,7 +17,7 @@ class Node:
         self.id = id
         self.text = text
         self.buttons = buttons
-        self.input_tupe = input_tupe
+        self.inpyt_tupe = input_type
         self.node_type = node_type
         self.class_name = class_name
 
