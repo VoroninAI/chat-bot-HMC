@@ -34,14 +34,14 @@ class Pipeline(LoggingHandler):
         }
 
     def classify(self, text: Union[str, int, float]) -> int:
-        pass
         #label = 0#self.classificator.predict(text)
         #return label
+        return "stub"
     
     def extract_ner(self, text: str):
-        pass
         #result = self.validator.extract_bio_entities("Протекла труба по адресу Ленина 23, квартира 7.")
         #return result
+        return "stub"
 
     def call_timeout(self, secnds=None) -> None:
         """Функция для установки задержки.
@@ -197,7 +197,7 @@ class Pipeline(LoggingHandler):
                 
         # Отправка результата обработки 
         # запроса в очередь
-        ret_value, msg = self.rabbitmq.set_result(response)
+        ret_value, msg = self.rabbitmq.set_result(json.dumps(response))
         if ret_value < 0:
             self.log.error('Не удалось записать результат в RabbitMQ-очередь: ', msg)
         else:
