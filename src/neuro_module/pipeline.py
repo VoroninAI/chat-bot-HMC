@@ -1,9 +1,11 @@
 import pika
 from pathlib import Path
 from typing import Union
+import json
+import time
 
-from classificator import Classificator
-from validator import Validator
+#from classificator import Classificator
+#from validator import Validator
 from rabbitmq import RabbitMQ
 from logger import LoggingHandler
 
@@ -19,25 +21,44 @@ class Pipeline(LoggingHandler):
         
         # NER + classification
         #self.classificator = Classificator()
-        self.validator = Validator(self.base_path)
+        #self.validator = Validator(self.base_path)
 
-        # possible job types
-        # ? поменяй если нужно
-        self.job_types = {
-            10: "cls",
-            20: "ner"
+        # Выставление таймаута для получения нового 
+        # запроса после окончания обработки текущего
+        self.timeout = 3
+
+        # possible cmds
+        self.req_cmds = {
+            "cls": {'text': lambda v: type(v) is str},
+            "ner": {'text': lambda v: type(v) is str}
         }
 
     def classify(self, text: Union[str, int, float]) -> int:
-        label = 0#self.classificator.predict(text)
-        return label
+        pass
+        #label = 0#self.classificator.predict(text)
+        #return label
     
     def extract_ner(self, text: str):
-        result = self.validator.extract_bio_entities("Протекла труба по адресу Ленина 23, квартира 7.")
-        return result
+        pass
+        #result = self.validator.extract_bio_entities("Протекла труба по адресу Ленина 23, квартира 7.")
+        #return result
+
+    def call_timeout(self, secnds=None) -> None:
+        """Функция для установки задержки.
+
+        Args:
+            secnds (int, optional): Длительность задержки в секундах. Если указано значение None,
+            то будет использовано значение по умолчанию.
+        """
+        
+        wait_time = secnds if secnds else self.timeout
+        self.log.info(f'Таймаут до следующей обработки: {wait_time} секунд')
+        time.sleep(wait_time)
+
 
     def try_to_establish_rabbitmq_connect(self):
-        """Функция для предпринятия множественных попыток установления соединения с сервисом RabbitMQ."""
+        """Функция для предпринятия множественных попыток 
+        установления соединения с сервисом RabbitMQ."""
 
         self.rabbitmq = RabbitMQ()
         
@@ -58,20 +79,53 @@ class Pipeline(LoggingHandler):
                 continue
             
             # Задание RabbitMQ-очереди для прослушивание на наличие новых запросов
-            # TODO: param for set_consume_queue
-            ret_value, msg = self.rabbitmq.set_consume_queue(..., self.request_callback)
+            ret_value, msg = self.rabbitmq.set_consume_queue(self.rabbitmq.tasks_queue.method.queue, 
+                                                             self.request_callback)
             if ret_value < 0:
                 self.log.error(msg)
                 self.call_timeout()
                 continue
+    
+    def validate_request(self, data: str) -> bool: 
+        """Валидация полученной структуры данных
+          из rabbitmq-очереди.
 
-    def validate_request(self, ) -> tuple[int, str, ]:
-        ret_value = 0
-        msg = ''
+        Args:
+            data (str): сырая структура данных. 
 
-        ...
+        Returns:
+            bool: True - структура данных data валидана 
+            (может быть обработана), иначе False.
+        """
+        
+        #
+        formated_data = None
+        expect_fields = {'ticket_id', 'cmd', 'params'}
 
-        return ret_value, msg, 
+        # Проверка 1 (подходящая структура данных)
+        try:
+            formated_data = json.loads(data)
+            if type(formated_data) is not dict:
+                raise TypeError
+        except (json.JSONDecodeError, TypeError) as e:
+            return False
+
+        # Проверка 2 (присутствие нужных полей в запросе)
+        data_fields = set(formated_data.keys())
+        if len(expect_fields.difference(data_fields)):
+            return False
+
+        # Проверка 3 (указана обробатываемая команда)
+        if formated_data['cmd'] not in self.req_cmds.keys():
+            return False
+        
+        # Проверка 4 (для команды указаны необходимые параметры)
+        cmd_params = set(formated_data['params'].keys())
+        expect_params = set(self.req_cmds[formated_data['cmd']].keys())
+        if len(expect_params.difference(cmd_params)):
+            return False
+
+        return True
 
     def request_callback(self, ch: pika.adapters.blocking_connection.BlockingChannel,
         method: pika.spec.Basic.Deliver, properties: pika.spec.BasicProperties, 
@@ -88,64 +142,81 @@ class Pipeline(LoggingHandler):
             ConnectionError: Вызывается в случае проблем соединения с БД/RabbitMQ.
         """
 
-        # TODO: валидация запроса
-        # ? job_type может быть либо полная обработка
-        # ? либо частичная (только ner)
-        # ! для полной обработки: self.classify_ner()
-        # ! для частичной: self.extract_ner()
-        ret_value, msg, job_type, job_body = ...
-
         # Если поля невалидны, то прекращаем исполнение данного запроса
-        if ret_value > 0:            
-            self.log.warning(msg)
+        if not self.validate_request(body.decode('utf-8')):
+            self.log.warning("Невалидная структура запроса в очереди")
             self.rabbitmq.acknowledge(ch, method, 'nack', {'multiple':False, 'requeue':False})
             return
+        
+        #
+        job_data = json.loads(body.decode('utf-8'))
+        ret_value, msg = 0, ""
+        result = None
 
-        # TODO: получение типа/текста для обработки
-        # ? по сути, можно обойтись без структур данных по типу TrainingInputData
-        # ? достаточно передать текст в виде строки и остальное сделать здесь
-        # ? и не писать дополнительно код с dataclasses
+        response = {
+            'ticket_id': job_data['ticket_id'],
+            'service': 'nn',
+            'cmd': job_data['cmd'],
+            'params': {'exit_code': 0,'msg': ''}
+        }
 
-        # Обработка запросов разных возможных типов
-        if job_type == self.job_types[10]:
-            # полная обработка
-            ...
-
-            try:
-                self.log.info('Начало классификации')
-                result = self.classify(...)
-                self.log.info('Классификация успешно отработала')
-            except:
-                self.log.error('Произошла ошибка при классификации')    
-                # TODO: запись в rabbitmq неуспешного результата
-
-
-            # TODO: запись в rabbitmq успешного результата
-            ...
-        elif job_type == self.job_types[20]:
-            # частичная обработка
-            ...
-
-            try:
-                result = self.extract_ner(...)
-            except:
-                ...
+        # Обработка команды на определения 
+        # класса текста
+        if job_data['cmd'] == 'cls':
             
-            ...
+            self.log.info('Старт классификации текста')
+
+            try:
+                result = self.classify(job_data['params']['text'])
+            except (Exception) as e:
+                ret_value, msg = -1, str(e)
+   
+            self.log.info('Завершение классификации текста')
+
+        # Обработка команды на извлечение 
+        # именованных сущностей из текста
+        elif job_data['cmd'] == 'ner':
+            
+            self.log.info('Старт извлечения именованных сущностей')
+
+            try:
+                result = self.extract_ner(job_data['params']['text'])
+            except (Exception) as e:
+                ret_value, msg = -1, str(msg)
+            
+            self.log.info('Завершение извлечения именованных сущностей')
+
+        # Формирование структуры
+        # с результатми обработки запроса
+        if ret_value < 0:
+            self.log.error('Произошла ошибка: ', msg)
+            response['params']['exit_code'] = -1
+            response['params']['msg'] = msg
+        else:
+            response['params']['class'] = result
+                
+        # Отправка результата обработки 
+        # запроса в очередь
+        ret_value, msg = self.rabbitmq.set_result(response)
+        if ret_value < 0:
+            self.log.error('Не удалось записать результат в RabbitMQ-очередь: ', msg)
+        else:
+            self.rabbitmq.acknowledge(ch, method, 'ack')
 
     def run(self):
         while True:
             self.try_to_establish_rabbitmq_connect()
 
-            # Ожидание появления новых запросов в RabbitMQ-очереди на обработку
+            self.log.info(f'Ожидание запросов на обработку')
+
             try:
                 self.rabbitmq.channel.start_consuming()
             except ConnectionError:
-                #server.log.info('Закрытие соединения с RabbitMQ')
+                self.log.info('Закрытие соединения с RabbitMQ')
                 self.rabbitmq.disconnect()
                 self.call_timeout()
 
 if __name__ == '__main__':
     pipe = Pipeline()
-    print(pipe.extract_ner(''))
-    #pipe.run()
+    #print(pipe.extract_ner(''))
+    pipe.run()

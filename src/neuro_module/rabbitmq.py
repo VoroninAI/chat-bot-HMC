@@ -3,16 +3,34 @@ from decouple import Config, RepositoryEnv
 import pika
 from pika.exchange_type import ExchangeType
 from pika.exceptions import AMQPConnectionError, ConnectionClosed, UnroutableError, StreamLostError
+import ssl
+from sshtunnel import BaseSSHTunnelForwarderError, HandlerSSHTunnelForwarderError, SSHTunnelForwarder
+from pathlib import Path
+import json
 
 class RabbitMQ:
     """Класс, предоставляющий интерфейс взаимодействия с RabbitMQ."""
 
     def __init__(self) -> None:
-        """Функция инициализации класса и загрузки конфигурационного файла для взаимодействия с RabbitMQ."""
+        """Функция инициализации класса и загрузки 
+        конфигурационного файла для взаимодействия с RabbitMQ."""
         
         # Настройка конфигурационного файла
         DOTENV_FILE = str(Path(*Path(__file__).resolve().parent.parts, '.env'))
         self.config = Config(RepositoryEnv(DOTENV_FILE))
+
+        #
+        self.TLS_DIR = str(Path(*Path(__file__).resolve().parent.parts, self.config("TLS_DIR")))
+        
+        # 
+        self.TASKS_Q_NAME = self.config("RMQ_NNDRIVER_Q")
+        self.TASKS_E_NAME = self.config("RMQ_DRIVERS_E")
+        self.TASKS_K_NAME = self.config("RMQ_NNDRIVER_K")
+
+        #
+        self.RESULTS_Q_NAME = self.config("RMQ_CONTROLLER_Q")
+        self.RESULTS_E_NAME = self.config("RMQ_CONTROLLER_E")
+        self.RESULTS_K_NAME = self.config("RMQ_CONTROLLER_K")
 
     def get_rabbitmq_connection_params(self) -> pika.ConnectionParameters:
         """Функция, возвращающая параметры подключения к RabbitMQ.
@@ -20,13 +38,30 @@ class RabbitMQ:
         Returns:
             pika.ConnectionParameters: Сформированный набор параметров.
         """
-        credentials = pika.PlainCredentials(self.config("RABBITMQ_USER"), self.config("RABBITMQ_PWD"))
- 
-        return pika.ConnectionParameters(
-            port=self.config("RABBITMQ_PORT"),
-            host=self.config("RABBITMQ_HOST"),
-            virtual_host=self.config("RABBITMQ_VHOST"),
-            credentials=credentials)
+        credentials = pika.PlainCredentials(self.config("RMQ_USER"), self.config("RMQ_PWD"))
+        is_secure = bool(self.config("TLS_SECURE"))
+
+        if is_secure:
+            context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
+            context.verify_mode = ssl.CERT_REQUIRED
+            context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 
+                                    self.TLS_DIR + "/client_chatbot_key.pem")
+            
+            ssl_options = pika.SSLOptions(context, self.config("TLS_CN"))
+            
+            return pika.ConnectionParameters(
+                port=self.config("RMQ_TLS_PORT"),
+                host=self.config("RMQ_HOST"),
+                ssl_options=ssl_options,
+                virtual_host=self.config("RMQ_VHOST"),
+                credentials=credentials)
+        else:
+            return pika.ConnectionParameters(
+                port=self.config("RMQ_TCP_PORT"),
+                host=self.config("RMQ_HOST"),
+                virtual_host=self.config("RMQ_VHOST"),
+                credentials=credentials)
+
 
     def prepare_rabbitmq_structure(self) -> tuple[int, str]:
         """Инициализация структуры очередей в RabbitMQ, 
@@ -40,17 +75,23 @@ class RabbitMQ:
         ret_status, msg = 0, ""
 
         try:
-            # Объявление ветки для передачи запросов в нейросетевой модуль на исполнение 
-            # TODO: queue params
-            self.channel.exchange_declare()
-            self.tasks_queue = self.channel.queue_declare()
-            self.channel.queue_bind()
+            # Объявление ветки для получения запросов на исполнение 
+            self.channel.exchange_declare(exchange=self.TASKS_E_NAME, 
+                                          exchange_type=ExchangeType.direct,
+                                          durable=True)
+            self.tasks_queue = self.channel.queue_declare(self.TASKS_Q_NAME, durable=True)
+            self.channel.queue_bind(exchange=self.TASKS_E_NAME, 
+                                    queue=self.tasks_queue.method.queue, 
+                                    routing_key=self.TASKS_K_NAME)
             
             # Объявление ветки для передачи результатов исполнения запросов контроллеру
-            # TODO: queue params
-            self.channel.exchange_declare()
-            self.results_queue = self.channel.queue_declare()
-            self.channel.queue_bind()
+            self.channel.exchange_declare(exchange=self.RESULTS_E_NAME, 
+                                          exchange_type=ExchangeType.direct,
+                                          durable=True)
+            self.results_queue = self.channel.queue_declare(self.RESULTS_Q_NAME, durable=True)
+            self.channel.queue_bind(exchange=self.RESULTS_E_NAME, 
+                                    queue=self.results_queue.method.queue, 
+                                    routing_key=self.RESULTS_K_NAME)
             
             # 
             self.channel.basic_qos(prefetch_count=1)
@@ -127,8 +168,8 @@ class RabbitMQ:
 
         #
         try:
-            self.channel.basic_publish(exchange=self.config('RABBITMQ_RESULTS_EXCHANGE'),
-                                       routing_key=self.config('RABBITMQ_RESULTS_RKEY'),
+            self.channel.basic_publish(exchange=self.RESULTS_E_NAME,
+                                       routing_key=self.RESULTS_K_NAME,
                                        properties=pika.BasicProperties(
                                            delivery_mode=pika.spec.PERSISTENT_DELIVERY_MODE),
                                        body=data)
