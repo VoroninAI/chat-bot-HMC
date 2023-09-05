@@ -1,5 +1,6 @@
 import sys
 sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
+import uuid
 
 from telebot import types, TeleBot
 from datetime import datetime
@@ -10,6 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 from db.crud import user_info, session_info, message_history
+from rabbitmq import RabbitMQ
 
 
 class Buttons(enum.Enum):
@@ -43,7 +45,8 @@ class Bot:
         )
         engine = create_engine(url)
         self.session = sessionmaker(bind=engine)
-
+        
+        self.rabbitmq = RabbitMQ()
 
         @self.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
@@ -446,17 +449,36 @@ class Bot:
 
         Args:
             text (str): текст сообщения для классификации и NER
-        """
+        """        
+        # TODO: get class from db
+        m_class = None
 
-        text_class = 'заглушка'
-        # TODO: узнаем надо текст классифицировать или нет
+        # тело запроса на именнованные сущности
+        ner_data = {
+            "ticket_id": str(uuid.uuid4()),
+            "cmd": 'ner',
+            "params": message.text}
+        
+        # внесение запроса в очередь
+        self.rabbitmq.insert_request(data=str(ner_data))
 
-        # TODO: отправляем текст на нейросетевую обработку, 
-        # получаем класс и именнованные сущности
+        # в случае если мы не имеем данных о классе
+        if m_class is not None:
+            cls_data = {
+                "ticket_id": str(uuid.uuid4()),
+                "cmd": 'cls',
+                "params": message.text}
+            
+            # внесение запроса в очередь
+            self.rabbitmq.insert_request(data=str(cls_data))
 
-        # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
+        # TODO: wait for tasks to complete? (Миша)
+
+        # TODO: вызвать валидацию полей (NER) (Никита)
+
+        # TODO: обновить поле fields в tblRequests (Никита)
         # если совпадают, то записываем в БД, иначе нет
-        self.text_class_verification_form(message, text_class)
+        self.text_class_verification_form(message, m_class)
 
 
     def text_class_verification_form(self, message, text_class) -> None:
