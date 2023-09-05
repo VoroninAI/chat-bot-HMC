@@ -151,7 +151,8 @@ class Pipeline(LoggingHandler):
         #
         job_data = json.loads(body.decode('utf-8'))
         ret_value, msg = 0, ""
-        result = None
+        result, result_field = None, None
+        
 
         response = {
             'ticket_id': job_data['ticket_id'],
@@ -165,6 +166,7 @@ class Pipeline(LoggingHandler):
         if job_data['cmd'] == 'cls':
             
             self.log.info('Старт классификации текста')
+            result_field = "class"
 
             try:
                 result = self.classify(job_data['params']['text'])
@@ -178,6 +180,7 @@ class Pipeline(LoggingHandler):
         elif job_data['cmd'] == 'ner':
             
             self.log.info('Старт извлечения именованных сущностей')
+            result_field = "features"
 
             try:
                 result = self.extract_ner(job_data['params']['text'])
@@ -193,7 +196,7 @@ class Pipeline(LoggingHandler):
             response['params']['exit_code'] = -1
             response['params']['msg'] = msg
         else:
-            response['params']['class'] = result
+            response['params'][result_field] = result
                 
         # Отправка результата обработки 
         # запроса в очередь
