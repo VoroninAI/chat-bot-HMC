@@ -31,7 +31,6 @@ class Bot:
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
-        self.verification_started = False
 
         url = URL.create(
             drivername="postgresql",
@@ -48,17 +47,19 @@ class Bot:
         @self.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
             self.start(message)
+        
+        @self.bot.message_handler(commands=['about_company'])
+        def about_company_handle(message: dict) -> None:
+            self.about_company(message)
 
+        @self.bot.message_handler(commands=['help'])
+        def help_handle(message: dict) -> None:
+            self.help(message)
 
         @self.bot.message_handler(content_types=['text'])
-        def get_get_text_messages_handel(message: dict) -> None:
+        def get_text_messages_handel(message: dict) -> None:
             self.get_text_messages(message)
         
-
-        @self.bot.callback_query_handler(func=lambda call: True)
-        def text_class_verification_answer_handler_1(call):
-            self.text_class_verification_answer_handler(call)
-
         self.bot.polling(none_stop=True, interval=0)
 
 
@@ -96,6 +97,32 @@ class Bot:
 
         self.send_message(user_id, start_node.text, buttons, 
                           self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+
+    def about_company(self, message : dict) -> None:
+        """Обработка кнопки "about_company". Выводится информация 
+        о работе управляющей компании.
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+        """
+
+        user_id = message.from_user.id
+        text = 'время работы УК. \n Место работы УК'
+        self.send_message(user_id, text, [], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+
+    def help(self, message : dict) -> None:
+        """Обработка кнопки "help". Выводится иноформация 
+        о доступных командах
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+        """
+
+        user_id = message.from_user.id
+        text = '''about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'''
+        self.send_message(user_id, text, [], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
     def get_text_messages(self, message: dict) -> None:
@@ -446,6 +473,9 @@ class Bot:
 
         Args:
             text (str): текст сообщения для классификации и NER
+        
+        Returns:
+            tuple(int, dict): 
         """
 
         text_class = 'заглушка'
