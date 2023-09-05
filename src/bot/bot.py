@@ -1,5 +1,6 @@
 import sys
-sys.path.insert(0, '/home/dzigen/Desktop/hcs_chatbot/chatbot/src/bot/')
+sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
+
 
 from telebot import types, TeleBot
 from datetime import datetime
@@ -32,16 +33,16 @@ class Bot:
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
 
-        #url = URL.create(
-        #    drivername="postgresql",
-        #    username="postgres",
-        #    password='postgres',
-        #    port='5433',
-        #    host="localhost",
-        #    database="postgres"
-        #)
-        #engine = create_engine(url)
-        #self.session = sessionmaker(bind=engine)
+        url = URL.create(
+            drivername="postgresql",
+            username="postgres",
+            password='postgres',
+            port='5433',
+            host="localhost",
+            database="postgres"
+        )
+        engine = create_engine(url)
+        self.session = sessionmaker(bind=engine)
 
 
         @self.bot.message_handler(commands=['start'])
