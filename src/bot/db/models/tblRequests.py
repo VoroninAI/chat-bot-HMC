@@ -8,7 +8,7 @@ class tblRequests(DeclarativeBase):
 
     id_request     = Column('id_request', Integer, primary_key=True)
     id_chat        = Column('id_chat', Integer, ForeignKey(tblChats.id_chat, ondelete='CASCADE'), nullable=False)
-    status = Column()
+    status = Column('status', Integer, nullable=True)
     _class = Column('class', Integer, nullable=True)
     subclass = Column('subclass', Integer, nullable=True)
     fields = Column('fields', JSONB, nullable=True)

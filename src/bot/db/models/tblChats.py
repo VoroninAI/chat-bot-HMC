@@ -7,7 +7,7 @@ class tblChats(DeclarativeBase):
     __tablename__ = 'tblChats'
 
     id_chat = Column('id_log', Integer, primary_key=True)
-    id_user = Column('id_user', Integer, ForeignKey(tblUsers.id_chat, ondelete='CASCADE'), nullable=False)
+    id_user = Column('id_user', Integer, ForeignKey(tblUsers.id_user, ondelete='CASCADE'), nullable=False)
     status = Column('status', enumChatStatus, nullable=False)
 
     def __repr__(self):
