@@ -46,7 +46,7 @@ class RabbitMQ:
         credentials = pika.PlainCredentials(self.config("RMQ_USER"), self.config("RMQ_PWD"))
         is_secure = bool(self.config("TLS_SECURE"))
 
-        if is_secure:
+        if is_secure == "True":
             context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
             context.verify_mode = ssl.CERT_REQUIRED
             context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 
@@ -232,19 +232,22 @@ class RabbitMQ:
             # Установление соединения с RabbitMQ
             ret_value, msg = self.connect()
             if ret_value < 0:
+                print(msg)
                 self.call_timeout()
                 continue
 
             # Повторная инициализация используемых стрктур данных в RabbitMQ
             ret_value, msg = self.prepare_rabbitmq_structure()
             if ret_value < 0:
+                print(msg)
                 self.call_timeout()
                 continue
             
             # Задание RabbitMQ-очереди для прослушивание на наличие новых запросов
             if consume_queue is not None:
-                ret_value, msg = self.rabbitmq.set_consume_queue(consume_queue, callback)
+                ret_value, msg = self.set_consume_queue(consume_queue, callback)
                 if ret_value < 0:
+                    print(msg)
                     self.call_timeout()
                     continue
 

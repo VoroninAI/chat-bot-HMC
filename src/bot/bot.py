@@ -11,7 +11,7 @@ import pika
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from db.crud import user_info, session_info, message_history
+#from db.crud import user_info, session_info, message_history
 from rabbitmq import RabbitMQ
 from threading import Thread
 
@@ -507,7 +507,7 @@ class Bot:
 
 
 #
-def request_callback(self, ch: pika.adapters.blocking_connection.BlockingChannel,
+def request_callback(ch: pika.adapters.blocking_connection.BlockingChannel,
         method: pika.spec.Basic.Deliver, properties: pika.spec.BasicProperties, 
         body: bytes) -> None:
     # TODO
@@ -519,7 +519,7 @@ def request_callback(self, ch: pika.adapters.blocking_connection.BlockingChannel
 
 # Обработчик действий пользователя
 # в tg-чате с ботом
-TG_HANDLER = Bot()
+#TG_HANDLER = Bot()
 
 # Соединение для отправки данных в rabbitmq-очереди
 RMQ_SENDER = RabbitMQ()
@@ -527,7 +527,7 @@ RMQ_SENDER.try_to_establish_rabbitmq_connect()
 
 # Соединение для получения данных из rabbitmq-очередей
 RMQ_RECIEVER = RabbitMQ()
-RMQ_SENDER.try_to_establish_rabbitmq_connect(RMQ_RECIEVER.RESPONSE_Q_NAME, 
+RMQ_RECIEVER.try_to_establish_rabbitmq_connect(RMQ_RECIEVER.RESPONSE_Q_NAME, 
                                              request_callback)
 
 #### CHILD THREAD
@@ -542,7 +542,7 @@ thread.start()
 #### PARENT THREAD
 # Захват действий пользоватля
 # в telegram-чате c ботом
-TG_HANDLER.bot.polling(none_stop=True, interval=0)
+#TG_HANDLER.bot.polling(none_stop=True, interval=0)
 
 # Слияние дочернего потока
 # в родительский
