@@ -9,9 +9,10 @@ enumLogType = ENUM(
 enumChatStatus = ENUM(
     'SMART_REQUEST', 
     'MAN_REQUEST', 
-    'EDIT_PSAMPLE', 
-    'VIEW_PSAMPLE', 
-    'CREATE_PSAMPLE', name='enumChatStatus')
+    'EDIT_PSAMPLE',
+    'LINK_PHONE', 
+    'CREATE_PSAMPLE',
+    'IDLE', name='enumChatStatus')
 
 enumReqStatus = ENUM(
     'DEFINING', 
@@ -22,6 +23,5 @@ enumReqStatus = ENUM(
 
 enumPtrName = ENUM(
     'HELP', 
-    'CONTACTS', 
     'ABOUT', 
     'START', name='enumPtrName')

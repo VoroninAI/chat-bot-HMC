@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, String, ForeignKey
-from .base import DeclarativeBase
+from base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import TIMESTAMP, VARCHAR
-from .enums import enumLogType
-from .tblChats import tblChats
+from enums import enumLogType
+from tblChats import tblChats
 
 class tblLogs(DeclarativeBase):
     __tablename__ = 'tblLogs'
@@ -13,6 +13,3 @@ class tblLogs(DeclarativeBase):
     type    = Column('type', enumLogType, nullable=False)
     message = Column('message', VARCHAR(length=1024), nullable=True)
     payload = Column('payload', VARCHAR(length=4096), nullable=True)
-
-    def __repr__(self):
-        return ""

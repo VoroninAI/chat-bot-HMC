@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, ForeignKey
-from .base import DeclarativeBase
+from base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import JSONB, UUID, TEXT
-from .tblChats import tblChats
-from .enums import enumReqStatus
+from tblChats import tblChats
+from enums import enumReqStatus
 
 class tblRequests(DeclarativeBase):
     __tablename__ = 'tblRequests'
@@ -15,6 +15,3 @@ class tblRequests(DeclarativeBase):
     fields         = Column('fields', JSONB, nullable=True)
     request_uuid   = Column('request_uuid', UUID, nullable=True)
     message_hist   = Column('message_hist', TEXT, nullable=True)
-
-    def __repr__(self):
-        return ""

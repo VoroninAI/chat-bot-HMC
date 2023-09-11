@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, ForeignKey
-from .base import DeclarativeBase
+from base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import TIMESTAMP, VARCHAR
-from .tblChats import tblChats
+from tblChats import tblChats
 
 class tblMessages(DeclarativeBase):
     __tablename__ = 'tblMessages'
@@ -12,6 +12,3 @@ class tblMessages(DeclarativeBase):
     message_text   = Column('message_text', VARCHAR(length=4096), nullable=True)
     last_button_id = Column('last_button_id', Integer, nullable=True)
     time           = Column('time', TIMESTAMP, nullable=False)
-
-    def __repr__(self):
-        return ""
