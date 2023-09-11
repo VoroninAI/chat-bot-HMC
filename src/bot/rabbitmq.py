@@ -7,6 +7,7 @@ import ssl
 from sshtunnel import BaseSSHTunnelForwarderError, HandlerSSHTunnelForwarderError, SSHTunnelForwarder
 from pathlib import Path
 import json
+import time
 
 
 class RabbitMQ:
@@ -223,6 +224,19 @@ class RabbitMQ:
             
         return (ret_status, msg)
     
+    def call_timeout(self, secnds=None) -> None:
+        """Функция для установки задержки.
+
+        Args:
+            secnds (int, optional): Длительность задержки в секундах. Если указано значение None,
+            то будет использовано значение по умолчанию.
+        """
+        
+        wait_time = secnds if secnds else self.timeout
+        print(f'Таймаут до следующей обработки: {wait_time} секунд')
+        time.sleep(wait_time)
+
+
     def try_to_establish_rabbitmq_connect(self, consume_queue=None, callback=None):
         """Функция для предпринятия множественных попыток 
         установления соединения с сервисом RabbitMQ."""

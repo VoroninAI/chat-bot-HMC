@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer
-from base import DeclarativeBase
+from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import TEXT
-from enums import enumPtrName
+from .enums import enumPtrName
 
 class tblBoxTextPatterns(DeclarativeBase):
     __tablename__ = 'tblBoxTextPatterns'

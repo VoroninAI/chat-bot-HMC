@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, ForeignKey
-from base import DeclarativeBase
+from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import VARCHAR
-from enums import enumChatStatus
-from tblChats import tblChats
+from .enums import enumChatStatus
+from .tblChats import tblChats
 
 class tblTickets(DeclarativeBase):
     __tablename__ = 'tblTickets'

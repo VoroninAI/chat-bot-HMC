@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, String, ForeignKey
-from base import DeclarativeBase
+from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import TIMESTAMP, VARCHAR
-from enums import enumLogType
-from tblChats import tblChats
+from .enums import enumLogType
+from .tblChats import tblChats
 
 class tblLogs(DeclarativeBase):
     __tablename__ = 'tblLogs'

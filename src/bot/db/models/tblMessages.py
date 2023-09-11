@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, ForeignKey
-from base import DeclarativeBase
+from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import TIMESTAMP, VARCHAR
-from tblChats import tblChats
+from .tblChats import tblChats
 
 class tblMessages(DeclarativeBase):
     __tablename__ = 'tblMessages'

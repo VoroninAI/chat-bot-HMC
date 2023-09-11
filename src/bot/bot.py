@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
+sys.path.insert(0, '/home/dzigen/Desktop/hcs_chatbot/chatbot/src')
 import uuid
 
 from telebot import types, TeleBot
@@ -519,7 +519,7 @@ def request_callback(ch: pika.adapters.blocking_connection.BlockingChannel,
 
 # Обработчик действий пользователя
 # в tg-чате с ботом
-#TG_HANDLER = Bot()
+TG_HANDLER = Bot()
 
 # Соединение для отправки данных в rabbitmq-очереди
 RMQ_SENDER = RabbitMQ()
@@ -542,7 +542,7 @@ thread.start()
 #### PARENT THREAD
 # Захват действий пользоватля
 # в telegram-чате c ботом
-#TG_HANDLER.bot.polling(none_stop=True, interval=0)
+TG_HANDLER.bot.polling(none_stop=True, interval=0)
 
 # Слияние дочернего потока
 # в родительский

@@ -1,7 +1,7 @@
 from sqlalchemy import Column, Integer, ForeignKey
-from base import DeclarativeBase
+from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import VARCHAR
-from tblUsers import tblUsers
+from .tblUsers import tblUsers
 
 class tblHomedata(DeclarativeBase):
     __tablename__ = 'tblHomedata'

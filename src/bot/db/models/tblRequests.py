@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, ForeignKey
-from base import DeclarativeBase
+from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import JSONB, UUID, TEXT
-from tblChats import tblChats
-from enums import enumReqStatus
+from .tblChats import tblChats
+from .enums import enumReqStatus
 
 class tblRequests(DeclarativeBase):
     __tablename__ = 'tblRequests'
