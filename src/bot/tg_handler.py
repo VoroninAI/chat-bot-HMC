@@ -11,7 +11,7 @@ import pika
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-#from db.crud import user_info, session_info, message_history
+from db.crud import *
 from rabbitmq import RabbitMQ
 from threading import Thread
 
@@ -80,10 +80,10 @@ class TelegramHandler:
         user_info.add(self.session, user_id)
 
         # начинаем новую сессию
-        session_info.add(self.session, 
-                        last_message_time=message_dt,
-                        is_end=False,
-                        user_id=user_id)
+        #session_info.add(self.session, 
+        #                last_message_time=message_dt,
+        #                is_end=False,
+        #                user_id=user_id)
 
         # запоминаем, последнее сообщение - "start"
         message_history.add(self.session,

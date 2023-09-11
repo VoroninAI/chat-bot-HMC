@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 from .crud_session_info import session_info
-from ..models import Message_history_tabel
+from ..models.tblMessages import tblMessages
 
 
 class CRUD_message_history:
@@ -70,4 +70,4 @@ class CRUD_message_history:
         return last_button_id
 
 
-message_history = CRUD_message_history(Message_history_tabel)
+message_history = CRUD_message_history(tblMessages)
