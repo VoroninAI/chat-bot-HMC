@@ -6,12 +6,14 @@ from telebot import types, TeleBot
 from datetime import datetime
 from make_graph import Graph, Node
 import enum
+import pika
 
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from db.crud import user_info, session_info, message_history
+#from db.crud import user_info, session_info, message_history
 from rabbitmq import RabbitMQ
+from threading import Thread
 
 
 class Buttons(enum.Enum):
@@ -61,8 +63,6 @@ class Bot:
         @self.bot.callback_query_handler(func=lambda call: True)
         def text_class_verification_answer_handler_1(call):
             self.text_class_verification_answer_handler(call)
-
-        self.bot.polling(none_stop=True, interval=0)
 
 
     def start(self, message : dict) -> None:
@@ -506,4 +506,44 @@ class Bot:
             ...
 
 
-bot = Bot()
+#
+def request_callback(ch: pika.adapters.blocking_connection.BlockingChannel,
+        method: pika.spec.Basic.Deliver, properties: pika.spec.BasicProperties, 
+        body: bytes) -> None:
+    # TODO
+    pass
+
+####################
+#### BOT STARTUP ###
+####################
+
+# Обработчик действий пользователя
+# в tg-чате с ботом
+#TG_HANDLER = Bot()
+
+# Соединение для отправки данных в rabbitmq-очереди
+RMQ_SENDER = RabbitMQ()
+RMQ_SENDER.try_to_establish_rabbitmq_connect()
+
+# Соединение для получения данных из rabbitmq-очередей
+RMQ_RECIEVER = RabbitMQ()
+RMQ_RECIEVER.try_to_establish_rabbitmq_connect(RMQ_RECIEVER.RESPONSE_Q_NAME, 
+                                             request_callback)
+
+#### CHILD THREAD
+# Инициализация отдельного потока 
+# для ожидания новых данных 
+# в прослушиваемой rabbitmq-очереди
+thread = Thread(target=RMQ_RECIEVER.channel.start_consuming)
+
+# FORK
+thread.start()
+
+#### PARENT THREAD
+# Захват действий пользоватля
+# в telegram-чате c ботом
+#TG_HANDLER.bot.polling(none_stop=True, interval=0)
+
+# Слияние дочернего потока
+# в родительский
+thread.join()
