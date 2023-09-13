@@ -30,6 +30,7 @@ class Bot:
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
+        self.verification_started = False
 
         url = URL.create(
             drivername="postgresql",
@@ -62,6 +63,10 @@ class Bot:
         @self.bot.message_handler(content_types=['text'])
         def get_text_messages_handel(message: dict) -> None:
             self.get_text_messages(message)
+        
+        @self.bot.callback_query_handler(func=lambda call: True)
+        def text_class_verification_answer(call) -> None:
+            self.text_class_verification_answer_handler(call)
         
         self.bot.polling(none_stop=True, interval=0)
 
@@ -177,7 +182,6 @@ class Bot:
         cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id
         message_text = message.text
-        print(f'{message_text=}')
         
         # находим состояние, в котором находился диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, user_id)
@@ -520,7 +524,9 @@ class Bot:
             tuple(int, dict): 
         """
 
-        text_class = 'заглушка'
+        class_number = 1
+        node = self.graph.get_node_by_class_number(class_number)
+
         # TODO: узнаем надо текст классифицировать или нет
 
         # TODO: отправляем текст на нейросетевую обработку, 
@@ -528,14 +534,16 @@ class Bot:
 
         # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
         # если совпадают, то записываем в БД, иначе нет
-        self.text_class_verification_form(message, text_class)
+        self.text_class_verification_form(message, node)
 
 
-    def text_class_verification_form(self, message, text_class) -> None:
+    def text_class_verification_form(self, message: dict, node: Node) -> None:
         """Вывод формы для подтверждения класса текста
 
         Args:
-            text_class (str): название класса текста
+            message (dict): объект сообщения, полученный из телеграмма
+
+            node (Node): вершина для перехода
         """
         self.verification_started = True
         markup = types.InlineKeyboardMarkup()
@@ -543,7 +551,9 @@ class Bot:
             types.InlineKeyboardButton("Да", callback_data='yes'),
             types.InlineKeyboardButton("Нет", callback_data='no'))
         
-        self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {text_class}?', reply_markup=markup)
+        class_name = node.class_name
+
+        self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {class_name}?', reply_markup=markup)
         self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
 
 
@@ -554,6 +564,5 @@ class Bot:
         if call.data == 'no':
             # редактирование класса
             ...
-
 
 bot = Bot()

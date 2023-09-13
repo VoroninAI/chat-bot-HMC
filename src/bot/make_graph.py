@@ -63,6 +63,13 @@ class Graph:
         return self.lst_nodes[id]
 
 
+    def get_node_by_class_number(self, class_number) -> Node:
+        for _, node in self.lst_nodes.items():
+            if not node.class_number is None and \
+                node.class_number == class_number:
+                return node
+
+
     def get_child_node(self, id: int) -> Node:
         if id not in self.graph.keys():
             return None
