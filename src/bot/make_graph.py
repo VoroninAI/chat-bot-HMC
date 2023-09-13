@@ -12,6 +12,7 @@ class Node:
         input_type=None,
         node_type=None,
         class_name=None,
+        class_number=None,
         parent_id=None,
     ):
         self.id = id
@@ -20,6 +21,7 @@ class Node:
         self.inpyt_tupe = input_type
         self.node_type = node_type
         self.class_name = class_name
+        self.class_number = class_number
 
         if not parent_id is None:
             self.parent_id = parent_id
@@ -100,10 +102,11 @@ class Graph:
 
 
     def create_node(self, text: str, parent_id: int, name: str, 
-                    node_type: str, buttons: list[str] = None, input_type: str = None):
+                    node_type: str, buttons: list[str] = None, 
+                    input_type: str = None, class_number: int = None):
         
         node = Node(self.last_id, text, buttons, input_type, node_type,
-                        name, parent_id)
+                        name, class_number, parent_id)
         
         self.last_id += 1
         return node
@@ -146,9 +149,14 @@ class Graph:
                 continue
                 # self.skip_node_handler(node, buttons_content)
             else:
+                if 'class_number' not in content.keys():
+                    class_number = None
+                else:
+                    class_number = content['class_number']
+                
                 buttons = self.make_buttons(content['buttons'])
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'],
-                                            buttons, content['input_type']) 
+                                            buttons, content['input_type'], class_number) 
             
             # добавляем вершину в граф
             self.add_node(cur_node, False)

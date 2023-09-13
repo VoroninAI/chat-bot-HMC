@@ -21,8 +21,6 @@ class Buttons(enum.Enum):
     output_full_list = 'Выведен полный список классов'
 
 
-VERIFICATION_STARTED = False
-
 class Bot:
     def __init__(self):
         self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')        
@@ -56,6 +54,10 @@ class Bot:
         @self.bot.message_handler(commands=['help'])
         def help_handle(message: dict) -> None:
             self.help(message)
+        
+        @self.bot.message_handler(commands=['cancel'])
+        def cancel_handle(message: dict) -> None:
+            self.cancel(message)
 
         @self.bot.message_handler(content_types=['text'])
         def get_text_messages_handel(message: dict) -> None:
@@ -122,8 +124,47 @@ class Bot:
         """
 
         user_id = message.from_user.id
-        text = '''about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'''
+        text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
         self.send_message(user_id, text, [], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+    
+    def cancel(self, message: dict) -> None:
+        """Обработка кнопки "cancel". Завершение диалога.
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+        """
+        # подтверждение завершения диалога
+
+        # запись нужного статуса в БД
+
+        user_id = message.from_user.id
+        text = 'Диалог завершен'
+        self.send_message(user_id, text, [], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+
+    def cancel_verification_form(self, message) -> None:
+        """Вывод формы для подтверждения завершения диалога
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+        """
+        self.verification_started = True
+        markup = types.InlineKeyboardMarkup()
+        markup.add(
+            types.InlineKeyboardButton("Да", callback_data='yes'),
+            types.InlineKeyboardButton("Нет", callback_data='no'))
+        
+        self.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
+        self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
+
+
+    def cancel_verification_answer_handler(self, call):
+        if call.data == 'yes':
+            # запись нужного статуса диалога в БД
+            ...
+        if call.data == 'no':
+            return
 
 
     def get_text_messages(self, message: dict) -> None:
@@ -138,7 +179,7 @@ class Bot:
         message_text = message.text
         print(f'{message_text=}')
         
-        # находим состояние, в котором находится диалог ранее
+        # находим состояние, в котором находился диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, user_id)
         
         # если был введен текст, а не выбрана кнопка

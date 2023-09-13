@@ -12,7 +12,8 @@
                     "Благоустройство":{
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",    
-                        "node_type" : "INTERMEDIAT",   
+                        "node_type" : "INTERMEDIAT",  
+                        "class_number": 0, 
                         "buttons":{
                             "Вывоз растительных отходов/ТБО" :
                             {
@@ -48,6 +49,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 3,
                         "buttons":{
                             "Канализация":
                             {
@@ -90,6 +92,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 4,
                         "buttons":{
                             "Демонтаж":
                             {
@@ -132,12 +135,14 @@
                         "text" : "Опишите вашу проблему:",
                         "input_type" : "TEXT",
                         "node_type" : "END",
+                        "class_number": 7,
                         "buttons":[]
                     },
                     "Электрика":{
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 2,
                         "buttons":{
                             "Замена":
                             {
@@ -173,6 +178,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 8,
                         "buttons":{
                             "Сверление отверстий":
                             {
@@ -215,6 +221,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 9,
                         "buttons":{
                             "ГВС":
                             {
@@ -243,6 +250,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 10,
                         "buttons":{
                             "Двери":
                             {
@@ -285,6 +293,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 11,
                         "buttons":{
                             "Повреждение водостока":
                             {
@@ -320,6 +329,7 @@
                         "text" : "Выберете тип проблемы",
                         "input_type" : "BUTTOMS",
                         "node_type" : "INTERMEDIAT",
+                        "class_number": 1,
                         "buttons":{
                             "Газ":
                             {
@@ -371,6 +381,7 @@
                 "text" : "Выберете тип проблемы",
                 "input_type" : "BUTTOMS",
                 "node_type" : "INTERMEDIAT",
+                "class_number": 5,
                 "buttons":{
                     "Горячая вода":{
                         "node_type" : "SKIP",
