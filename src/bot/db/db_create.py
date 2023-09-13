@@ -2,7 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 from models import DeclarativeBase
 import sys
-sys.path.insert(0, 'D:\\code\\chatbot\\db\\models')
+sys.path.insert(0, '/home/dzigen/Desktop/hcs_chatbot/chatbot/src/bot/db/models')
 # from models.session_info import Session_info_tabel
 # from models.message_history import Message_history_tabel
 

@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from ..models import User_info_tabel
+from ..models.tblUsers import tblUsers
 
 
 class CRUD_user_info:
@@ -41,4 +41,4 @@ class CRUD_user_info:
                 new_row = self.model(user_id=user_id)
                 db.add(new_row)
 
-user_info = CRUD_user_info(User_info_tabel)
+user_info = CRUD_user_info(tblUsers)
