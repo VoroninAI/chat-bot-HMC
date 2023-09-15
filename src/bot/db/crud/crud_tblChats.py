@@ -30,7 +30,7 @@ class CRUD_tblChats:
             # записываем новое сообщение в сессию
             with session.begin() as db:
                 new_row = self.model(id_chat=chat_id, 
-                                    user_id=user_id,
+                                    id_user=user_id,
                                     status=status,
                                     stage=stage)
                 db.add(new_row)

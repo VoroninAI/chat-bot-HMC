@@ -84,8 +84,8 @@ class Bot:
         message_dt = self.message_datatime(message)
 
         # добавляем пользователя, если еще не добавляли
-        tbl_chats.add(self.session, chat_id, user_id, 'IDLE', 1)
         tbl_users.add(self.session, user_id)
+        tbl_chats.add(self.session, chat_id, user_id, 'IDLE', 1)
 
         # # начинаем новую сессию
         # session_info.add(self.session, 
@@ -95,7 +95,7 @@ class Bot:
 
         # запоминаем, последнее сообщение - "start"
         tbl_messages.add(self.session,
-                         chat_id = chat_id, 
+                         id_chat = chat_id, 
                          tg_id_message = message.message_id, 
                          message_text = message.text, 
                          last_button_id = self.start_node_id,
@@ -218,7 +218,7 @@ class Bot:
         chat_id = message.chat.id
     
         tbl_messages.add(self.session, 
-                         chat_id = chat_id, 
+                         id_chat = chat_id, 
                          tg_id_message = message.message_id, 
                          message_text = message.text, 
                          last_button_id = last_button_id,
@@ -263,12 +263,12 @@ class Bot:
         """
         user_id = message.from_user.id
         message_text = message.text
-        chat_id = message.chat.id
+        id_chat = message.chat.id
 
         # запоминаем последнее состояние диалога
         tbl_messages.add(self.session, 
-                            chat_id = chat_id, 
-                            message_id = message.message_id, 
+                            id_chat = id_chat, 
+                            tg_id_message = message.message_id, 
                             message_text = message.text, 
                             last_button_id = cur_node.id,
                             time = self.message_datatime(message))
@@ -279,9 +279,9 @@ class Bot:
             # пропускаем эту вершину, переходим к списку вопросов
             cur_node = self.graph.get_child_node(cur_node.id)
             tbl_messages.add(self.session, 
-                             chat_id = chat_id, 
-                             message_id = message.message_id, 
-                             tg_id_message = message.text, 
+                             id_chat = id_chat, 
+                             tg_id_message = message.message_id, 
+                             message_text = message.text, 
                              last_button_id = cur_node.id,
                              time = self.message_datatime(message))
 
@@ -310,7 +310,7 @@ class Bot:
         """
         cnt_buttoms_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id 
-        chat_id = message.chat.id
+        id_chat = message.chat.id
         new_start_node = self.graph.next_sheme()
 
         # прошли все сценарии, 
@@ -323,7 +323,7 @@ class Bot:
             return
         
         tbl_messages.add(self.session, 
-                         chat_id = chat_id, 
+                         id_chat = id_chat, 
                          tg_id_message = message.message_id, 
                          message_text = new_start_node.text,
                          last_button_id = new_start_node.id,
@@ -335,7 +335,7 @@ class Bot:
         if new_start_node.node_type == 'SKIP':
             new_start_node = self.graph.get_child_node(new_start_node.id)
             tbl_messages.add(self.session, 
-                             chat_id = chat_id, 
+                             id_chat = id_chat, 
                              tg_id_message = message.message_id, 
                              message_text = new_start_node.text,
                              last_button_id = new_start_node.id,
@@ -427,7 +427,7 @@ class Bot:
         return dt
 
 
-    def get_cur_node_by_text(self, text: str, chat_id: int):
+    def get_cur_node_by_text(self, text: str, id_chat: int):
         """Поиск состояния (вершины графа) по тексту сообщения
 
         Args:
@@ -439,7 +439,7 @@ class Bot:
             tuple(Node, int, int): вершина графа, 
             количество кнопок для вывода, id предыдушей кнопки
         """
-        last_button_id = tbl_messages.get_last_button_id(self.session, chat_id)
+        last_button_id = tbl_messages.get_last_button_id(self.session, id_chat)
 
         if text == 'Назад':
             # получаем id предыдущей кнопки

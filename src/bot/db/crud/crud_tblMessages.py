@@ -10,7 +10,7 @@ class CRUD_tblMessages:
 
     def add(self, 
             session: Session,
-            chat_id: int,
+            id_chat: int,
             tg_id_message: int, 
             message_text: str, 
             last_button_id: int,
@@ -31,13 +31,13 @@ class CRUD_tblMessages:
                                 message_text=message_text,
                                 last_button_id=last_button_id,
                                 time=time, 
-                                id_chat=chat_id)
+                                id_chat=id_chat)
             db.add(new_row)
 
 
     def get_last_button_id(self,
                            session: Session,
-                           chat_id : int) -> int:
+                           id_chat : int) -> int:
         """Поиск id последней нажатой пользователем кнопки 
         в открытой сессии.
 
@@ -52,7 +52,7 @@ class CRUD_tblMessages:
 
         with session.begin() as db:
             last_button_id = db.query(self.model) \
-                               .filter(self.model.chat_id == chat_id) \
+                               .filter(self.model.id_chat == id_chat) \
                                .order_by(self.model.time.desc()) \
                                .order_by(self.model.last_button_id.desc()) \
                                .first()

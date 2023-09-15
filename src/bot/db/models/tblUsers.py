@@ -7,4 +7,4 @@ class tblUsers(DeclarativeBase):
 
     id_user      = Column('id_user', Integer, primary_key=True)
     fullname     = Column('fullname', VARCHAR(length=768), nullable=True)
-    phone_number = Column('phone_number', VARCHAR(length=16), nullable=False)
+    phone_number = Column('phone_number', VARCHAR(length=16), nullable=True)
