@@ -31,12 +31,12 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id_user')
     )
     op.create_table('tblChats',
-    sa.Column('id_log', sa.Integer(), nullable=False),
+    sa.Column('id_chat', sa.Integer(), nullable=False),
     sa.Column('id_user', sa.Integer(), nullable=False),
     sa.Column('status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE', name='enumChatStatus'), nullable=False),
     sa.Column('stage', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['id_user'], ['tblUsers.id_user'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id_log')
+    sa.PrimaryKeyConstraint('id_chat')
     )
     op.create_table('tblHomedata',
     sa.Column('id_homedata', sa.Integer(), nullable=False),
@@ -65,7 +65,7 @@ def upgrade() -> None:
     sa.Column('type', postgresql.ENUM('INFO', 'WARNING', 'ERROR', 'FATAL', name='enumLogType'), nullable=False),
     sa.Column('message', sa.VARCHAR(length=1024), nullable=True),
     sa.Column('payload', sa.VARCHAR(length=4096), nullable=True),
-    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_log'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_chat'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_log')
     )
     op.create_table('tblMessages',
@@ -75,7 +75,7 @@ def upgrade() -> None:
     sa.Column('message_text', sa.VARCHAR(length=4096), nullable=True),
     sa.Column('last_button_id', sa.Integer(), nullable=True),
     sa.Column('time', postgresql.TIMESTAMP(), nullable=False),
-    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_log'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_chat'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_message')
     )
     op.create_table('tblRequests',
@@ -87,7 +87,7 @@ def upgrade() -> None:
     sa.Column('fields', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('request_uuid', postgresql.UUID(), nullable=True),
     sa.Column('message_hist', sa.TEXT(), nullable=True),
-    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_log'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_chat'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_request')
     )
     op.create_table('tblTickets',
@@ -96,7 +96,7 @@ def upgrade() -> None:
     sa.Column('id_chat', sa.Integer(), nullable=False),
     sa.Column('expt_status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE', name='enumChatStatus'), nullable=False),
     sa.Column('expt_stage', sa.Integer(), nullable=False),
-    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_log'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_chat'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_ticket')
     )
     # ### end Alembic commands ###

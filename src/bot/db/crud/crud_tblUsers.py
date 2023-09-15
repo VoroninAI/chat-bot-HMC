@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from ..models.tblUsers import tblUsers
 
 
-class CRUD_user_info:
+class CRUD_tblUsers:
     def __init__(self, model):
         self.model = model
 
@@ -25,7 +25,11 @@ class CRUD_user_info:
         return q is not None
 
 
-    def add(self, session: Session, user_id: int) -> None:
+    def add(self, 
+            session: Session, 
+            user_id: int, 
+            fullname: str = None, 
+            phone_number: str = None) -> None:
         """Добавление записи о новом ползователе в БД.
         Если пользователь уже существует, данные не добавляются.
 
@@ -38,7 +42,10 @@ class CRUD_user_info:
         # добавляем пользователя, если он еще не был добавлен
         if not user_exists:
             with session.begin() as db:
-                new_row = self.model(user_id=user_id)
+                new_row = self.model(user_id=user_id, 
+                                     fullname=fullname, 
+                                     phone_number=phone_number)
                 db.add(new_row)
 
-user_info = CRUD_user_info(tblUsers)
+
+tbl_users = CRUD_tblUsers(tblUsers)

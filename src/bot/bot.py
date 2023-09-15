@@ -10,7 +10,8 @@ import enum
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from db.crud import user_info, session_info, message_history
+from db.crud import tbl_users, tbl_messages, tbl_chats
+from db.models.enums import enumChatStatus
 
 
 class Buttons(enum.Enum):
@@ -78,26 +79,27 @@ class Bot:
         Args:
             message (dict): объект сообщения, полученный из телеграмма
         """
-
+        chat_id = message.chat.id
         user_id = message.from_user.id
         message_dt = self.message_datatime(message)
 
         # добавляем пользователя, если еще не добавляли
-        user_info.add(self.session, user_id)
+        tbl_chats.add(self.session, chat_id, user_id, 'IDLE', 1)
+        tbl_users.add(self.session, user_id)
 
-        # начинаем новую сессию
-        session_info.add(self.session, 
-                        last_message_time=message_dt,
-                        is_end=False,
-                        user_id=user_id)
+        # # начинаем новую сессию
+        # session_info.add(self.session, 
+        #                 last_message_time=message_dt,
+        #                 is_end=False,
+        #                 user_id=user_id)
 
         # запоминаем, последнее сообщение - "start"
-        message_history.add(self.session,
-                            user_id=user_id, 
-                            message_id=message.message_id, 
-                            message_text=message.text, 
-                            last_button_id=self.start_node_id,
-                            time=message_dt)
+        tbl_messages.add(self.session,
+                         chat_id = chat_id, 
+                         tg_id_message = message.message_id, 
+                         message_text = message.text, 
+                         last_button_id = self.start_node_id,
+                         time = message_dt)
 
         # получаем классы (кнопки) первого уровня
         start_node = self.graph.get_node_by_id(self.start_node_id)
@@ -154,6 +156,7 @@ class Bot:
         Args:
             message (dict): объект сообщения, полученный из телеграмма
         """
+        # TODO: реализовать переход в стартовое состояние
         self.verification_started = True
         markup = types.InlineKeyboardMarkup()
         markup.add(
@@ -173,6 +176,7 @@ class Bot:
 
 
     def get_text_messages(self, message: dict) -> None:
+        
         """Обработка сообщений
 
         Args:
@@ -180,11 +184,10 @@ class Bot:
         """
         
         cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
-        user_id = message.from_user.id
         message_text = message.text
         
         # находим состояние, в котором находился диалог ранее
-        cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, user_id)
+        cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, message.chat.id)
         
         # если был введен текст, а не выбрана кнопка
         if cur_node is None:
@@ -212,14 +215,14 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        user_id = message.from_user.id
+        chat_id = message.chat.id
     
-        message_history.add(self.session, 
-                            user_id=user_id, 
-                            message_id=message.message_id, 
-                            message_text=message.text, 
-                            last_button_id=last_button_id,
-                            time=self.message_datatime(message))
+        tbl_messages.add(self.session, 
+                         chat_id = chat_id, 
+                         tg_id_message = message.message_id, 
+                         message_text = message.text, 
+                         last_button_id = last_button_id,
+                         time = self.message_datatime(message))
 
         last_node = self.graph.get_node_by_id(last_button_id)
 
@@ -260,26 +263,27 @@ class Bot:
         """
         user_id = message.from_user.id
         message_text = message.text
+        chat_id = message.chat.id
 
         # запоминаем последнее состояние диалога
-        message_history.add(self.session, 
-                            user_id=user_id, 
-                            message_id=message.message_id, 
-                            message_text=message.text, 
-                            last_button_id=cur_node.id,
-                            time=self.message_datatime(message))
+        tbl_messages.add(self.session, 
+                            chat_id = chat_id, 
+                            message_id = message.message_id, 
+                            message_text = message.text, 
+                            last_button_id = cur_node.id,
+                            time = self.message_datatime(message))
 
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
             # пропускаем эту вершину, переходим к списку вопросов
             cur_node = self.graph.get_child_node(cur_node.id)
-            message_history.add(self.session, 
-                            user_id=user_id, 
-                            message_id=message.message_id, 
-                            message_text=message.text, 
-                            last_button_id=cur_node.id,
-                            time=self.message_datatime(message))
+            tbl_messages.add(self.session, 
+                             chat_id = chat_id, 
+                             message_id = message.message_id, 
+                             tg_id_message = message.text, 
+                             last_button_id = cur_node.id,
+                             time = self.message_datatime(message))
 
         # выводим следующий уровень классификации
         buttons = self.make_buttons(cur_node)
@@ -306,6 +310,7 @@ class Bot:
         """
         cnt_buttoms_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id 
+        chat_id = message.chat.id
         new_start_node = self.graph.next_sheme()
 
         # прошли все сценарии, 
@@ -317,24 +322,24 @@ class Bot:
             # TODO: отправка заявки в росквартал
             return
         
-        message_history.add(self.session, 
-                        user_id=user_id, 
-                        message_id=message.message_id, 
-                        message_text=new_start_node.text,
-                        last_button_id=new_start_node.id,
-                        time=self.message_datatime(message))        
+        tbl_messages.add(self.session, 
+                         chat_id = chat_id, 
+                         tg_id_message = message.message_id, 
+                         message_text = new_start_node.text,
+                         last_button_id = new_start_node.id,
+                         time = self.message_datatime(message))        
 
         # если находимся в вершине которую нужно пропустить 
         # (вершина со списком вопросов вместо кнопок),
         # переходим в следующую вершину
         if new_start_node.node_type == 'SKIP':
             new_start_node = self.graph.get_child_node(new_start_node.id)
-            message_history.add(self.session, 
-                                user_id=user_id, 
-                                message_id=message.message_id, 
-                                message_text=new_start_node.text,
-                                last_button_id=new_start_node.id,
-                                time=self.message_datatime(message)) 
+            tbl_messages.add(self.session, 
+                             chat_id = chat_id, 
+                             tg_id_message = message.message_id, 
+                             message_text = new_start_node.text,
+                             last_button_id = new_start_node.id,
+                             time = self.message_datatime(message)) 
 
         buttons = self.make_buttons(new_start_node)
         message_text = new_start_node.text
@@ -422,7 +427,7 @@ class Bot:
         return dt
 
 
-    def get_cur_node_by_text(self, text: str, user_id: int):
+    def get_cur_node_by_text(self, text: str, chat_id: int):
         """Поиск состояния (вершины графа) по тексту сообщения
 
         Args:
@@ -434,7 +439,7 @@ class Bot:
             tuple(Node, int, int): вершина графа, 
             количество кнопок для вывода, id предыдушей кнопки
         """
-        last_button_id = message_history.get_last_button_id(self.session, user_id)
+        last_button_id = tbl_messages.get_last_button_id(self.session, chat_id)
 
         if text == 'Назад':
             # получаем id предыдущей кнопки
@@ -545,6 +550,7 @@ class Bot:
 
             node (Node): вершина для перехода
         """
+        # записывать в БД класс, который подтверждаем
         self.verification_started = True
         markup = types.InlineKeyboardMarkup()
         markup.add(
@@ -554,11 +560,12 @@ class Bot:
         class_name = node.class_name
 
         self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {class_name}?', reply_markup=markup)
-        self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
+        self.bot.register_next_step_handler(message, node, self.text_class_verification_answer_handler)
 
 
     def text_class_verification_answer_handler(self, call):
         if call.data == 'yes':
+            # получаем из БД класс для подтверждения 
             # запись класса в БД, переход в нужное состояние
             ...
         if call.data == 'no':
