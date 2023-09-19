@@ -1,7 +1,8 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
-
-
+sys.path.insert(0, 'C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src')
+sys.path.insert(1, 'C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\neuro_module')
+import json
+from typing import List
 from telebot import types, TeleBot
 from datetime import datetime
 from make_graph import Graph, Node
@@ -10,9 +11,11 @@ import enum
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from db.crud import tbl_users, tbl_messages, tbl_chats
+from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
 from db.models.enums import enumChatStatus
-
+from validator import DataValidator
+from classificator import Classificator, BertClassifier
+from db.models.tblRequests import tblRequests
 
 class Buttons(enum.Enum):
     return_button = 'Назад'
@@ -32,7 +35,8 @@ class Bot:
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
         self.verification_started = False
-
+        self.validator = DataValidator()
+        self.classificator = Classificator()
         url = URL.create(
             drivername="postgresql",
             username="postgres",
@@ -347,7 +351,7 @@ class Bot:
         self.send_message(user_id, message_text, buttons, cnt_buttoms_on_kb, True)
 
 
-    def make_buttons(self, node: Node) -> list[str]:
+    def make_buttons(self, node: Node) -> List[str]:
         """Получение списка названий кнопок (подклассов)
         для конкретного состояния (вершины графа).
 
@@ -372,7 +376,7 @@ class Bot:
     def send_message(self, 
                      user_id: int, 
                      message_text: str, 
-                     buttons: list[str],
+                     buttons: List[str],
                      cur_cnt_buttons_on_kb=3,
                      add_return_buttun=True) -> None:
         """Формирование итогового списка кнопок и 
@@ -514,7 +518,21 @@ class Bot:
 
         # TODO: 
  
+    def in_db(self, ner_dict, chat_id, class_) -> None:
+        tbl_requests.add(self.session, chat_id, class_, ner_dict.data)
 
+
+
+
+        
+
+    def check_fields(self, message, chat_id) -> None:
+        with open('C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\neuro_module\\models\\classes.json') as json_file:
+            data = json.load(json_file)
+        req = tblRequests()
+
+        return True
+    
     def neural_handler(self, message) -> None:
         """Интеллектуальная обработка текста.
         Отправка текста на классификацию и извлечение именнованных сущностей.
@@ -528,15 +546,22 @@ class Bot:
         Returns:
             tuple(int, dict): 
         """
+        chat_id = message.chat.id
+        message_text = message.text
+        
+        
+        class_ = self.classificator.predict(message_text)
 
-        class_number = 1
-        node = self.graph.get_node_by_class_number(class_number)
+        node = self.graph.get_node_by_class_number(class_)
 
+        ner_dict = self.validator.extract_all_entities(message_text)
+        self.in_db(ner_dict, chat_id, class_)
+        # self.check_fields(class_number, user_id)
         # TODO: узнаем надо текст классифицировать или нет
 
         # TODO: отправляем текст на нейросетевую обработку, 
         # получаем класс и именнованные сущности
-
+        
         # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
         # если совпадают, то записываем в БД, иначе нет
         self.text_class_verification_form(message, node)

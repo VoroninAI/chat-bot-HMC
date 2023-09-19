@@ -2,3 +2,4 @@ lib
 *__pycache__
 
 src/neuro_module/models/
+.venv

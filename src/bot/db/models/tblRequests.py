@@ -15,3 +15,5 @@ class tblRequests(DeclarativeBase):
     fields         = Column('fields', JSONB, nullable=True)
     request_uuid   = Column('request_uuid', UUID, nullable=True)
     message_hist   = Column('message_hist', TEXT, nullable=True)
+
+
