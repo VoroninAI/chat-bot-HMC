@@ -23,7 +23,11 @@ class CRUD_tblRequests:
                     .first()
             return q is not None
 
-
+    def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
+        with session.begin() as db:
+            request = db.query(tblRequests).filter_by(id_chat=id_chat).filter_by(status='DEFINING').first()
+            return request.fields if request else None
+    
     def set_ner(self, 
                   session: Session,
                   id_chat: int,

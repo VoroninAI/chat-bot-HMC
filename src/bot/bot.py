@@ -2,6 +2,7 @@ import sys
 sys.path.insert(0, 'C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src')
 sys.path.insert(1, 'C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\neuro_module')
 import json
+import re
 from typing import List
 from telebot import types, TeleBot
 from datetime import datetime
@@ -15,6 +16,7 @@ from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
 from db.models.enums import enumChatStatus
 from validator import DataValidator
 from classificator import Classificator, BertClassifier
+from extractor import NumberExtractor
 from db.models.tblRequests import tblRequests
 
 class Buttons(enum.Enum):
@@ -36,6 +38,7 @@ class Bot:
         self.start_node_id = 0
         self.verification_started = False
         self.validator = DataValidator()
+        self.num_extractor = NumberExtractor()
         self.classificator = Classificator()
         url = URL.create(
             drivername="postgresql",
@@ -47,7 +50,8 @@ class Bot:
         )
         engine = create_engine(url)
         self.session = sessionmaker(bind=engine)
-
+        with open('C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\neuro_module\\models\\classes.json') as json_file:
+            self.req_fields = json.load(json_file)
 
         @self.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
@@ -178,7 +182,16 @@ class Bot:
         if call.data == 'no':
             return
 
-
+    def clear_text(self, message: str) -> str:
+        # заменяем повторяющиеся символы пробелов на один пробел
+        text = re.sub(r'\s+', ' ', message)
+        # удаляем пробелы в начале и конце строки
+        text = text.strip()
+        # print(text)
+        text = self.num_extractor.replace_groups(text)
+        # print(text)
+        return text
+    
     def get_text_messages(self, message: dict) -> None:
         
         """Обработка сообщений
@@ -188,8 +201,9 @@ class Bot:
         """
         
         cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
+        # message_text = self.clear_text(message.text)
         message_text = message.text
-        
+        message.text = self.clear_text(message.text)
         # находим состояние, в котором находился диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, message.chat.id)
         
@@ -520,18 +534,29 @@ class Bot:
  
     def in_db(self, ner_dict, chat_id) -> None:
         tbl_requests.set_ner(self.session, chat_id, ner_dict.data)
+        
 
 
 
 
         
 
-    def check_fields(self, message, chat_id) -> None:
-        with open('C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\neuro_module\\models\\classes.json') as json_file:
-            data = json.load(json_file)
-        req = tblRequests()
+    def check_fields(self, class_, chat_id) -> None:
+        
+        ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
 
-        return True
+        class_fields =  self.req_fields[str(class_)]
+        print(class_fields)
+        print(ner_dict['building'], ner_dict['street'], ner_dict['entrance'], ner_dict['apartment'], ner_dict['phone_number'], ner_dict['floor'], ner_dict['fullname'])
+        
+        all_filds_exists = True
+        missing_fields = []
+        for i in class_fields:
+            print(ner_dict[i])
+            if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                all_filds_exists = False
+                missing_fields.append(i)
+        return all_filds_exists, missing_fields
     
     def neural_handler(self, message) -> None:
         """Интеллектуальная обработка текста.
@@ -546,17 +571,23 @@ class Bot:
         Returns:
             tuple(int, dict): 
         """
+
         chat_id = message.chat.id
         message_text = message.text
         
         
         class_ = self.classificator.predict(message_text)
-
-        node = self.graph.get_node_by_class_number(class_)
-
         ner_dict = self.validator.extract_all_entities(message_text)
         self.in_db(ner_dict, chat_id)
-        # self.check_fields(class_number, user_id)
+        if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
+        if if_all_filds_exists:
+            print('ok')
+        else:
+            print('no')
+            print(missing_fields)
+        node = self.graph.get_node_by_class_number(class_)
+
+
         # TODO: узнаем надо текст классифицировать или нет
 
         # TODO: отправляем текст на нейросетевую обработку, 
