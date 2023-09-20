@@ -518,8 +518,8 @@ class Bot:
 
         # TODO: 
  
-    def in_db(self, ner_dict, chat_id, class_) -> None:
-        tbl_requests.add(self.session, chat_id, class_, ner_dict.data)
+    def in_db(self, ner_dict, chat_id) -> None:
+        tbl_requests.set_ner(self.session, chat_id, ner_dict.data)
 
 
 
@@ -555,7 +555,7 @@ class Bot:
         node = self.graph.get_node_by_class_number(class_)
 
         ner_dict = self.validator.extract_all_entities(message_text)
-        self.in_db(ner_dict, chat_id, class_)
+        self.in_db(ner_dict, chat_id)
         # self.check_fields(class_number, user_id)
         # TODO: узнаем надо текст классифицировать или нет
 
