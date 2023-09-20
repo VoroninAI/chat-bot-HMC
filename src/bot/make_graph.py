@@ -1,5 +1,6 @@
 import json
 import pprint
+import sys
 
 CONFIG_PATH = "configs/classifier.json"
 
@@ -135,18 +136,12 @@ class Graph:
 
 
     def dfs(self, node, buttons_content):
-        # print('\nstart dfs', f'{node.class_name=}', f'{node.id=}, {node.node_type=}\n')
-        # pprint.pprint(graph)
-
         if node.node_type == 'SKIP':
             self.skip_node_handler(node, buttons_content)
             return
         
         # обходим все кнопки в текущем уровне
-        for name, content in buttons_content.items():
-            # print('dfs buttons names ', name)
-            # print('dfs buttons context', content)
-            
+        for name, content in buttons_content.items():           
             # если текущая вершина объединяет 
             # несколько вопросов одного уровня
             if content['node_type'] == 'SKIP':
@@ -183,7 +178,6 @@ class Graph:
 
 
     def make_graph(self, config_path):
-
         with open(config_path, encoding="utf-8") as f:
             sheme = json.load(f)
 

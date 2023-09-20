@@ -26,6 +26,7 @@ class CRUD_tblMessages:
             last_button_id (int): id последней нажатой кнопки
             time (datetime): время сообщения
         """
+        print(f'set class {last_button_id}')
         with session.begin() as db:
             new_row = self.model(tg_id_message=tg_id_message, 
                                 message_text=message_text,
@@ -47,22 +48,19 @@ class CRUD_tblMessages:
         Returns:
             int: id последней нажатой пользователем кнопки
         """
-        # находим id не закрытой сессии по пользователю
-        # id_open_session = session_info.get_id_open_session(session, chat_id)
-
         with session.begin() as db:
-            last_button_id = db.query(self.model) \
-                               .filter(self.model.id_chat == id_chat) \
-                               .order_by(self.model.time.desc()) \
-                               .order_by(self.model.last_button_id.desc()) \
-                               .first()
-        
-            if last_button_id is not None:
-                last_button_id = int(last_button_id.last_button_id)
-        # else:
-        #     raise ProgrammingError('button not found')
+            query = db.query(self.model) \
+                      .filter(self.model.id_chat == id_chat) \
+                      .order_by(self.model.id_message.desc()) \
+                      .first()
 
-        return last_button_id
+            # выводится не последний записанный класс
+            if query is not None and query.last_button_id is not None:
+                last_button_id = int(query.last_button_id)
+                return last_button_id
+
+            else:
+                return None
 
 
 tbl_messages = CRUD_tblMessages(tblMessages)

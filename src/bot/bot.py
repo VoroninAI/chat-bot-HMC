@@ -6,11 +6,12 @@ from telebot import types, TeleBot
 from datetime import datetime
 from make_graph import Graph, Node
 import enum
+import pprint
 
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from db.crud import tbl_users, tbl_messages, tbl_chats
+from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
 from db.models.enums import enumChatStatus
 
 
@@ -27,7 +28,7 @@ class Bot:
         self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')        
         self.graph = Graph()
         self.graph.make_graph_by_configs(["configs/classifier.json", 
-                                          "configs/personal_data.json"]) 
+                                          "configs/personal_data.json"])         
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
@@ -62,8 +63,8 @@ class Bot:
             self.cancel(message)
 
         @self.bot.message_handler(content_types=['text'])
-        def get_text_messages_handel(message: dict) -> None:
-            self.get_text_messages(message)
+        def get_message_handeler(message: dict) -> None:
+            self.message_handeler(message)
         
         @self.bot.callback_query_handler(func=lambda call: True)
         def text_class_verification_answer(call) -> None:
@@ -83,15 +84,7 @@ class Bot:
         user_id = message.from_user.id
         message_dt = self.message_datatime(message)
 
-        # добавляем пользователя, если еще не добавляли
-        tbl_users.add(self.session, user_id)
-        tbl_chats.add(self.session, chat_id, user_id, 'IDLE', 1)
-
-        # # начинаем новую сессию
-        # session_info.add(self.session, 
-        #                 last_message_time=message_dt,
-        #                 is_end=False,
-        #                 user_id=user_id)
+        self.add_new_user(user_id, chat_id)
 
         # запоминаем, последнее сообщение - "start"
         tbl_messages.add(self.session,
@@ -107,6 +100,12 @@ class Bot:
 
         self.send_message(user_id, start_node.text, buttons, 
                           self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+
+    def add_new_user(self, user_id, chat_id):
+        # добавляем пользователя, если еще не добавляли
+        tbl_users.add(self.session, user_id)
+        tbl_chats.add(self.session, chat_id, user_id, 'IDLE', 1)
 
 
     def about_company(self, message : dict) -> None:
@@ -175,19 +174,24 @@ class Bot:
             return
 
 
-    def get_text_messages(self, message: dict) -> None:
-        
+    def message_handeler(self, message: dict) -> None:
         """Обработка сообщений
 
         Args:
             message (dict): объект сообщения
         """
-        
+        chat_id = message.chat.id
+        user_id = message.from_user.id
+        self.add_new_user(user_id, chat_id)
+
         cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         message_text = message.text
         
         # находим состояние, в котором находился диалог ранее
-        cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, message.chat.id)
+        cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, chat_id)
+        
+        if last_button_id is None:
+            last_button_id = self.start_node_id
         
         # если был введен текст, а не выбрана кнопка
         if cur_node is None:
@@ -200,7 +204,7 @@ class Bot:
             self.next_sheme(message)
             return
         
-        self.button_handler(message, cur_node, cur_cnt_buttons_on_kb)
+        self.button_handler(message, cur_node, cur_cnt_buttons_on_kb, user_id, message_text, chat_id)
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
@@ -216,7 +220,9 @@ class Bot:
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
         chat_id = message.chat.id
-    
+        user_id = message.from_user.id
+        message_text = message.text
+
         tbl_messages.add(self.session, 
                          id_chat = chat_id, 
                          tg_id_message = message.message_id, 
@@ -224,9 +230,6 @@ class Bot:
                          last_button_id = last_button_id,
                          time = self.message_datatime(message))
 
-        last_node = self.graph.get_node_by_id(last_button_id)
-
-        # self.neural_handler(message.text, last_node.input_type, user_id)
         self.neural_handler(message)
 
         # если было подтверждение класса, переходим в нужное состояние
@@ -246,10 +249,10 @@ class Bot:
 
         # находимся в середине сценария, 
         # продолжаем сценарий по кнопкам
-        self.button_handler(message, child_node, cur_cnt_buttons_on_kb)
+        self.button_handler(message, child_node, cur_cnt_buttons_on_kb, user_id, message_text, chat_id)
 
 
-    def button_handler(self, message, cur_node, cur_cnt_buttons_on_kb) -> None:
+    def button_handler(self, message, cur_node, cur_cnt_buttons_on_kb, user_id, message_text, id_chat) -> None:
         """Обработка кнопок. 
         Текстовое сообщение отправляется на нейросетевую обработку.
         После находим последнее состояние, в котором были, продолжаем диалог.
@@ -261,9 +264,9 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        user_id = message.from_user.id
-        message_text = message.text
-        id_chat = message.chat.id
+        # user_id = message.from_user.id
+        # message_text = message.text
+        # id_chat = message.chat.id
 
         # запоминаем последнее состояние диалога
         tbl_messages.add(self.session, 
@@ -402,11 +405,9 @@ class Bot:
             # добавляем кнопку "полный список"
             buttons.append(Buttons.full_list_button.value)
 
-        # добавляем кнопку "Назад" при необходимости
         if add_return_buttun:
             buttons.append(Buttons.return_button.value)
-        
-        # отправляем сообщение и выводим кнопки
+
         markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(*buttons)
 
@@ -528,8 +529,7 @@ class Bot:
         Returns:
             tuple(int, dict): 
         """
-
-        class_number = 1
+        class_number = 9
         node = self.graph.get_node_by_class_number(class_number)
 
         # TODO: узнаем надо текст классифицировать или нет
@@ -550,26 +550,53 @@ class Bot:
 
             node (Node): вершина для перехода
         """
-        # записывать в БД класс, который подтверждаем
         self.verification_started = True
         markup = types.InlineKeyboardMarkup()
         markup.add(
             types.InlineKeyboardButton("Да", callback_data='yes'),
             types.InlineKeyboardButton("Нет", callback_data='no'))
         
-        class_name = node.class_name
+        tbl_messages.add(self.session,
+                        id_chat = message.chat.id,
+                        tg_id_message = message.message_id, 
+                        message_text = node.class_name, 
+                        last_button_id = node.id,
+                        time = self.message_datatime(message))
 
-        self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {class_name}?', reply_markup=markup)
+        self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
         self.bot.register_next_step_handler(message, node, self.text_class_verification_answer_handler)
 
 
     def text_class_verification_answer_handler(self, call):
+        # TODO: пофиксить переход в нужное состояние
+        id_chat = call.message.chat.id
+        
         if call.data == 'yes':
-            # получаем из БД класс для подтверждения 
-            # запись класса в БД, переход в нужное состояние
-            ...
+            # получаем из БД класс для подтверждения
+            node_id = tbl_messages.get_last_button_id(self.session, call.message.chat.id)
+            tbl_requests.set_class(self.session, id_chat, node_id)
+
+            # переходим в нужное состояние
+            message = call.message
+            cur_node = self.graph.get_node_by_id(node_id)
+            user_id = tbl_chats.get_user_by_chat_id(self.session, id_chat)
+
+            self.button_handler(message, cur_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, 
+                                user_id, cur_node.text, call.message.chat.id)
+
         if call.data == 'no':
-            # редактирование класса
-            ...
+            # переход в начальное состояние (/start)
+            tbl_messages.add(self.session,
+                    id_chat = id_chat,
+                    tg_id_message = call.message.message_id, 
+                    message_text = '/start', 
+                    last_button_id = self.start_node_id,
+                    time = self.message_datatime(call.message))
+            
+            start_node = self.graph.get_node_by_id(self.start_node_id)
+            buttons = self.make_buttons(start_node)
+            text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
+            self.send_message(call.from_user.id, text, buttons, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
 
 bot = Bot()
