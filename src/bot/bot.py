@@ -546,13 +546,25 @@ class Bot:
         ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
 
         class_fields =  self.req_fields[str(class_)]
-        print(class_fields)
-        print(ner_dict['building'], ner_dict['street'], ner_dict['entrance'], ner_dict['apartment'], ner_dict['phone_number'], ner_dict['floor'], ner_dict['fullname'])
-        
+        # print(class_fields)
+        # print(ner_dict['building'], ner_dict['street'], ner_dict['entrance'], ner_dict['apartment'], ner_dict['phone_number'], ner_dict['floor'], ner_dict['fullname'])
         all_filds_exists = True
         missing_fields = []
+        if class_ == 5:
+            for i in  class_fields[:-3]:
+           
+                if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                    all_filds_exists = False
+                    missing_fields.append(i)
+            if ner_dict['water'] == None  and ner_dict['ox'] == None and ner_dict['electricity'] == None:
+                all_filds_exists = False
+                missing_fields.append('water')
+                missing_fields.append('ox')
+                missing_fields.append('electricity')
+            return all_filds_exists, missing_fields
+        
         for i in class_fields:
-            print(ner_dict[i])
+            # print(ner_dict[i])
             if len(ner_dict[i]) < 1 or ner_dict[i] == None:
                 all_filds_exists = False
                 missing_fields.append(i)
