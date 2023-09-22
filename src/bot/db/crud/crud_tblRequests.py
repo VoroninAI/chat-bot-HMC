@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import update
 from ..models.tblRequests import tblRequests
 from ..models.enums import enumChatStatus
-
+from sqlalchemy import or_
 
 class CRUD_tblRequests:
     def __init__(self, model):
@@ -46,6 +46,17 @@ class CRUD_tblRequests:
                   .filter(tblRequests.id_chat==id_chat) \
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'status': 'ACCEPTED'})
+
+    def get_request_class(self, session: Session, chat_id: int):
+        with session.begin() as db:
+            q = db.query(self.model) \
+                  .filter(tblRequests.id_chat==chat_id) \
+                  .filter(or_(tblRequests.status == 'DEFINING', 
+                              tblRequests.status == 'IN_PROGRESS_1')) \
+                  .all()
+        
+        req_class = q[0]._class if q[0] else None
+        return req_class
 
 
 tbl_requests = CRUD_tblRequests(tblRequests)
