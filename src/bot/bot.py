@@ -50,7 +50,7 @@ class Bot:
         )
         engine = create_engine(url)
         self.session = sessionmaker(bind=engine)
-        with open('C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\neuro_module\\models\\classes.json') as json_file:
+        with open('C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\bot\\configs\\classes.json') as json_file:
             self.req_fields = json.load(json_file)
 
         @self.bot.message_handler(commands=['start'])
