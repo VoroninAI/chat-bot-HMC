@@ -159,11 +159,16 @@ class Bot:
 
     def cancel_verification_answer_handler(self, call):
         if not hasattr(call, 'data'):
-            self.message_handeler(call)
+            if call.text == '/start':
+                self.start(call)
+            else:
+                self.message_handeler(call)
             return
 
         if call.data == 'yes':
             text = 'Диалог завершен. Начало нового диалога'
+            #TODO: добавить завершение заявки
+            tbl_requests.close_requests(self.session, call.message.chat.id)
             self.start_after_verification(call, text)
 
         if call.data == 'no':
@@ -568,8 +573,12 @@ class Bot:
 
     def text_class_verification_answer_handler(self, call):
         if not hasattr(call, 'data'):
-            self.message_handeler(call)
+            if call.text == '/start':
+                self.start(call)
+            else:
+                self.message_handeler(call)
             return
+
 
         id_chat = call.message.chat.id
 
