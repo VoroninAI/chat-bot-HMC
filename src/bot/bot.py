@@ -61,6 +61,10 @@ class Bot:
         @self.bot.message_handler(commands=['cancel'])
         def cancel_handle(message: dict) -> None:
             self.cancel_verification_form(message)
+        
+        @self.bot.callback_query_handler(func=lambda call: True)
+        def cancel_verification_answer(call) -> None:
+            self.cancel_verification_answer_handler(call)
 
         @self.bot.message_handler(content_types=['text'])
         def get_message_handeler(message: dict) -> None:
@@ -150,21 +154,24 @@ class Bot:
             types.InlineKeyboardButton("Нет", callback_data='no'))
         
         self.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
-        self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
+        return self.bot.register_next_step_handler(message, self.cancel_verification_answer_handler)
 
 
     def cancel_verification_answer_handler(self, call):
-        # TODO: реализовать переход в стартовое состояние
-        if call.data == 'yes':
-            id_chat = call.message.chat.id
-            tbl_requests.close_requests(self.session, id_chat)
+        if not hasattr(call, 'data'):
+            self.message_handeler(call)
+            return
 
-            # переход в начальное состояние (/start)
-            message = call.message
-            message.text = '/start'
-            
-            self.start(message)
+        if call.data == 'yes':
+            text = 'Диалог завершен. Начало нового диалога'
+            self.start_after_verification(call, text)
+
         if call.data == 'no':
+            last_button_id = tbl_messages.get_last_button_id(self.session, call.message.chat.id)
+            cur_node = self.graph.get_node_by_id(last_button_id)
+            buttons = self.make_buttons(cur_node)
+            text = 'продолжается заполнение заявки. ' + cur_node.text
+            self.send_message(call.from_user.id, text, buttons, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
             return
 
 
@@ -556,7 +563,7 @@ class Bot:
                         time = self.message_datatime(message))
 
         self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
-        self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
+        return self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
 
 
     def text_class_verification_answer_handler(self, call):
@@ -580,19 +587,22 @@ class Bot:
                                 user_id, cur_node.text, call.message.id, message_time, id_chat)
 
         if call.data == 'no':
-            # переход в начальное состояние (/start)
-            tbl_messages.add(self.session,
-                             id_chat = id_chat,
-                             tg_id_message = call.message.message_id, 
-                             message_text = '/start', 
-                             last_button_id = self.start_node_id,
-                             time = self.message_datatime(call.message))
-            
-            start_node = self.graph.get_node_by_id(self.start_node_id)
-            buttons = self.make_buttons(start_node)
-
             text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
-            self.send_message(call.from_user.id, text, buttons, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+            self.start_after_verification(call, text)
+
+
+    def start_after_verification(self, call, text):
+        # переход в начальное состояние (/start)
+        tbl_messages.add(self.session,
+                         id_chat = call.message.chat.id,
+                         tg_id_message = call.message.message_id, 
+                         message_text = '/start', 
+                         last_button_id = self.start_node_id,
+                         time = self.message_datatime(call.message))
+            
+        start_node = self.graph.get_node_by_id(self.start_node_id)
+        buttons = self.make_buttons(start_node)        
+        self.send_message(call.from_user.id, text, buttons, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 bot = Bot()
