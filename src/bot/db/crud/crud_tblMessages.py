@@ -26,7 +26,6 @@ class CRUD_tblMessages:
             last_button_id (int): id последней нажатой кнопки
             time (datetime): время сообщения
         """
-        print(f'set class {last_button_id}')
         with session.begin() as db:
             new_row = self.model(tg_id_message=tg_id_message, 
                                 message_text=message_text,

@@ -4,7 +4,7 @@ import sys
 
 CONFIG_PATH = "configs/classifier.json"
 
-class Node:
+class my_Node:
     def __init__(
         self,
         id=None,
@@ -58,20 +58,20 @@ class Graph:
         return new_start_node
 
 
-    def get_node_by_id(self, id: int) -> Node:
+    def get_node_by_id(self, id: int) -> my_Node:
         if id not in self.lst_nodes.keys():
             raise IndexError
         return self.lst_nodes[id]
 
 
-    def get_node_by_class_number(self, class_number) -> Node:
+    def get_node_by_class_number(self, class_number) -> my_Node:
         for _, node in self.lst_nodes.items():
             if not node.class_number is None and \
                 node.class_number == class_number:
                 return node
 
 
-    def get_child_node(self, id: int) -> Node:
+    def get_child_node(self, id: int) -> my_Node:
         if id not in self.graph.keys():
             return None
 
@@ -113,7 +113,7 @@ class Graph:
                     node_type: str, buttons: list[str] = None, 
                     input_type: str = None, class_number: int = None):
         
-        node = Node(self.last_id, text, buttons, input_type, node_type,
+        node = my_Node(self.last_id, text, buttons, input_type, node_type,
                         name, class_number, parent_id)
         
         self.last_id += 1

@@ -35,9 +35,17 @@ class CRUD_tblRequests:
         else:
             with session.begin() as db:
                 q = db.query(self.model) \
-                    .filter(tblRequests.id_chat==id_chat) \
-                    .filter(tblRequests.status=='DEFINING') \
-                    .update({'_class': _class})
+                      .filter(tblRequests.id_chat==id_chat) \
+                      .filter(tblRequests.status=='DEFINING') \
+                      .update({'_class': _class})
+
+
+    def close_requests(self, session: Session, id_chat: int) -> None:
+        with session.begin() as db:
+            q = db.query(self.model) \
+                  .filter(tblRequests.id_chat==id_chat) \
+                  .filter(tblRequests.status=='DEFINING') \
+                  .update({'status': 'ACCEPTED'})
 
 
 tbl_requests = CRUD_tblRequests(tblRequests)
