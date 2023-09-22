@@ -62,7 +62,7 @@ class Bot:
         def cancel_handle(message: dict) -> None:
             self.cancel_verification_form(message)
         
-        @self.bot.callback_query_handler(func=lambda call: True)
+        @self.bot.callback_query_handler(func=lambda call: call.data in ['cancel_yes','cancel_no'])
         def cancel_verification_answer(call) -> None:
             self.cancel_verification_answer_handler(call)
 
@@ -70,7 +70,7 @@ class Bot:
         def get_message_handeler(message: dict) -> None:
             self.message_handeler(message)
         
-        @self.bot.callback_query_handler(func=lambda call: True)
+        @self.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
         def text_class_verification_answer(call) -> None:
             self.text_class_verification_answer_handler(call)
         
@@ -150,8 +150,8 @@ class Bot:
 
         markup = types.InlineKeyboardMarkup()
         markup.add(
-            types.InlineKeyboardButton("Да", callback_data='yes'),
-            types.InlineKeyboardButton("Нет", callback_data='no'))
+            types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
+            types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
         
         self.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
         return self.bot.register_next_step_handler(message, self.cancel_verification_answer_handler)
@@ -165,13 +165,13 @@ class Bot:
                 self.message_handeler(call)
             return
 
-        if call.data == 'yes':
+        if call.data == 'cancel_yes':
             text = 'Диалог завершен. Начало нового диалога'
             #TODO: добавить завершение заявки
             tbl_requests.close_requests(self.session, call.message.chat.id)
             self.start_after_verification(call, text)
 
-        if call.data == 'no':
+        if call.data == 'cancel_no':
             last_button_id = tbl_messages.get_last_button_id(self.session, call.message.chat.id)
             cur_node = self.graph.get_node_by_id(last_button_id)
             buttons = self.make_buttons(cur_node)
@@ -557,8 +557,8 @@ class Bot:
         self.verification_started = True
         markup = types.InlineKeyboardMarkup()
         markup.add(
-            types.InlineKeyboardButton("Да", callback_data='yes'),
-            types.InlineKeyboardButton("Нет", callback_data='no'))
+            types.InlineKeyboardButton("Да", callback_data='class_yes'),
+            types.InlineKeyboardButton("Нет", callback_data='class_no'))
         
         tbl_messages.add(self.session,
                         id_chat = message.chat.id,
@@ -579,10 +579,9 @@ class Bot:
                 self.message_handeler(call)
             return
 
-
         id_chat = call.message.chat.id
 
-        if call.data == 'yes':
+        if call.data == 'class_yes':
             # получаем из БД класс для подтверждения
             node_id = tbl_messages.get_last_button_id(self.session, id_chat)
             tbl_requests.set_class(self.session, id_chat, node_id)
@@ -595,7 +594,7 @@ class Bot:
             self.button_handler(cur_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, 
                                 user_id, cur_node.text, call.message.id, message_time, id_chat)
 
-        if call.data == 'no':
+        if call.data == 'class_no':
             text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
             self.start_after_verification(call, text)
 
