@@ -47,7 +47,7 @@ class CRUD_tblRequests:
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'status': 'ACCEPTED'})
 
-    def get_request_class(self, session: Session, chat_id: int):
+    def get_request_class(self, session: Session, chat_id: str):
         with session.begin() as db:
             q = db.query(self.model) \
                   .filter(tblRequests.id_chat==chat_id) \
