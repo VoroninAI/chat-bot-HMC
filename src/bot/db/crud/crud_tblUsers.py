@@ -2,12 +2,12 @@ from sqlalchemy.orm import Session
 from ..models.tblUsers import tblUsers
 
 
-class CRUD_user_info:
+class CRUD_tblUsers:
     def __init__(self, model):
         self.model = model
 
 
-    def exists(self, session: Session, user_id: int) -> bool:
+    def exists(self, session: Session, id_user: int) -> bool:
         """Проверка существование записе о пользователе по id
 
         Args:
@@ -19,13 +19,17 @@ class CRUD_user_info:
             False иначе
         """
         with session.begin() as db:
-            q = db.query(self.model.user_id) \
-                  .filter_by(user_id=user_id) \
+            q = db.query(self.model.id_user) \
+                  .filter_by(id_user=id_user) \
                   .first()
         return q is not None
 
 
-    def add(self, session: Session, user_id: int) -> None:
+    def add(self, 
+            session: Session, 
+            id_user: int, 
+            fullname: str = None, 
+            phone_number: str = None) -> None:
         """Добавление записи о новом ползователе в БД.
         Если пользователь уже существует, данные не добавляются.
 
@@ -33,12 +37,15 @@ class CRUD_user_info:
             session (Session): класс для создания сессии
             user_id (int): идентификатор пользователя в телеграмме
         """
-        user_exists = self.exists(session, user_id)
+        user_exists = self.exists(session, id_user)
         
         # добавляем пользователя, если он еще не был добавлен
         if not user_exists:
             with session.begin() as db:
-                new_row = self.model(user_id=user_id)
+                new_row = self.model(id_user=id_user, 
+                                     fullname=fullname, 
+                                     phone_number=phone_number)
                 db.add(new_row)
 
-user_info = CRUD_user_info(tblUsers)
+
+tbl_users = CRUD_tblUsers(tblUsers)
