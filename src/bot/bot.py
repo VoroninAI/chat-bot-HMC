@@ -185,7 +185,7 @@ class Bot:
         # если пришли в терминальную вершину,
         # переходим к следующему сценарию
         elif cur_node.node_type == Buttons.end_button.value:
-            utils.next_sheme(self.bot, message)
+            utils.next_sheme(self.bot, message, cur_node.id)
             return
         
         message_time = utils.message_datatime(message)
@@ -229,7 +229,7 @@ class Bot:
         # пришли в терминальную вершину,
         # переход к следующему сценарию
         if child_node is None:
-            utils.next_sheme(self.bot, message)
+            utils.next_sheme(self.bot, message, last_button_id)
             return
 
         # находимся в середине сценария, 

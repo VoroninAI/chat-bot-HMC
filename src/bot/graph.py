@@ -79,6 +79,21 @@ class Graph:
         return self.get_node_by_id(child_id)
 
 
+    def get_parent_path(self, id: int) -> list[Node]:
+        if id not in self.lst_nodes.keys():
+            return None
+        
+        parent_path = []
+        child_node = self.get_node_by_id(id)
+
+        while child_node.parent_id != self.parent_id_for_start:
+            parent_path.append(child_node)
+            child_node = self.get_node_by_id(child_node.parent_id)
+
+        parent_path.append(child_node)
+        return parent_path
+
+
     def add_node(self, node, start_node=False):
         if node.id in self.lst_nodes.keys():
             raise IndexError
@@ -211,8 +226,10 @@ class Graph:
 
 
 
-# graph = Graph()
-# graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
+graph = Graph()
+graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
 
-# pprint.pprint(graph.graph)
+pprint.pprint(graph.graph)
 # pprint.pprint(graph.lst_nodes)
+
+pprint.pprint(graph.get_parent_path(66))

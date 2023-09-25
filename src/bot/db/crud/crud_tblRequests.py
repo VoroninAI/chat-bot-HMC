@@ -18,12 +18,7 @@ class CRUD_tblRequests:
         return q is not None
 
 
-    def set_class(self, 
-                  session: Session,
-                  id_chat: int,
-                  _class: int,
-                ) -> None:
-        
+    def set_class(self, session: Session, id_chat: int, _class: int) -> None:
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
@@ -38,6 +33,23 @@ class CRUD_tblRequests:
                       .filter(tblRequests.id_chat==id_chat) \
                       .filter(tblRequests.status=='DEFINING') \
                       .update({'_class': _class})
+
+
+    def set_subclass(self, session: Session, id_chat: int, subclass: int) -> None:
+        request_exists = self.exists(session, id_chat, 'DEFINING')
+
+        if not request_exists:
+            with session.begin() as db:
+                new_row = self.model(id_chat=id_chat, 
+                                     status='DEFINING',
+                                     subclass=subclass)
+                db.add(new_row)
+        else:
+            with session.begin() as db:
+                q = db.query(self.model) \
+                      .filter(tblRequests.id_chat==id_chat) \
+                      .filter(tblRequests.status=='DEFINING') \
+                      .update({'subclass': subclass})
 
 
     def close_requests(self, session: Session, id_chat: int) -> None:

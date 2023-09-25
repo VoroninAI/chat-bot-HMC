@@ -83,7 +83,7 @@ def upgrade() -> None:
     sa.Column('id_chat', sa.Integer(), nullable=False),
     sa.Column('status', postgresql.ENUM('DEFINING', 'IN_PROGRESS_1', 'CONFIRMED', 'IN_PROGRESS_2', 'ACCEPTED', name='enumReqStatus'), nullable=True),
     sa.Column('_class', sa.Integer(), nullable=True),
-    sa.Column('subclass', sa.Integer(), nullable=True),
+    sa.Column('subclass', sa.TEXT(), nullable=True),
     sa.Column('fields', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('request_uuid', postgresql.UUID(), nullable=True),
     sa.Column('message_hist', sa.TEXT(), nullable=True),

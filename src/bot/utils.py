@@ -4,7 +4,7 @@ sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 from datetime import datetime
 from telebot import types
 from graph import Node, Graph
-from db.crud import tbl_messages, tbl_chats
+from db.crud import tbl_messages, tbl_chats, tbl_requests
 import enum
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
@@ -20,10 +20,7 @@ class Buttons(enum.Enum):
 
 
 class Utils:
-    def __init__(self):       
-        # TODO: вынести cur_sheme_in_graph в БД для каждой заявки
-        # self.cur_sheme_in_graph = 0
-
+    def __init__(self):
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
 
@@ -41,6 +38,7 @@ class Utils:
         )
         engine = create_engine(url)
         self.session = sessionmaker(bind=engine)
+
 
     def send_message(self, 
                      bot,
@@ -173,7 +171,7 @@ class Utils:
         return None, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
-    def next_sheme(self, bot, message):
+    def next_sheme(self, bot, message, node_id):
         """Переход к следующему сценарию. 
         Если все сценарии пройдены, переходим к отправке заявки.
 
@@ -183,8 +181,13 @@ class Utils:
         cnt_buttoms_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id
         id_chat = message.chat.id
-
         cur_sheme_in_graph = tbl_chats.get_stage(self.session, id_chat)
+
+        # если сценарий классификации завершен
+        if cur_sheme_in_graph == 0:
+            self.remember_subclass(node_id, id_chat)
+
+        # переход к следующему сценарию
         cur_sheme_in_graph += 1
         new_start_node = self.graph.next_sheme(cur_sheme_in_graph)
         tbl_chats.set_stage(self.session, id_chat, cur_sheme_in_graph)
@@ -198,9 +201,9 @@ class Utils:
             # chat.stage = 0 in db
             return
 
-        tbl_messages.add(self.session, 
-                         id_chat = id_chat, 
-                         tg_id_message = message.message_id, 
+        tbl_messages.add(self.session,
+                         id_chat = id_chat,
+                         tg_id_message = message.message_id,
                          message_text = new_start_node.text,
                          last_button_id = new_start_node.id,
                          time = self.message_datatime(message))        
@@ -221,5 +224,16 @@ class Utils:
         message_text = new_start_node.text
 
         self.send_message(bot, user_id, message_text, buttons, cnt_buttoms_on_kb, True)
+
+
+    def remember_class(self, node_id, id_chat):
+        parent_path = self.graph.get_parent_path(node_id)
+        
+        subclass = ''
+        for node in parent_path:
+            subclass += node.text + '. '
+        
+        tbl_requests.set_subclass(self.session, id_chat, subclass)
+
 
 utils = Utils()
