@@ -4,7 +4,7 @@ import sys
 
 CONFIG_PATH = "configs/classifier.json"
 
-class my_Node:
+class Node:
     def __init__(
         self,
         id=None,
@@ -44,34 +44,31 @@ class Graph:
         self.last_id = 0
         self.parent_id_for_start = -1
         # позиция текущего сценария в списке сценариев графа
-        self.cur_sheme_in_graph = 0
 
     
-    def next_sheme(self):
-        self.cur_sheme_in_graph += 1
-
-        if self.cur_sheme_in_graph >= len(self.starts_nodes_id):
+    def next_sheme(self, cur_sheme_in_graph):
+        if cur_sheme_in_graph >= len(self.starts_nodes_id):
             return None
-        
-        new_start_node_id = self.starts_nodes_id[self.cur_sheme_in_graph]
+
+        new_start_node_id = self.starts_nodes_id[cur_sheme_in_graph]
         new_start_node = self.get_node_by_id(new_start_node_id)
         return new_start_node
 
 
-    def get_node_by_id(self, id: int) -> my_Node:
+    def get_node_by_id(self, id: int) -> Node:
         if id not in self.lst_nodes.keys():
             raise IndexError
         return self.lst_nodes[id]
 
 
-    def get_node_by_class_number(self, class_number) -> my_Node:
+    def get_node_by_class_number(self, class_number) -> Node:
         for _, node in self.lst_nodes.items():
             if not node.class_number is None and \
                 node.class_number == class_number:
                 return node
 
 
-    def get_child_node(self, id: int) -> my_Node:
+    def get_child_node(self, id: int) -> Node:
         if id not in self.graph.keys():
             return None
 
@@ -113,7 +110,7 @@ class Graph:
                     node_type: str, buttons: list[str] = None, 
                     input_type: str = None, class_number: int = None):
         
-        node = my_Node(self.last_id, text, buttons, input_type, node_type,
+        node = Node(self.last_id, text, buttons, input_type, node_type,
                         name, class_number, parent_id)
         
         self.last_id += 1

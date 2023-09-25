@@ -47,16 +47,18 @@ class CRUD_tblRequests:
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'status': 'ACCEPTED'})
 
+
     def get_request_class(self, session: Session, chat_id: str):
         with session.begin() as db:
             q = db.query(self.model) \
                   .filter(tblRequests.id_chat==chat_id) \
                   .filter(or_(tblRequests.status == 'DEFINING', 
                               tblRequests.status == 'IN_PROGRESS_1')) \
-                  .all()
-        
-        req_class = q[0]._class if q[0] else None
-        return req_class
+                  .first()
+
+            if q is None:
+                return None
+            return q._class
 
 
 tbl_requests = CRUD_tblRequests(tblRequests)
