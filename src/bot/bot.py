@@ -34,6 +34,9 @@ class Bot:
         self.start_node_id = 0
         self.verification_started = False
 
+        self.rmq = RabbitMQ()
+        self.rmq.try_to_establish_rabbitmq_connect()
+
         url = URL.create(
             drivername="postgresql",
             username="postgres",
@@ -535,12 +538,80 @@ class Bot:
         """
         class_number = 3
         node = self.graph.get_node_by_class_number(class_number)
+        
+        # Определяем/формируем набор запросов 
+        # для нейросетевого модуля
+        requests = []
 
-        # TODO: узнаем надо текст классифицировать или нет
+        #
+        is_ner_needed = True
+        is_cls_needed = tbl_requests.get_request_class(message.chat.id) is None
 
-        # TODO: отправляем текст на нейросетевую обработку, 
-        # получаем класс и именнованные сущности
+        if is_ner_needed:
+            ner_request = json.dumps({'ticket_id': '0', 'cmd':'ner', 'params': {'text': message}})
+            requests.append(ner_request)
 
+        if is_cls_needed:
+            cls_request = json.dumps({'ticket_id': '1', 'cmd':'cls', 'params': {'text': message}})
+            requests.append(cls_request)
+
+        # Отправка сформированных запросов 
+        # в нейросетевой модуль
+        for cur_request in requests:
+            self.rmq.publish_data(self.rmq.REQUEST_E_NAME,
+                                  self.rmq.NN_REQUEST_K_NAME,
+                                  cur_request)
+
+        
+        # Получение ответов сформированные запросы
+        waiting_tickets = list(map(lambda v: v['ticket_id'],requests))
+        responses = []
+        for method, properties, body in self.rmq.channel.consume(
+            self.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
+
+            # Валидация 1: получен json-ответ
+            formated_body = None
+            try:
+                formated_body = json.loads(body.decode('utf-8'))
+                if type(formated_body) is not dict:
+                    raise TypeError
+            except (json.JSONDecodeError, TypeError) as e:
+                self.rmq.channel.acknowledge(method, 'nack', 
+                                             {'multiple':False, 'requeue':False})
+
+            # Валидация 2: в ответе присутствуют 
+            # все обязательные поля
+            expected_keys = set('ticket_id', 'service', 'cmd', 'params')
+            if len(expected_keys.difference(set(formated_body.keys()))) > 0:
+                self.rmq.channel.acknowledge(method, 'nack', 
+                                             {'multiple':False, 'requeue':False})
+            
+            # Валидация 3: в ответе указан
+            # ожидаемый тикет
+            if formated_body['ticket_id'] not in waiting_tickets:
+                self.rmq.channel.acknowledge(method, 'nack', 
+                                             {'multiple':False, 'requeue':False})
+                
+            # Сохраняем валидный ответ
+            self.rmq.channel.acknowledge(method, 'ack')
+            responses.append(formated_body)
+            waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
+                                          waiting_tickets))
+            
+            if not len(waiting_tickets):
+                self.rmq.channel.stop_consuming()
+                break
+
+
+        # TODO: выполнить необходимые операции
+        # над полученными данными из нейросетевого модуля
+        for cur_response in responses:
+            if cur_request['cmd'] == 'cls':
+                pass
+            elif cur_request['cmd'] == 'ner':
+                pass
+        
+ 
         # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
         # если совпадают, то записываем в БД, иначе нет
         self.text_class_verification_form(message, node)

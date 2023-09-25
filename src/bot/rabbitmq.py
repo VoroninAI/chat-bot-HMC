@@ -38,6 +38,11 @@ class RabbitMQ:
         self.RESPONSE_E_NAME = self.config("RMQ_CONTROLLER_E")
         self.RESPONSE_K_NAME = self.config("RMQ_CONTROLLER_K")
 
+        #
+        self.timeout = 3
+        self.hb_timeout = 600
+        self.bc_timeout = 300 
+
     def get_rabbitmq_connection_params(self) -> pika.ConnectionParameters:
         """Функция, возвращающая параметры подключения к RabbitMQ.
 
@@ -56,6 +61,8 @@ class RabbitMQ:
             ssl_options = pika.SSLOptions(context, self.config("TLS_CN"))
             
             return pika.ConnectionParameters(
+                heartbeat=self.hb_timeout,
+                blocked_connection_timeout=self.bc_timeout,
                 port=self.config("RMQ_TLS_PORT"),
                 host=self.config("RMQ_HOST"),
                 ssl_options=ssl_options,
@@ -63,6 +70,8 @@ class RabbitMQ:
                 credentials=credentials)
         else:
             return pika.ConnectionParameters(
+                heartbeat=self.hb_timeout,
+                blocked_connection_timeout=self.bc_timeout,
                 port=self.config("RMQ_TCP_PORT"),
                 host=self.config("RMQ_HOST"),
                 virtual_host=self.config("RMQ_VHOST"),
@@ -138,8 +147,8 @@ class RabbitMQ:
 
         return (ret_status, msg)
     
-    def acknowledge(self, channel: pika.adapters.blocking_connection.BlockingChannel,
-        method: pika.spec.Basic.Deliver, name: str, params: dict={}) -> tuple[int, str]:
+    def acknowledge(self, method: pika.spec.Basic.Deliver, 
+                    name: str, params: dict={}) -> tuple[int, str]:
         """Отправка уведомления name (c параметрами params в канал channel) 
         со статусами исполнения полученных запросов из очереди.
 
@@ -171,7 +180,7 @@ class RabbitMQ:
             
         return (ret_status, msg)
     
-    def set_result(self, exchange_name, r_key, data: str) -> tuple[int, str]:
+    def publish_data(self, exchange_name, r_key, data: str) -> tuple[int, str]:
         """Функция добавления data в очередь по указанному пути.
 
         Args:
