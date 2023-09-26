@@ -236,4 +236,15 @@ class Utils:
         tbl_requests.set_subclass(self.session, id_chat, subclass)
 
 
+    def is_field_in_db(self, id_chat, field):
+        ner_dict = tbl_requests.get_request_by_id_chat(self.session, id_chat)
+
+        if ner_dict is None or \
+            field not in ner_dict.keys() or \
+            ner_dict[field] is None or \
+            ner_dict[field] == '':
+            return False
+        
+        return True
+
 utils = Utils()

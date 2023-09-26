@@ -7,43 +7,31 @@
                 "text" : "Укажите ваш номер телефона:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "TEL"
+                "input_type" : "phone_number"
             }, 
             "улица" : {
                 "text" : "Укажите навание вашей улицы:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "STREET"
+                "input_type" : "street"
             }, 
             "дом" : {
                 "text" : "Укажите номер вашего дома:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "HOUSE"
+                "input_type" : "building"
             }, 
             "кавартира" : {
                 "text" : "Укажите номер вашей квартиры:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "APARTAMENT"
+                "input_type" : "apartment"
             }, 
-            "фамилия" : {
-                "text" : "Укажите вашу фамилию:",
+            "ФИО" : {
+                "text" : "Укажите вашу фамилию, имя, отчество:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "TEXT"
-            }, 
-            "имя" : {
-                "text" : "Укажите ваше имя:",
-                "buttons" : [],
-                "node_type" : "INTERMEDIAT",
-                "input_type" : "TEXT"
-            }, 
-            "отчество" : {
-                "text" : "Укажите ваше отчетсво:",
-                "buttons" : [],
-                "node_type" : "END",
-                "input_type" : "TEXT"
+                "input_type" : "fullname"
             }
         }
     }

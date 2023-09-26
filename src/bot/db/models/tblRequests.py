@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer
+from sqlalchemy import Column, Integer, ForeignKey
 from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import JSONB, UUID, TEXT
 from .tblChats import tblChats

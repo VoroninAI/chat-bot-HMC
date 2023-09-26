@@ -226,10 +226,10 @@ class Graph:
 
 
 
-graph = Graph()
-graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
+# graph = Graph()
+# graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
 
-pprint.pprint(graph.graph)
-# pprint.pprint(graph.lst_nodes)
+# pprint.pprint(graph.graph)
+# # pprint.pprint(graph.lst_nodes)
 
-pprint.pprint(graph.get_parent_path(66))
+# pprint.pprint(graph.get_parent_path(66))

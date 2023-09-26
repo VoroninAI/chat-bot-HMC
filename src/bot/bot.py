@@ -238,7 +238,8 @@ class Bot:
         self.button_handler(child_node, cur_cnt_buttons_on_kb, user_id, message_text, message.id, message_time, chat_id)
 
 
-    def button_handler(self, cur_node, cur_cnt_buttons_on_kb, user_id, message_text, message_id, message_time, id_chat) -> None:
+    def button_handler(self, cur_node, cur_cnt_buttons_on_kb, user_id, 
+                       message_text, message_id, message_time, id_chat) -> None:
         """Обработка кнопок. 
         Текстовое сообщение отправляется на нейросетевую обработку.
         После находим последнее состояние, в котором были, продолжаем диалог.
@@ -272,7 +273,18 @@ class Bot:
 
         if not cur_node.class_number is None:
             tbl_requests.set_class(utils.session, id_chat, cur_node.class_number)
-
+        
+        # пропускаем вопросы, ответы на которые уже в БД
+        if cur_node.input_type in ['phone_number', 'street', 'building', 'apartment', 'fullname']:
+            
+            while cur_node.input_type in ['phone_number', 'street', 'building', 'apartment', 'fullname'] \
+                and utils.is_field_in_db(id_chat, cur_node.input_type):
+                cur_node = utils.graph.get_child_node(cur_node.id)
+            
+            self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id,
+                                message_text, message_id, message_time, id_chat)
+            return
+        
         # выводим следующий уровень классификации
         buttons = utils.make_buttons(cur_node)
 
