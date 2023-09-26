@@ -14,9 +14,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
 from db.models.enums import enumChatStatus
-from validator import DataValidator
-from classificator import Classificator, BertClassifier
-from extractor import NumberExtractor
+# from validator import DataValidator
+# from classificator import Classificator, BertClassifier
+# from extractor import NumberExtractor
 from db.models.tblRequests import tblRequests
 
 class Buttons(enum.Enum):
@@ -37,9 +37,9 @@ class Bot:
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
         self.start_node_id = 0
         self.verification_started = False
-        self.validator = DataValidator()
-        self.num_extractor = NumberExtractor()
-        self.classificator = Classificator()
+        # # self.validator = DataValidator()
+        # self.num_extractor = NumberExtractor()
+        # self.classificator = Classificator()
         url = URL.create(
             drivername="postgresql",
             username="postgres",
@@ -50,7 +50,7 @@ class Bot:
         )
         engine = create_engine(url)
         self.session = sessionmaker(bind=engine)
-        with open('C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src\\bot\\configs\\classes.json') as json_file:
+        with open('configs/classes.json') as json_file:
             self.req_fields = json.load(json_file)
 
         @self.bot.message_handler(commands=['start'])
@@ -188,7 +188,7 @@ class Bot:
         # удаляем пробелы в начале и конце строки
         text = text.strip()
         # print(text)
-        text = self.num_extractor.replace_groups(text)
+        # text = self.num_extractor.replace_groups(text)
         # print(text)
         return text
     
@@ -529,30 +529,20 @@ class Bot:
         ...
 
         # TODO: check_request
-
         # TODO: 
- 
-    def in_db(self, ner_dict, chat_id) -> None:
-        tbl_requests.set_ner(self.session, chat_id, ner_dict.data)
-        
-
-
-
-
         
 
     def check_fields(self, class_, chat_id) -> None:
-        
         ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
-
         class_fields =  self.req_fields[str(class_)]
-        # print(class_fields)
-        # print(ner_dict['building'], ner_dict['street'], ner_dict['entrance'], ner_dict['apartment'], ner_dict['phone_number'], ner_dict['floor'], ner_dict['fullname'])
         all_filds_exists = True
         missing_fields = []
+
+        if ner_dict is None:
+            return class_fields
+        
         if class_ == 5:
             for i in  class_fields[:-3]:
-           
                 if len(ner_dict[i]) < 1 or ner_dict[i] == None:
                     all_filds_exists = False
                     missing_fields.append(i)
@@ -564,17 +554,19 @@ class Bot:
             return all_filds_exists, missing_fields
         
         for i in class_fields:
-            # print(ner_dict[i])
             if len(ner_dict[i]) < 1 or ner_dict[i] == None:
                 all_filds_exists = False
                 missing_fields.append(i)
+
         return all_filds_exists, missing_fields
-    
+
+
     def neural_handler(self, message) -> None:
         """Интеллектуальная обработка текста.
         Отправка текста на классификацию и извлечение именнованных сущностей.
         Валидация именованных сущностей, запись их в БД.
         Сопоставление класса, полученного от нейросетевого модуля с вершиной графа, запись его в БД.
+
         В БД записываем состояние, чтобы потом можно было с него продолжить диалог.
 
         Args:
@@ -587,18 +579,24 @@ class Bot:
         chat_id = message.chat.id
         message_text = message.text
         
-        
-        class_ = self.classificator.predict(message_text)
-        ner_dict = self.validator.extract_all_entities(message_text)
-        self.in_db(ner_dict, chat_id)
-        if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
-        if if_all_filds_exists:
-            print('ok')
-        else:
-            print('no')
-            print(missing_fields)
-        node = self.graph.get_node_by_class_number(class_)
+        d = {
+            'apartment': '149',
+            'building': '33',
+            'street': 'ленина',
+            'entrance': '',
+            'phone_number': '',
+            'floor': '',
+            'fullname': '',
+            'keywords': '',
+            'counter_readings': ''
+        }
+        ner_json = json.dumps(d, ensure_ascii=False)
+        tbl_requests.set_ner(self.session, chat_id, ner_json)
 
+        class_ = 3
+        if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
+
+        node = self.graph.get_node_by_class_number(class_)
 
         # TODO: узнаем надо текст классифицировать или нет
 
