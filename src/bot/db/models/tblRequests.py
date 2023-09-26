@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer
 from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import JSONB, UUID, TEXT
+from sqlalchemy import ForeignKey
 from .tblChats import tblChats
 from .enums import enumReqStatus
 
