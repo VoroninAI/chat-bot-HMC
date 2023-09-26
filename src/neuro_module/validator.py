@@ -25,15 +25,15 @@ class Entities:
     continues: tuple = ('I', 'I-PER')
 
     data: dict = {
-        'apartment': '',
-        'building': '',
-        'street': '',
-        'entrance': '',
-        'phone_number': '',
-        'floor': '',
-        'fullname': '',
-        'keywords': '',
-        'counter_readings': ''
+        'apartment': '',       # номер квартиры
+        'building': '',        # номер дома
+        'street': '',          # улица
+        'entrance': '',        # подъезд
+        'phone_number': '',    # телефон
+        'floor': '',           # этаж
+        'fullname': '',        # ФИО
+        'keywords': '',        # ключевые слова
+        'counter_readings': '' # показания счетчиков
     }
 
     correspondance: dict = {
