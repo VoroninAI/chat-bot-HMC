@@ -4,7 +4,7 @@ sys.path.insert(0, '/home/dzigen/Desktop/hcs_chatbot/chatbot/src')
 
 from telebot import types, TeleBot
 from datetime import datetime
-from make_graph import Graph, Node
+from bot.graph import Graph, Node
 import enum
 import pika
 
