@@ -274,6 +274,8 @@ class RabbitMQ:
                     self.call_timeout()
                     continue
 
+        print("Успешное соединение с Кроликом")
+
     def disconnect(self) -> tuple[int, str]:
         """Функция для закрытия соединения с RabbitMQ.
 
