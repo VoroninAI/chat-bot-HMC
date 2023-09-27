@@ -54,12 +54,21 @@ class CRUD_tblRequests:
                       .update({'subclass': subclass})
 
 
-    def close_requests(self, session: Session, id_chat: int) -> None:
-        with session.begin() as db:
-            q = db.query(self.model) \
-                  .filter(tblRequests.id_chat==id_chat) \
-                  .filter(tblRequests.status=='DEFINING') \
-                  .update({'status': 'ACCEPTED'})
+    def set_ner(self, session: Session, id_chat: int, ner_json: json) -> None:
+        request_exists = self.exists(session, id_chat, 'DEFINING')
+
+        if not request_exists:
+            with session.begin() as db:
+                new_row = self.model(id_chat=id_chat, 
+                                     status='DEFINING',
+                                     fields=ner_json)
+                db.add(new_row)
+        else:
+            with session.begin() as db:
+                q = db.query(self.model) \
+                    .filter(tblRequests.id_chat==id_chat) \
+                    .filter(tblRequests.status=='DEFINING') \
+                    .update({'fields': ner_json})
 
 
     def get_request_class(self, session: Session, chat_id: str):
@@ -86,23 +95,14 @@ class CRUD_tblRequests:
                 return None
             
             return json.loads(request.fields)
-
-
-    def set_ner(self, session: Session, id_chat: int, ner_json: json) -> None:
-        request_exists = self.exists(session, id_chat, 'DEFINING')
-
-        if not request_exists:
-            with session.begin() as db:
-                new_row = self.model(id_chat=id_chat, 
-                                     status='DEFINING',
-                                     fields=ner_json)
-                db.add(new_row)
-        else:
-            with session.begin() as db:
-                q = db.query(self.model) \
-                    .filter(tblRequests.id_chat==id_chat) \
-                    .filter(tblRequests.status=='DEFINING') \
-                    .update({'fields': ner_json})
         
+
+    def close_requests(self, session: Session, id_chat: int) -> None:
+        with session.begin() as db:
+            q = db.query(self.model) \
+                  .filter(tblRequests.id_chat==id_chat) \
+                  .filter(tblRequests.status=='DEFINING') \
+                  .update({'status': 'ACCEPTED'})
+
 
 tbl_requests = CRUD_tblRequests(tblRequests)

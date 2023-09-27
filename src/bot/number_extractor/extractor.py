@@ -1,3 +1,6 @@
+import sys
+sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src\\bot\\number_extractor')
+
 from number import NUMBER
 from natasha.extractors import Extractor
 import re
@@ -152,3 +155,6 @@ class NumberExtractor(Extractor):
                 return self.fix_text(new_text)
         else:
             return None
+
+
+number_extractor = NumberExtractor()

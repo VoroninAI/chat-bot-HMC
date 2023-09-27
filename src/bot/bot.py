@@ -1,18 +1,10 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src')
+sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 import json
-import re
-from typing import List
 from telebot import types, TeleBot
 from graph import Node
-import json
 
-from sqlalchemy.orm import sessionmaker
-
-from sqlalchemy import create_engine
-from sqlalchemy.engine.url import URL
 from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
-from extractor import NumberExtractor
 from utils import utils, Buttons
 from rabbitmq import RabbitMQ
 
@@ -21,7 +13,6 @@ class Bot:
     def __init__(self):
         self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')
         self.verification_started = False
-        self.num_extractor = NumberExtractor()
 
         self.rmq = RabbitMQ()
         self.rmq.try_to_establish_rabbitmq_connect()
@@ -64,6 +55,7 @@ class Bot:
         Args:
             message (dict): объект сообщения, полученный из телеграмма
         """
+        print('start')
         chat_id = message.chat.id
         user_id = message.from_user.id
         message_dt = utils.message_datatime(message)
@@ -162,17 +154,6 @@ class Bot:
             return
 
 
-    def clear_text(self, message: str) -> str:
-        # заменяем повторяющиеся символы пробелов на один пробел
-        text = re.sub(r'\s+', ' ', message)
-        # удаляем пробелы в начале и конце строки
-        text = text.strip()
-        # print(text)
-        # text = self.num_extractor.replace_groups(text)
-        # print(text)
-        return text
-
-
     def message_handeler(self, message: dict) -> None:
         """Обработка сообщений
 
@@ -181,6 +162,7 @@ class Bot:
         """
         chat_id = message.chat.id
         user_id = message.from_user.id
+        message.text = utils.clear_text(message.text)
         self.add_new_user(user_id, chat_id)
 
         cur_cnt_buttons_on_kb = utils.MAX_CNT_BUTTOMS_ON_KEYBOARD
@@ -389,14 +371,12 @@ class Bot:
         В БД записываем состояние, чтобы потом можно было с него продолжить диалог.
 
         Args:
-            text (str): текст сообщения для классификации и NER
+            message (dict): объект сообщения из телеграмма
         
         Returns:
             tuple(int, dict): 
         """
-        class_number = 3
-        node = utils.graph.get_node_by_class_number(class_number)
-        
+        print(f'neural_handler {message.text}')
         # Определяем/формируем набор запросов 
         # для нейросетевого модуля
         requests = []
@@ -419,9 +399,8 @@ class Bot:
                                   self.rmq.NN_REQUEST_K_NAME,
                                   cur_request)
 
-        
         # Получение ответов сформированные запросы
-        waiting_tickets = list(map(lambda v: v['ticket_id'],requests))
+        waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
         responses = []
         for method, properties, body in self.rmq.channel.consume(
             self.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
@@ -459,7 +438,6 @@ class Bot:
                 self.rmq.channel.stop_consuming()
                 break
 
-
         # TODO: выполнить необходимые операции
         # над полученными данными из нейросетевого модуля
         for cur_response in responses:
@@ -468,16 +446,17 @@ class Bot:
             elif cur_request['cmd'] == 'ner':
                 print(cur_request['cmd'])
  
-        # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
-        # если совпадают, то записываем в БД, иначе нет
-        ner_json = json.dumps(d, ensure_ascii=False)
-        tbl_requests.set_ner(self.session, chat_id, ner_json)
 
-        class_ = 3
-        if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
+        # class_number = 3
+        # node = utils.graph.get_node_by_class_number(class_number)
+        # ner_json = json.dumps(d, ensure_ascii=False)
+        # tbl_requests.set_ner(self.session, chat_id, ner_json)
 
-        node = self.graph.get_node_by_class_number(class_)
-        self.text_class_verification_form(message, node)
+        # class_ = 3
+        # if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
+
+        # node = self.graph.get_node_by_class_number(class_)
+        # self.text_class_verification_form(message, node)
 
 
     def text_class_verification_form(self, message: dict, node: Node) -> None:

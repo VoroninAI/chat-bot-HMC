@@ -1,14 +1,18 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
-
 from datetime import datetime
-from telebot import types
-from graph import Node, Graph
-from db.crud import tbl_messages, tbl_chats, tbl_requests
+import re
 import enum
+from telebot import types
+
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
+
+sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
+
+from graph import Node, Graph
+from db.crud import tbl_messages, tbl_chats, tbl_requests
+from number_extractor.extractor import number_extractor
 
 
 class Buttons(enum.Enum):
@@ -246,5 +250,13 @@ class Utils:
             return False
         
         return True
+
+
+    def clear_text(self, message: str) -> str:
+        text = re.sub(r'\s+', ' ', message)
+        text = number_extractor.replace_groups(text)
+        text = text.strip()
+        return text
+
 
 utils = Utils()
