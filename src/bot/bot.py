@@ -1,5 +1,6 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
+sys.path.insert(0, 'C:\\Users\\User\\Desktop\\chatbot\\chatbot\\src')
+sys.path.insert(1, 'C:\\Users\\User\\Desktop\\chatbot\\chatbot\\src\\bot\\number_extractor')
 import json
 from telebot import types, TeleBot
 from graph import Node
@@ -272,10 +273,10 @@ class Bot:
             tbl_requests.set_class(utils.session, id_chat, cur_node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
-        if cur_node.input_type in ['phone_number', 'street', 'building', 'apartment', 'fullname']:
+        if cur_node.inpyt_tupe in ['phone_number', 'street', 'building', 'apartment', 'fullname']:
             
-            while cur_node.input_type in ['phone_number', 'street', 'building', 'apartment', 'fullname'] \
-                and utils.is_field_in_db(id_chat, cur_node.input_type):
+            while cur_node.inpyt_tupe in ['phone_number', 'street', 'building', 'apartment', 'fullname'] \
+                and utils.is_field_in_db(id_chat, cur_node.inpyt_tupe):
                 cur_node = utils.graph.get_child_node(cur_node.id)
             
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id,
