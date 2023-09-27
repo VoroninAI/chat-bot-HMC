@@ -20,7 +20,7 @@ class Node:
         self.id = id
         self.text = text
         self.buttons = buttons
-        self.inpyt_tupe = input_type
+        self.input_type = input_type
         self.node_type = node_type
         self.class_name = class_name
         self.class_number = class_number

@@ -210,7 +210,7 @@ class Utils:
                          tg_id_message = message.message_id,
                          message_text = new_start_node.text,
                          last_button_id = new_start_node.id,
-                         time = self.message_datatime(message))        
+                         time = self.message_datatime(message))    
 
         # если находимся в вершине которую нужно пропустить 
         # (вершина со списком вопросов вместо кнопок),
@@ -230,7 +230,7 @@ class Utils:
         self.send_message(bot, user_id, message_text, buttons, cnt_buttoms_on_kb, True)
 
 
-    def remember_class(self, node_id, id_chat):
+    def remember_subclass(self, node_id, id_chat):
         parent_path = self.graph.get_parent_path(node_id)
         
         subclass = ''

@@ -324,6 +324,7 @@ class Bot:
 
         self.bot.register_next_step_handler(send_object, self.verification_request_fields_handler)
 
+
     def verification_request_fields_handler(self, call):        
         if not hasattr(call, 'data'):
             if call.text == '/start':
@@ -342,6 +343,7 @@ class Bot:
             self.bot.register_next_step_handler(send_object, ...)                          
         else: 
             raise KeyError
+
 
     def send_request(self):
         """
@@ -468,7 +470,7 @@ class Bot:
             elif cur_request['cmd'] == 'ner':
                 print(cur_request['cmd'])
  
-
+        print(responses)
         # class_number = 3
         # node = utils.graph.get_node_by_class_number(class_number)
         # ner_json = json.dumps(d, ensure_ascii=False)
