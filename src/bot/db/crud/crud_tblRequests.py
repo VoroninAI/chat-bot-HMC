@@ -82,8 +82,7 @@ class CRUD_tblRequests:
             if q is None:
                 return None
             return q._class
-    
-    
+         
     def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
             request = db.query(tblRequests) \
@@ -103,6 +102,5 @@ class CRUD_tblRequests:
                   .filter(tblRequests.id_chat==id_chat) \
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'status': 'ACCEPTED'})
-
 
 tbl_requests = CRUD_tblRequests(tblRequests)
