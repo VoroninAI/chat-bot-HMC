@@ -299,7 +299,7 @@ class Bot:
         utils.send_message(self.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
-    def check_request(self):
+    def check_request(self, message):
         """
         Вывод всех полей заявки, запрос у пользователя
         на подтверждение верности заполненых полей 
@@ -307,20 +307,42 @@ class Bot:
         Если “Да”, отправка в РосКвартал. 
         Если “Нет” предложить редактировать поля заявки.
         """
-        ...
 
-        # TODO: составление текста сообщения с полями заявки
+        # Получение указанных полей в заявке
+        req_fields = tbl_request.get_request_fields(self.session, message.chat.id)
 
-        # TODO: отправка сообщение с заполнеными полями заявки 
-        # на подтверждение у пользователя???????? 
-        # Вопрос: "Кореектно ли заполнены все поля?"
-        # С вариантами ответа "Да"/"Нет"
+        # Отправка сообщения с указанными полями заявки 
+        # на подтверждение у пользователя: 
+        # "Кореектно ли заполнены все поля?" ("Да"/"Нет")
+        markup = types.InlineKeyboardMarkup()
+        markup.add(
+            types.InlineKeyboardButton("Да", callback_data='class_yes'),
+            types.InlineKeyboardButton("Нет", callback_data='class_no'))
 
-        # TODO: Если ответ "Да", return
+        reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.itmes()))) + "\nКореектно ли заполнены все поля?"
+        send_object = self.bot.send_message(message.from_user.id, reply_message,
+                              reply_markup=markup)
 
+        self.bot.register_next_step_handler(send_object, self.verification_request_fields_handler)
+
+    def verification_request_fields_handler(self, call):        
+        if not hasattr(call, 'data'):
+            if call.text == '/start':
+                self.start(call)
+            else:
+                self.message_handeler(call)
+            return
+        
+        # TODO: Если ответ "Да", send_request
+        if call.data == 'cancel_yes':
+            self.send_request()
         # TODO: Если "Нет", предложить кнопки с названиями полей, 
-        # которые надо редактировать??????
-
+        # которые надо редактировать
+        elif call.data == 'cancel_no':
+            send_object = ...
+            self.bot.register_next_step_handler(send_object, ...)                          
+        else: 
+            raise KeyError
 
     def send_request(self):
         """
@@ -386,11 +408,11 @@ class Bot:
         is_cls_needed = tbl_requests.get_request_class(utils.session, message.chat.id) is None
 
         if is_ner_needed:
-            ner_request = json.dumps({'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}})
+            ner_request = {'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}}
             requests.append(ner_request)
 
         if is_cls_needed:
-            cls_request = json.dumps({'ticket_id': '1', 'cmd':'cls', 'params': {'text': message.text}})
+            cls_request = {'ticket_id': '1', 'cmd':'cls', 'params': {'text': message.text}}
             requests.append(cls_request)
 
         # Отправка сформированных запросов 
@@ -398,7 +420,7 @@ class Bot:
         for cur_request in requests:
             self.rmq.publish_data(self.rmq.REQUEST_E_NAME,
                                   self.rmq.NN_REQUEST_K_NAME,
-                                  cur_request)
+                                  json.dumps(cur_request))
 
         # Получение ответов сформированные запросы
         waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
