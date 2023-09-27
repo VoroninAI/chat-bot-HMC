@@ -1,15 +1,18 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
-
-
+sys.path.insert(0, 'C:\\Users\\User\\Desktop\\chat-bot\\chatbot\\src')
+import json
+import re
+from typing import List
 from telebot import types, TeleBot
 from graph import Node
 import json
 
 from sqlalchemy.orm import sessionmaker
+
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
+from extractor import NumberExtractor
 from utils import utils, Buttons
 from rabbitmq import RabbitMQ
 
@@ -18,6 +21,7 @@ class Bot:
     def __init__(self):
         self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')
         self.verification_started = False
+        self.num_extractor = NumberExtractor()
 
         self.rmq = RabbitMQ()
         self.rmq.try_to_establish_rabbitmq_connect()
@@ -156,6 +160,17 @@ class Bot:
             text = 'продолжается заполнение заявки. ' + cur_node.text
             utils.send_message(self.bot,  call.from_user.id, text, buttons, utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
             return
+
+
+    def clear_text(self, message: str) -> str:
+        # заменяем повторяющиеся символы пробелов на один пробел
+        text = re.sub(r'\s+', ' ', message)
+        # удаляем пробелы в начале и конце строки
+        text = text.strip()
+        # print(text)
+        # text = self.num_extractor.replace_groups(text)
+        # print(text)
+        return text
 
 
     def message_handeler(self, message: dict) -> None:
@@ -335,7 +350,36 @@ class Bot:
         # TODO: check_request
 
         # TODO: 
- 
+
+
+    def check_fields(self, class_, chat_id) -> None:
+        ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
+        class_fields =  self.req_fields[str(class_)]
+        all_filds_exists = True
+        missing_fields = []
+
+        if ner_dict is None:
+            return class_fields
+        
+        if class_ == 5:
+            for i in  class_fields[:-3]:
+                if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                    all_filds_exists = False
+                    missing_fields.append(i)
+            if ner_dict['water'] == None  and ner_dict['ox'] == None and ner_dict['electricity'] == None:
+                all_filds_exists = False
+                missing_fields.append('water')
+                missing_fields.append('ox')
+                missing_fields.append('electricity')
+            return all_filds_exists, missing_fields
+        
+        for i in class_fields:
+            if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                all_filds_exists = False
+                missing_fields.append(i)
+
+        return all_filds_exists, missing_fields
+
 
     def neural_handler(self, message) -> None:
         """Интеллектуальная обработка текста.
@@ -426,6 +470,13 @@ class Bot:
  
         # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
         # если совпадают, то записываем в БД, иначе нет
+        ner_json = json.dumps(d, ensure_ascii=False)
+        tbl_requests.set_ner(self.session, chat_id, ner_json)
+
+        class_ = 3
+        if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
+
+        node = self.graph.get_node_by_class_number(class_)
         self.text_class_verification_form(message, node)
 
 

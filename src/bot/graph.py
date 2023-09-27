@@ -2,6 +2,7 @@ import json
 import pprint
 import sys
 
+from typing import List
 CONFIG_PATH = "configs/classifier.json"
 
 class Node:
@@ -122,7 +123,7 @@ class Graph:
 
 
     def create_node(self, text: str, parent_id: int, name: str, 
-                    node_type: str, buttons: list[str] = None, 
+                    node_type: str, buttons: List[str] = None, 
                     input_type: str = None, class_number: int = None):
         
         node = Node(self.last_id, text, buttons, input_type, node_type,
@@ -219,7 +220,7 @@ class Graph:
         self.dfs(node, json_dct['buttons'])
         
 
-    def make_graph_by_configs(self, configs_paths: list[str]):  
+    def make_graph_by_configs(self, configs_paths: List[str]):  
         # для каждого сценария строим граф      
         for path in configs_paths:
             self.make_graph(path)

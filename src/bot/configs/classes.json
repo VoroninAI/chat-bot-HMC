@@ -1,0 +1,14 @@
+{
+    "0": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "1": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "2": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "3": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "4": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "5": ["building","street","entrance","apartment","phone_number","floor","fullname", "water", "ox", "electricity"],
+    "6": [],
+    "7": ["building","street","entrance","apartment","phone_number", "fullname"],
+    "8": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "9": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "10": ["building","street","entrance","apartment","phone_number","floor","fullname"],
+    "11": ["building","street","entrance","apartment","phone_number","floor","fullname"]
+}
