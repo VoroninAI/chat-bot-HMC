@@ -1,11 +1,11 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\User\\Desktop\\chatbot\\chatbot\\src')
-sys.path.insert(1, 'C:\\Users\\User\\Desktop\\chatbot\\chatbot\\src\\bot\\number_extractor')
+sys.path.insert(0, r'C:\Users\User\Desktop\chatbot\chatbot\src')
+sys.path.insert(1, r'C:\Users\User\Desktop\chatbot\chatbot\src\bot\number_extractor')
 import json
 from telebot import types, TeleBot
 from graph import Node
 
-from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
+from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests, tbl_homedata
 from utils import utils, Buttons
 from rabbitmq import RabbitMQ
 
@@ -56,7 +56,7 @@ class Bot:
         Args:
             message (dict): объект сообщения, полученный из телеграмма
         """
-        print('start')
+        # print('start')
         chat_id = message.chat.id
         user_id = message.from_user.id
         message_dt = utils.message_datatime(message)
@@ -269,11 +269,19 @@ class Bot:
                              last_button_id = cur_node.id,
                              time = message_time)
 
+        if cur_node.class_name == 'Передача показаний':
+            answer = tbl_users.exists(utils.session, user_id)
+            if tbl_users:
+                print(tbl_homedata.get_addresses_for_user(utils.session,user_id))
+            else: 
+                print('Нету')
+            # return
+
         if not cur_node.class_number is None:
             tbl_requests.set_class(utils.session, id_chat, cur_node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
-        if cur_node.inpyt_tupe in ['phone_number', 'street', 'building', 'apartment', 'fullname']:
+        if cur_node.inpyt_tupe in ['phone_number', 'street', 'building', 'apartment', 'fullname']:  
             
             while cur_node.inpyt_tupe in ['phone_number', 'street', 'building', 'apartment', 'fullname'] \
                 and utils.is_field_in_db(id_chat, cur_node.inpyt_tupe):
@@ -399,7 +407,7 @@ class Bot:
         Returns:
             tuple(int, dict): 
         """
-        print(f'neural_handler {message.text}')
+        # print(f'neural_handler {message.text}')
         # Определяем/формируем набор запросов 
         # для нейросетевого модуля
         requests = []
@@ -410,7 +418,7 @@ class Bot:
         if is_ner_needed:
             ner_request = {'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}}
             requests.append(ner_request)
-
+        
         if is_cls_needed:
             cls_request = {'ticket_id': '1', 'cmd':'cls', 'params': {'text': message.text}}
             requests.append(cls_request)
@@ -524,6 +532,7 @@ class Bot:
 
             # переходим в нужное состояние
             cur_node = utils.graph.get_node_by_id(node_id)
+            
             user_id = tbl_chats.get_user_by_chat_id(utils.session, id_chat)
             message_time = utils.message_datatime(call.message)
             
