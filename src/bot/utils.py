@@ -2,6 +2,7 @@ import sys
 from datetime import datetime
 import re
 import enum
+import json
 from telebot import types
 
 from sqlalchemy.orm import sessionmaker
@@ -31,7 +32,14 @@ class Utils:
         self.start_node_id = 0
         self.graph = Graph()
         self.graph.make_graph_by_configs(["configs/classifier.json", 
-                                          "configs/personal_data.json"]) 
+                                          "configs/personal_data.json"])
+        
+        with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
+            self.required_fields = json.load(f)
+
+        with open('configs/node_by_field.json', encoding="utf-8") as f:
+            self.node_by_field = json.load(f)
+
         url = URL.create(
             drivername="postgresql",
             username="postgres",
@@ -250,6 +258,45 @@ class Utils:
             return False
         
         return True
+
+
+    def get_empty_fields(self, class_, chat_id) -> None:
+        """Проверка заполнения всех полей заявки
+
+        Args:
+            class_ (int): номер класса заявки
+
+            chat_id (int): идентификатор чата в телеграмме
+        
+        Returns:
+            tuple(bool, list[str]): 
+        """
+        ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
+        class_fields =  self.req_fields[str(class_)]
+        empty_fields = []
+
+        if ner_dict is None:
+            return class_fields
+        
+        # if class_ == 5:
+        #     for i in  class_fields[:-3]:
+        #         if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+        #             empty_fields.append(i)
+
+        #     if ner_dict['hot_water'] == None and \
+        #        ner_dict['cold_water'] == None and \
+        #        ner_dict['electricity'] == None:
+        #         empty_fields.append('hot_water')
+        #         empty_fields.append('cold_water')
+        #         empty_fields.append('electricity')
+            
+        #     return empty_fields
+        
+        for i in class_fields:
+            if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                empty_fields.append(i)
+
+        return empty_fields
 
 
     def clear_text(self, message: str) -> str:

@@ -387,13 +387,13 @@
                         "node_type" : "SKIP",
                         "text":"Выбрана \"Горячая вода\"",
                         "buttons":{
-                            "question_1" : {
+                            "hot_counter_place" : {
                                 "text" : "Где находится счетчик",
                                 "buttons" : ["на кухне", "в санузле"],
                                 "node_type" : "INTERMEDIAT",
                                 "input_type" : "BUTTOM"
                             },
-                            "question_2" : {
+                            "hot_count" : {
                                 "text" : "Введите показания:",
                                 "buttons" : [],
                                 "node_type" : "END",
@@ -405,13 +405,13 @@
                         "node_type" : "SKIP",
                         "text":"Выбрана \"Холодная вода\"",
                         "buttons":{
-                            "question_1" : {
+                            "cold_counter_place" : {
                                 "text" : "Где находится счетчик",
                                 "buttons" : ["на кухне", "в санузле"],
                                 "node_type" : "INTERMEDIAT",
                                 "input_type" : "BUTTOM"
                             },
-                            "question_2" : {
+                            "cold_count" : {
                                 "text" : "Введите показания:",
                                 "buttons" : [],
                                 "node_type" : "END",
@@ -419,7 +419,7 @@
                             }
                         }
                     },
-                    "Электричство":
+                    "Электричeство":
                     {
                         "text" : "Введите показания:",
                         "buttons" : [],

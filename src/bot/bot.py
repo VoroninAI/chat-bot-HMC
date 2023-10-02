@@ -11,7 +11,8 @@ from rabbitmq import RabbitMQ
 
 class Bot:
     def __init__(self):
-        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')
+        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
+        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
         self.verification_started = False
 
         self.rmq = RabbitMQ()
@@ -353,38 +354,10 @@ class Bot:
         """
         ...
 
-        # TODO: check_request
-
+        # utils.get_empty_fields(class_, chat_id)
         # TODO: 
 
-
-    def check_fields(self, class_, chat_id) -> None:
-        ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
-        class_fields =  self.req_fields[str(class_)]
-        all_filds_exists = True
-        missing_fields = []
-
-        if ner_dict is None:
-            return class_fields
-        
-        if class_ == 5:
-            for i in  class_fields[:-3]:
-                if len(ner_dict[i]) < 1 or ner_dict[i] == None:
-                    all_filds_exists = False
-                    missing_fields.append(i)
-            if ner_dict['water'] == None  and ner_dict['ox'] == None and ner_dict['electricity'] == None:
-                all_filds_exists = False
-                missing_fields.append('water')
-                missing_fields.append('ox')
-                missing_fields.append('electricity')
-            return all_filds_exists, missing_fields
-        
-        for i in class_fields:
-            if len(ner_dict[i]) < 1 or ner_dict[i] == None:
-                all_filds_exists = False
-                missing_fields.append(i)
-
-        return all_filds_exists, missing_fields
+        # TODO: 
 
 
     def neural_handler(self, message) -> None:
@@ -471,6 +444,10 @@ class Bot:
                 print(cur_request['cmd'])
  
         print(responses)
+
+        # записать ner в БД
+        utils.fill_empty_fields(_class, message)
+
         # class_number = 3
         # node = utils.graph.get_node_by_class_number(class_number)
         # ner_json = json.dumps(d, ensure_ascii=False)
@@ -481,6 +458,53 @@ class Bot:
 
         # node = self.graph.get_node_by_class_number(class_)
         # self.text_class_verification_form(message, node)
+
+    
+    def fill_empty_fields(self, _class, message):
+        empty_fields = self.get_empty_fields(_class, message.chat.id)
+        
+        if empty_fields is None or len(empty_fields) == 0:
+            # TODO: отправка заявки
+            ...
+
+        if _class == 5:
+            request_fields = tbl_requests.get_request_by_id_chat(utils.session, message.chat.id)
+            
+            if request_fields is None or \
+               'counter_type' not in request_fields or \
+               request_fields['counter_type'] is None or \
+               request_fields['counter_type'] == '':
+                node_name = "Передача показаний"
+            
+            else:
+                if request_fields['counter_type'] == 'Электричство':
+                    # TODO: отправка заявки
+                    ...
+                
+                if request_fields['counter_type'] == 'Холодная вода':
+                    prefix = 'cold'
+                elif request_fields['counter_type'] == 'Горячая вода':
+                    prefix = 'hot'
+
+                if request_fields['counter_place'] is None:
+                    node_name = prefix + '_counter_place'
+                elif request_fields['count'] is None:
+                    node_name = prefix + '_count'
+                else:
+                    # TODO: отправка заявки
+                    ...
+              
+                request_fields['counter_type'] 
+                node_name = request_fields['counter_type'] 
+
+
+        # переходим в состояние для заполнения первого поля 
+        node_name = self.node_by_field[empty_fields[0]]
+        cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(node_name, message.chat.id)
+        message_time = utils.message_datatime(message)
+
+        self.button_handler(self, cur_node, cur_cnt_buttons_on_kb, message.from_user.id, 
+                            message.text, message.id, message_time, message.chat.id)
 
 
     def text_class_verification_form(self, message: dict, node: Node) -> None:
@@ -500,6 +524,7 @@ class Bot:
         tbl_messages.add(utils.session,
                         id_chat = message.chat.id,
                         tg_id_message = message.message_id, 
+
                         message_text = node.class_name,
                         last_button_id = node.id,
                         time = utils.message_datatime(message))

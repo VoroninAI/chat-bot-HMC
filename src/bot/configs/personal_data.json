@@ -27,6 +27,18 @@
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "apartment"
             }, 
+            "подъезд" : {
+                "text" : "Укажите номер подъезда:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "entrance"
+            },
+            "этаж" : {
+                "text" : "Укажите номер этажа:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "floor"
+            },
             "ФИО" : {
                 "text" : "Укажите вашу фамилию, имя, отчество:",
                 "buttons" : [],

@@ -4,7 +4,7 @@
     "2": ["building","street","entrance","apartment","phone_number","floor","fullname"],
     "3": ["building","street","entrance","apartment","phone_number","floor","fullname"],
     "4": ["building","street","entrance","apartment","phone_number","floor","fullname"],
-    "5": ["building","street","entrance","apartment","phone_number","floor","fullname", "water", "ox", "electricity"],
+    "5": ["building","street","entrance","apartment","phone_number","floor","fullname", "counter_type", "count"],
     "6": [],
     "7": ["building","street","entrance","apartment","phone_number", "fullname"],
     "8": ["building","street","entrance","apartment","phone_number","floor","fullname"],
