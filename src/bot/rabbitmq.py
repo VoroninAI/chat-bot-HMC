@@ -40,8 +40,13 @@ class RabbitMQ:
 
         #
         self.timeout = 3
+<<<<<<< HEAD
         self.hb_timeout = 600
         self.bc_timeout = 300
+=======
+        self.hb_timeout = 0
+        self.bc_timeout = 300 
+>>>>>>> 5e4ba8af8f97b6d1267b739683917d8b04cd7628
 
     def get_rabbitmq_connection_params(self) -> pika.ConnectionParameters:
         """Функция, возвращающая параметры подключения к RabbitMQ.
