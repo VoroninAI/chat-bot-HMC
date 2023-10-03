@@ -15,6 +15,7 @@ class CRUD_tblHomedata:
             address_list = []
             for address in addresses:
                 address_dict = {
+                    'home_id': address.id_homedata,
                     'street': address.street,
                     'building': address.building,
                     'apartment': address.apartment,
