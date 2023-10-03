@@ -4,6 +4,7 @@ from pathlib import Path
 from deeppavlov.core.commands.utils import parse_config
 from typing import Any, Union
 from dataclasses import dataclass, field
+from config import settings
 
 #disable warnings
 import warnings
@@ -88,7 +89,7 @@ class Validator:
         self.phone_number_regex = re.compile(r'(?:\+7|8)[\s-]?\(?(\d{3})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})')
         self.counter_reading_regex = re.compile(r'(?:показания|пок)?\s*[.:-]?\s*\d{5,10}', re.IGNORECASE)
 
-        self.model_config = parse_config('ner_ontonotes_bert')
+        self.model_config = parse_config(settings.NER_PATH)
         
         self.model_config['chainer']['pipe'][1]['save_path'] = str(base_path) + '/models/tag.dict'
         self.model_config['chainer']['pipe'][1]['load_path'] = str(base_path) + '/models/tag.dict'

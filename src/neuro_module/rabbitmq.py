@@ -7,6 +7,7 @@ import ssl
 from sshtunnel import BaseSSHTunnelForwarderError, HandlerSSHTunnelForwarderError, SSHTunnelForwarder
 from pathlib import Path
 import json
+from config import settings
 
 class RabbitMQ:
     """Класс, предоставляющий интерфейс взаимодействия с RabbitMQ."""
@@ -15,22 +16,18 @@ class RabbitMQ:
         """Функция инициализации класса и загрузки 
         конфигурационного файла для взаимодействия с RabbitMQ."""
         
-        # Настройка конфигурационного файла
-        DOTENV_FILE = str(Path(*Path(__file__).resolve().parent.parts, '.env'))
-        self.config = Config(RepositoryEnv(DOTENV_FILE))
-
         #
-        self.TLS_DIR = str(Path(*Path(__file__).resolve().parent.parts, self.config("TLS_DIR")))
+        self.TLS_DIR = str(Path(*Path(__file__).resolve().parent.parts, settings.TLS_DIR))
         
         # 
-        self.TASKS_Q_NAME = self.config("RMQ_NNDRIVER_Q")
-        self.TASKS_E_NAME = self.config("RMQ_DRIVERS_E")
-        self.TASKS_K_NAME = self.config("RMQ_NNDRIVER_K")
+        self.TASKS_Q_NAME = settings.RMQ_NNDRIVER_Q
+        self.TASKS_E_NAME = settings.RMQ_DRIVERS_E
+        self.TASKS_K_NAME = settings.RMQ_NNDRIVER_K
 
         #
-        self.RESULTS_Q_NAME = self.config("RMQ_CONTROLLER_Q")
-        self.RESULTS_E_NAME = self.config("RMQ_CONTROLLER_E")
-        self.RESULTS_K_NAME = self.config("RMQ_CONTROLLER_K")
+        self.RESULTS_Q_NAME = settings.RMQ_CONTROLLER_Q
+        self.RESULTS_E_NAME = settings.RMQ_CONTROLLER_E
+        self.RESULTS_K_NAME = settings.RMQ_CONTROLLER_K
 
     def get_rabbitmq_connection_params(self) -> pika.ConnectionParameters:
         """Функция, возвращающая параметры подключения к RabbitMQ.
@@ -38,8 +35,8 @@ class RabbitMQ:
         Returns:
             pika.ConnectionParameters: Сформированный набор параметров.
         """
-        credentials = pika.PlainCredentials(self.config("RMQ_USER"), self.config("RMQ_PWD"))
-        is_secure = bool(self.config("TLS_SECURE"))
+        credentials = pika.PlainCredentials(settings.RMQ_USER, settings.RMQ_PWD)
+        is_secure = bool(settings.TLS_SECURE)
 
         if is_secure:
             context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
@@ -47,19 +44,21 @@ class RabbitMQ:
             context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 
                                     self.TLS_DIR + "/client_chatbot_key.pem")
             
-            ssl_options = pika.SSLOptions(context, self.config("TLS_CN"))
+            ssl_options = pika.SSLOptions(context, settings.TLS_CN)
             
             return pika.ConnectionParameters(
-                port=self.config("RMQ_TLS_PORT"),
-                host=self.config("RMQ_HOST"),
+                heartbeat=settings.HB_TIMEOUT,
+                blocked_connection_timeout=settings.BC_TIMEOUT,
+                port=settings.RMQ_TLS_PORT,
+                host=settings.RMQ_HOST,
                 ssl_options=ssl_options,
-                virtual_host=self.config("RMQ_VHOST"),
+                virtual_host=settings.RMQ_VHOST,
                 credentials=credentials)
         else:
             return pika.ConnectionParameters(
-                port=self.config("RMQ_TCP_PORT"),
-                host=self.config("RMQ_HOST"),
-                virtual_host=self.config("RMQ_VHOST"),
+                port=settings.RMQ_TCP_PORT,
+                host=settings.RMQ_HOST,
+                virtual_host=settings.RMQ_VHOST,
                 credentials=credentials)
 
 

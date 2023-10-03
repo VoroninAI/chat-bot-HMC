@@ -34,14 +34,15 @@ class Pipeline(LoggingHandler):
         }
 
     def classify(self, text: Union[str, int, float]) -> int:
-        #label = 0#self.classificator.predict(text)
-        #return label
-        return "stub"
+        #label = self.classificator.predict(text)
+        label = 'stub'
+        return label
     
     def extract_ner(self, text: str):
-        #result = self.validator.extract_bio_entities("Протекла труба по адресу Ленина 23, квартира 7.")
-        #return result
-        return "stub"
+        # DATA EXAMPLE: "Протекла труба по адресу Ленина 23, квартира 7."
+        #result = self.validator.extract_bio_entities(text)
+        result = 'stub'
+        return result
 
     def call_timeout(self, secnds=None) -> None:
         """Функция для установки задержки.
@@ -142,18 +143,21 @@ class Pipeline(LoggingHandler):
             ConnectionError: Вызывается в случае проблем соединения с БД/RabbitMQ.
         """
 
+        self.log.info('Получен новый запрос из очереди.')
+
         # Если поля невалидны, то прекращаем исполнение данного запроса
         if not self.validate_request(body.decode('utf-8')):
             self.log.warning("Невалидная структура запроса в очереди")
             self.rabbitmq.acknowledge(ch, method, 'nack', {'multiple':False, 'requeue':False})
             return
+        else:
+            self.log.info('Структура запроса валидна.')
         
         #
         job_data = json.loads(body.decode('utf-8'))
         ret_value, msg = 0, ""
         result, result_field = None, None
         
-
         response = {
             'ticket_id': job_data['ticket_id'],
             'service': 'nn',
@@ -165,29 +169,33 @@ class Pipeline(LoggingHandler):
         # класса текста
         if job_data['cmd'] == 'cls':
             
-            self.log.info('Старт классификации текста')
+            self.log.info('Распознана команда на классификацию текста')
             result_field = "class"
+
+            self.log.info('Старт исполнения команды.')
 
             try:
                 result = self.classify(job_data['params']['text'])
             except (Exception) as e:
                 ret_value, msg = -1, str(e)
    
-            self.log.info('Завершение классификации текста')
+            self.log.info('Завершение исполнения команды.')
 
         # Обработка команды на извлечение 
         # именованных сущностей из текста
         elif job_data['cmd'] == 'ner':
             
-            self.log.info('Старт извлечения именованных сущностей')
+            self.log.info('Распознана команда на извлечение именованных сущностей из текста')
             result_field = "features"
+
+            self.log.info('Старт исполнения команды.')
 
             try:
                 result = self.extract_ner(job_data['params']['text'])
             except (Exception) as e:
                 ret_value, msg = -1, str(msg)
             
-            self.log.info('Завершение извлечения именованных сущностей')
+            self.log.info('Завершение исполнения команды.')
 
         # Формирование структуры
         # с результатми обработки запроса
@@ -196,6 +204,7 @@ class Pipeline(LoggingHandler):
             response['params']['exit_code'] = -1
             response['params']['msg'] = msg
         else:
+            self.log.info('Команда исполнена успещно.')
             response['params'][result_field] = result
                 
         # Отправка результата обработки 
@@ -203,18 +212,27 @@ class Pipeline(LoggingHandler):
         ret_value, msg = self.rabbitmq.set_result(json.dumps(response))
         if ret_value < 0:
             self.log.error('Не удалось записать результат в RabbitMQ-очередь: ', msg)
-        else:
-            self.rabbitmq.acknowledge(ch, method, 'ack')
+            raise ConnectionError
+    
+        #
+        ret_value, msg = self.rabbitmq.acknowledge(ch, method, 'ack')
+        if ret_value < 0:
+            self.log.error('Не удалось отправить ack в RabbitMQ-очередь: ', msg)
+            raise ConnectionError
+
 
     def run(self):
         while True:
+            self.log.info(f'Попытки установления соединения с RabbitMQ.')
             self.try_to_establish_rabbitmq_connect()
+            self.log.info(f'Соединение с RabbitMQ успешно установлено.')
 
             self.log.info(f'Ожидание запросов на обработку')
 
             try:
                 self.rabbitmq.channel.start_consuming()
-            except ConnectionError:
+            except ConnectionError as e:
+                self.log.error(str(e))
                 self.log.info('Закрытие соединения с RabbitMQ')
                 self.rabbitmq.disconnect()
                 self.call_timeout()
