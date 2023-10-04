@@ -3,9 +3,9 @@ FROM pytorch201_cuda
 
 #
 RUN mkdir /nnmodule
-RUN mkdir /nnmodule/stc
-RUN mkdir /nnmodule/models
-WORKDIR /nnmodule
+RUN mkdir /nnmodule/src
+RUN mkdir /nnmodule/nn_models
+WORKDIR /nnmodule/src
 COPY ./src /nnmodule/src
 
 RUN apt install python3.9
