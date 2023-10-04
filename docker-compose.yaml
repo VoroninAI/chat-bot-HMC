@@ -1,0 +1,22 @@
+version: '1'
+services:
+  hcsbot_nnmodulei:
+    image: hcsbot_nnmodule:1
+    restart: always
+    container_name: hcsbot_nnmodule
+    ports:
+      - 5672:5672
+      - 5671:5671
+    #volumes:
+    #  - path to log
+    #  - path to models
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    command: nvidia-smi
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
