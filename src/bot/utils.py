@@ -31,13 +31,13 @@ class Utils:
 
         self.start_node_id = 0
         self.graph = Graph()
-        self.graph.make_graph_by_configs(["configs/classifier.json", 
-                                          "configs/personal_data.json"])
+        self.graph.make_graph_by_configs(["./configs/classifier.json", 
+                                          "./configs/personal_data.json"])
         
-        with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
+        with open('./configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)
 
-        with open('configs/node_by_field.json', encoding="utf-8") as f:
+        with open('./configs/node_by_fields.json', encoding="utf-8") as f:
             self.node_by_field = json.load(f)
 
         url = URL.create(
