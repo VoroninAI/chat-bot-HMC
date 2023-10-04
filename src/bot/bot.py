@@ -11,8 +11,8 @@ from rabbitmq import RabbitMQ
 
 class Bot:
     def __init__(self):
-        #self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
+        #self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
         self.verification_started = False
 
         self.rmq = RabbitMQ()
@@ -299,7 +299,7 @@ class Bot:
         utils.send_message(self.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
-    def check_request(self, message):
+    def check_request_display(self, message):
         """
         Вывод всех полей заявки, запрос у пользователя
         на подтверждение верности заполненых полей 
@@ -309,42 +309,95 @@ class Bot:
         """
 
         # Получение указанных полей в заявке
-        req_fields = tbl_request.get_request_fields(self.session, message.chat.id)
+        req_fields = tbl_requests.get_request_fields(self.session, message.chat.id)
 
         # Отправка сообщения с указанными полями заявки 
         # на подтверждение у пользователя: 
         # "Кореектно ли заполнены все поля?" ("Да"/"Нет")
+
+        # markup
         markup = types.InlineKeyboardMarkup()
         markup.add(
             types.InlineKeyboardButton("Да", callback_data='class_yes'),
             types.InlineKeyboardButton("Нет", callback_data='class_no'))
 
-        reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.itmes()))) + "\nКореектно ли заполнены все поля?"
+        # text
+        reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.items()))) + "\nКореектно ли заполнены все поля?"
+    
+        # send
         send_object = self.bot.send_message(message.from_user.id, reply_message,
                               reply_markup=markup)
+        self.bot.register_next_step_handler(send_object, self.check_request_handler)
 
-        self.bot.register_next_step_handler(send_object, self.verification_request_fields_handler)
+    def check_request_handler(self, call):        
+        # Если ответ "Да", 
+        # то подтверждаем у пользователя
+        # отправку заявки
+        if call.data == 'cancel_yes':
+            self.request_confirm_display()
 
+        # Если ответ  "Нет", 
+        # то предложить форму с полями завки
+        # на редактирование
+        elif call.data == 'cancel_no':
+            self.select_request_field_display(call)
 
-    def verification_request_fields_handler(self, call):        
-        if not hasattr(call, 'data'):
-            if call.text == '/start':
-                self.start(call)
-            else:
-                self.message_handeler(call)
-            return
+        else: 
+            # TODO
+            raise KeyError
+    
+    def select_request_field_display(self, call):
+
+        # markup: TODO
+        btn_info = ... # достать из бд/графа названия полей
+        markup = types.InlineKeyboardMarkup()
+        markup.add(*[types.InlineKeyboardButton(btn_text, callback_data=btn_data) for btn_text, btn_data in btn_info.items()])
+
+        # text
+        reply_message = "Выберите поле для редактирования:"
         
-        # TODO: Если ответ "Да", send_request
+        # send
+        send_object = self.bot.send_message(call.from_user.id, reply_message,
+                              reply_markup=markup)
+        self.bot.register_next_step_handler(send_object, self.select_request_field_handler)   
+
+    def select_request_field_handler(self, call):
+        #TODO
+        # вызвать метод для начала редактирования 
+        # конкретного поля заявки
+        pass
+
+    def request_confirm_display(self, message):
+
+        # markup
+        markup = types.InlineKeyboardMarkup()
+        markup.add(
+            types.InlineKeyboardButton("Да", callback_data='class_yes'),
+            types.InlineKeyboardButton("Нет", callback_data='class_no'))
+
+        # text
+        reply_message = "Вы уверены, что хотите отправить заявку?"
+
+        # send
+        send_object = self.bot.send_message(message.from_user.id, reply_message,
+                              reply_markup=markup)
+        self.bot.register_next_step_handler(send_object, self.request_confirm_handler)   
+
+    def request_confirm_handler(self, call):
+        # Если ответ "Да", 
+        # то отправляем заявку
+        # в Росквартал
         if call.data == 'cancel_yes':
             self.send_request()
-        # TODO: Если "Нет", предложить кнопки с названиями полей, 
-        # которые надо редактировать
-        elif call.data == 'cancel_no':
-            send_object = ...
-            self.bot.register_next_step_handler(send_object, ...)                          
-        else: 
-            raise KeyError
 
+        # Если ответ  "Нет", 
+        # то возвращаемся к состоянию
+        # редактирования полей заявки
+        elif call.data == 'cancel_no':
+            self.check_request_display(call)
+        else: 
+            # TODO
+            raise KeyError
 
     def send_request(self):
         """
@@ -352,12 +405,10 @@ class Bot:
         Вывод пользователю сообщения, от том что заявка отправлена,
         вывод номера заявки и предложения начать новый диалог.
         """
-        ...
 
         # utils.get_empty_fields(class_, chat_id)
         # TODO: 
-
-        # TODO: 
+        print("Отправка заявки в росквартал")
 
 
     def neural_handler(self, message) -> None:

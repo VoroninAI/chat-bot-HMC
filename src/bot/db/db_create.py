@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-from models import DeclarativeBase
+from models.base import DeclarativeBase
 import sys
 sys.path.insert(0, '/home/dzigen/Desktop/hcs_chatbot/chatbot/src/bot/db/models')
 # from models.session_info import Session_info_tabel
