@@ -1,0 +1,6 @@
+decouple
+psycopg2
+natasha
+sqlalchemy
+telebot
+yargy

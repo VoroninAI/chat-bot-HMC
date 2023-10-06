@@ -103,7 +103,8 @@ class CRUD_tblRequests:
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'status': 'ACCEPTED'})
 
-    def get_request_fields(self, session: Session, chat_id: str):
-        pass    
+    def get_request_fields(self, session: Session, chat_id: int):
+        pass
+
 
 tbl_requests = CRUD_tblRequests(tblRequests)

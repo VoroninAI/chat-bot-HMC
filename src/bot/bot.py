@@ -1,22 +1,23 @@
 import sys
 sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 import json
-from telebot import types, TeleBot
+from telebot import types
 from graph import Node
 
-from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests
+from db.crud import tbl_users, tbl_messages, tbl_chats, \
+                    tbl_requests, tbl_homedata
 from utils import utils, Buttons
-from rabbitmq import RabbitMQ
+from bot.libs.config import bot_config
 
 
 class Bot:
     def __init__(self):
-        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
-        self.verification_started = False
+        # # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
+        # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        # self.verification_started = False
 
-        self.rmq = RabbitMQ()
-        self.rmq.try_to_establish_rabbitmq_connect()
+        # self.rmq = RabbitMQ()
+        # self.rmq.try_to_establish_rabbitmq_connect()
 
         @self.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
@@ -56,7 +57,6 @@ class Bot:
         Args:
             message (dict): объект сообщения, полученный из телеграмма
         """
-        print('start')
         chat_id = message.chat.id
         user_id = message.from_user.id
         message_dt = utils.message_datatime(message)
@@ -64,26 +64,26 @@ class Bot:
         self.add_new_user(user_id, chat_id)
 
         # запоминаем, последнее сообщение - "start"
-        tbl_messages.add(utils.session,
+        tbl_messages.add(bot_config.session,
                          id_chat = chat_id, 
                          tg_id_message = message.message_id, 
                          message_text = message.text, 
-                         last_button_id = utils.start_node_id,
+                         last_button_id = bot_config.start_node_id,
                          time = message_dt)
 
         # получаем классы (кнопки) первого уровня
-        start_node = utils.graph.get_node_by_id(utils.start_node_id)
+        start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
         buttons = utils.make_buttons(start_node)
 
         utils.send_message(self.bot, user_id, start_node.text, buttons, 
-                          utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+                          bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
     def add_new_user(self, user_id, chat_id):
         # добавляем пользователя, если еще не добавляли
-        tbl_users.add(utils.session, user_id)
+        tbl_users.add(bot_config.session, user_id)
         # chat_stage - 0 - номер сценария в графе
-        tbl_chats.add(utils.session, chat_id, user_id, 'IDLE', 0)
+        tbl_chats.add(bot_config.session, chat_id, user_id, 'IDLE', 0)
 
 
     def about_company(self, message : dict) -> None:
@@ -96,7 +96,7 @@ class Bot:
 
         user_id = message.from_user.id
         text = 'время работы УК. \n Место работы УК'
-        utils.send_message(self.bot, user_id, text, [], utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(self.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
     def help(self, message : dict) -> None:
@@ -109,7 +109,7 @@ class Bot:
 
         user_id = message.from_user.id
         text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
-        utils.send_message(self.bot, user_id, text, [], utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(self.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
     def cancel_verification_form(self, message) -> None:
@@ -120,7 +120,7 @@ class Bot:
         """
         user_id = message.from_user.id
         text = 'Диалог завершен'
-        utils.send_message(self.bot,  user_id, text, [], utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(self.bot,  user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
         markup = types.InlineKeyboardMarkup()
         markup.add(
@@ -142,16 +142,16 @@ class Bot:
         if call.data == 'cancel_yes':
             text = 'Диалог завершен. Начало нового диалога'
             #TODO: добавить завершение заявки
-            tbl_requests.close_requests(utils.session, call.message.chat.id)
+            tbl_requests.close_requests(bot_config.session, call.message.chat.id)
             self.start_after_verification(call, text)
 
 
         if call.data == 'cancel_no':
-            last_button_id = tbl_messages.get_last_button_id(utils.session, call.message.chat.id)
-            cur_node = utils.graph.get_node_by_id(last_button_id)
+            last_button_id = tbl_messages.get_last_button_id(bot_config.session, call.message.chat.id)
+            cur_node = bot_config.graph.get_node_by_id(last_button_id)
             buttons = utils.make_buttons(cur_node)
             text = 'продолжается заполнение заявки. ' + cur_node.text
-            utils.send_message(self.bot,  call.from_user.id, text, buttons, utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+            utils.send_message(self.bot,  call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
             return
 
 
@@ -166,14 +166,14 @@ class Bot:
         message.text = utils.clear_text(message.text)
         self.add_new_user(user_id, chat_id)
 
-        cur_cnt_buttons_on_kb = utils.MAX_CNT_BUTTOMS_ON_KEYBOARD
+        cur_cnt_buttons_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
         message_text = message.text
         
         # находим состояние, в котором находился диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message_text, chat_id)
 
         if last_button_id is None:
-            last_button_id = utils.start_node_id
+            last_button_id = bot_config.start_node_id
         
         # если был введен текст, а не выбрана кнопка
         if cur_node is None:
@@ -206,7 +206,7 @@ class Bot:
         user_id = message.from_user.id
         message_text = message.text
 
-        tbl_messages.add(utils.session, 
+        tbl_messages.add(bot_config.session, 
                          id_chat = chat_id, 
                          tg_id_message = message.message_id, 
                          message_text = message.text, 
@@ -222,7 +222,7 @@ class Bot:
 
         # находим последнее состояние
         # и переходим в следующее
-        child_node = utils.graph.get_child_node(last_button_id)
+        child_node = bot_config.graph.get_child_node(last_button_id)
         
         # пришли в терминальную вершину,
         # переход к следующему сценарию
@@ -250,7 +250,7 @@ class Bot:
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
         # запоминаем последнее состояние диалога
-        tbl_messages.add(utils.session, 
+        tbl_messages.add(bot_config.session, 
                             id_chat = id_chat, 
                             tg_id_message = message_id, 
                             message_text = message_text, 
@@ -261,8 +261,8 @@ class Bot:
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
             # пропускаем эту вершину, переходим к списку вопросов
-            cur_node = utils.graph.get_child_node(cur_node.id)
-            tbl_messages.add(utils.session, 
+            cur_node = bot_config.graph.get_child_node(cur_node.id)
+            tbl_messages.add(bot_config.session, 
                              id_chat = id_chat, 
                              tg_id_message = message_id, 
                              message_text = message_text, 
@@ -270,14 +270,14 @@ class Bot:
                              time = message_time)
 
         if not cur_node.class_number is None:
-            tbl_requests.set_class(utils.session, id_chat, cur_node.class_number)
+            tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
         if cur_node.input_type in ['phone_number', 'street', 'building', 'apartment', 'fullname']:
             
             while cur_node.input_type in ['phone_number', 'street', 'building', 'apartment', 'fullname'] \
                 and utils.is_field_in_db(id_chat, cur_node.input_type):
-                cur_node = utils.graph.get_child_node(cur_node.id)
+                cur_node = bot_config.graph.get_child_node(cur_node.id)
             
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id,
                                 message_text, message_id, message_time, id_chat)
@@ -286,14 +286,14 @@ class Bot:
         # выводим следующий уровень классификации
         buttons = utils.make_buttons(cur_node)
 
-        if cur_cnt_buttons_on_kb != utils.INF:
+        if cur_cnt_buttons_on_kb != bot_config.INF:
             message_text = cur_node.text
         else:
             # вывод полного списка кнопок
             message_text = Buttons.output_full_list.value
         
         add_return_button = True
-        if cur_node.id == utils.start_node_id:
+        if cur_node.id == bot_config.start_node_id:
             add_return_button = False
 
         utils.send_message(self.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
@@ -309,7 +309,7 @@ class Bot:
         """
 
         # Получение указанных полей в заявке
-        req_fields = tbl_request.get_request_fields(self.session, message.chat.id)
+        req_fields = tbl_requests.get_request_fields(self.session, message.chat.id)
 
         # Отправка сообщения с указанными полями заявки 
         # на подтверждение у пользователя: 
@@ -376,80 +376,82 @@ class Bot:
         print(f'neural_handler {message.text}')
         # Определяем/формируем набор запросов 
         # для нейросетевого модуля
-        requests = []
+        # requests = []
 
-        is_ner_needed = True
-        is_cls_needed = tbl_requests.get_request_class(utils.session, message.chat.id) is None
+        # is_ner_needed = True
+        # is_cls_needed = tbl_requests.get_request_class(bot_config.session, message.chat.id) is None
 
-        if is_ner_needed:
-            ner_request = {'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}}
-            requests.append(ner_request)
+        # if is_ner_needed:
+        #     ner_request = {'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}}
+        #     requests.append(ner_request)
 
-        if is_cls_needed:
-            cls_request = {'ticket_id': '1', 'cmd':'cls', 'params': {'text': message.text}}
-            requests.append(cls_request)
+        # if is_cls_needed:
+        #     cls_request = {'ticket_id': '1', 'cmd':'cls', 'params': {'text': message.text}}
+        #     requests.append(cls_request)
 
-        # Отправка сформированных запросов 
-        # в нейросетевой модуль
-        for cur_request in requests:
-            self.rmq.publish_data(self.rmq.REQUEST_E_NAME,
-                                  self.rmq.NN_REQUEST_K_NAME,
-                                  json.dumps(cur_request))
+        # # Отправка сформированных запросов 
+        # # в нейросетевой модуль
+        # for cur_request in requests:
+        #     self.rmq.publish_data(self.rmq.REQUEST_E_NAME,
+        #                           self.rmq.NN_REQUEST_K_NAME,
+        #                           json.dumps(cur_request))
 
-        # Получение ответов сформированные запросы
-        waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
-        responses = []
-        for method, properties, body in self.rmq.channel.consume(
-            self.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
+        # # Получение ответов сформированные запросы
+        # waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
+        # responses = []
+        # for method, properties, body in self.rmq.channel.consume(
+        #     self.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
 
-            # Валидация 1: получен json-ответ
-            formated_body = None
-            try:
-                formated_body = json.loads(body.decode('utf-8'))
-                if type(formated_body) is not dict:
-                    raise TypeError
-            except (json.JSONDecodeError, TypeError) as e:
-                self.rmq.channel.acknowledge(method, 'nack', 
-                                             {'multiple':False, 'requeue':False})
+        #     # Валидация 1: получен json-ответ
+        #     formated_body = None
+        #     try:
+        #         formated_body = json.loads(body.decode('utf-8'))
+        #         if type(formated_body) is not dict:
+        #             raise TypeError
+        #     except (json.JSONDecodeError, TypeError) as e:
+        #         self.rmq.channel.acknowledge(method, 'nack', 
+        #                                      {'multiple':False, 'requeue':False})
 
-            # Валидация 2: в ответе присутствуют 
-            # все обязательные поля
-            expected_keys = set('ticket_id', 'service', 'cmd', 'params')
-            if len(expected_keys.difference(set(formated_body.keys()))) > 0:
-                self.rmq.channel.acknowledge(method, 'nack', 
-                                             {'multiple':False, 'requeue':False})
+        #     # Валидация 2: в ответе присутствуют 
+        #     # все обязательные поля
+        #     expected_keys = set('ticket_id', 'service', 'cmd', 'params')
+        #     if len(expected_keys.difference(set(formated_body.keys()))) > 0:
+        #         self.rmq.channel.acknowledge(method, 'nack', 
+        #                                      {'multiple':False, 'requeue':False})
             
-            # Валидация 3: в ответе указан
-            # ожидаемый тикет
-            if formated_body['ticket_id'] not in waiting_tickets:
-                self.rmq.channel.acknowledge(method, 'nack', 
-                                             {'multiple':False, 'requeue':False})
+        #     # Валидация 3: в ответе указан
+        #     # ожидаемый тикет
+        #     if formated_body['ticket_id'] not in waiting_tickets:
+        #         self.rmq.channel.acknowledge(method, 'nack', 
+        #                                      {'multiple':False, 'requeue':False})
                 
-            # Сохраняем валидный ответ
-            self.rmq.channel.acknowledge(method, 'ack')
-            responses.append(formated_body)
-            waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
-                                          waiting_tickets))
+        #     # Сохраняем валидный ответ
+        #     self.rmq.channel.acknowledge(method, 'ack')
+        #     responses.append(formated_body)
+        #     waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
+        #                                   waiting_tickets))
             
-            if not len(waiting_tickets):
-                self.rmq.channel.stop_consuming()
-                break
+        #     if not len(waiting_tickets):
+        #         self.rmq.channel.stop_consuming()
+        #         break
 
-        # TODO: выполнить необходимые операции
-        # над полученными данными из нейросетевого модуля
-        for cur_response in responses:
-            if cur_request['cmd'] == 'cls':
-                print(cur_request['cmd'])
-            elif cur_request['cmd'] == 'ner':
-                print(cur_request['cmd'])
+        # # TODO: выполнить необходимые операции
+        # # над полученными данными из нейросетевого модуля
+        # for cur_response in responses:
+        #     if cur_request['cmd'] == 'cls':
+        #         print(cur_request['cmd'])
+        #     elif cur_request['cmd'] == 'ner':
+        #         print(cur_request['cmd'])
  
-        print(responses)
+        # print(responses)
+
+        _class = 3
 
         # записать ner в БД
         utils.fill_empty_fields(_class, message)
 
         # class_number = 3
-        # node = utils.graph.get_node_by_class_number(class_number)
+        # node = bot_config.graph.get_node_by_class_number(class_number)
         # ner_json = json.dumps(d, ensure_ascii=False)
         # tbl_requests.set_ner(self.session, chat_id, ner_json)
 
@@ -468,7 +470,7 @@ class Bot:
             ...
 
         if _class == 5:
-            request_fields = tbl_requests.get_request_by_id_chat(utils.session, message.chat.id)
+            request_fields = tbl_requests.get_request_by_id_chat(bot_config.session, message.chat.id)
             
             if request_fields is None or \
                'counter_type' not in request_fields or \
@@ -507,6 +509,20 @@ class Bot:
                             message.text, message.id, message_time, message.chat.id)
 
 
+    def add_adress(self, chat_id):
+        request_fields = tbl_requests.get_request_by_id_chat(bot_config.session, chat_id)
+        user_id = tbl_chats.get_user_by_chat_id(chat_id)
+        
+        tbl_homedata.add(bot_config.session, 
+                         request_fields['tag'], 
+                         user_id,
+                         request_fields['street'],
+                         request_fields['building'],
+                         request_fields['apartment'],
+                         request_fields['entrance'],
+                         request_fields['floor'])
+
+
     def text_class_verification_form(self, message: dict, node: Node) -> None:
         """Вывод формы для подтверждения класса текста
 
@@ -521,7 +537,7 @@ class Bot:
             types.InlineKeyboardButton("Да", callback_data='class_yes'),
             types.InlineKeyboardButton("Нет", callback_data='class_no'))
         
-        tbl_messages.add(utils.session,
+        tbl_messages.add(bot_config.session,
                         id_chat = message.chat.id,
                         tg_id_message = message.message_id, 
 
@@ -545,15 +561,15 @@ class Bot:
 
         if call.data == 'class_yes':
             # получаем из БД класс для подтверждения
-            node_id = tbl_messages.get_last_button_id(utils.session, id_chat)
-            tbl_requests.set_class(utils.session, id_chat, node_id)
+            node_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
+            tbl_requests.set_class(bot_config.session, id_chat, node_id)
 
             # переходим в нужное состояние
-            cur_node = utils.graph.get_node_by_id(node_id)
-            user_id = tbl_chats.get_user_by_chat_id(utils.session, id_chat)
+            cur_node = bot_config.graph.get_node_by_id(node_id)
+            user_id = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
             message_time = utils.message_datatime(call.message)
             
-            self.button_handler(cur_node, utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, 
+            self.button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, 
                                 user_id, cur_node.text, call.message.id, message_time, id_chat)
 
         if call.data == 'class_no':
@@ -563,16 +579,16 @@ class Bot:
 
     def start_after_verification(self, call, text):
         # переход в начальное состояние (/start)
-        tbl_messages.add(utils.session,
+        tbl_messages.add(bot_config.session,
                          id_chat = call.message.chat.id,
                          tg_id_message = call.message.message_id, 
                          message_text = '/start', 
-                         last_button_id = utils.start_node_id,
+                         last_button_id = bot_config.start_node_id,
                          time = utils.message_datatime(call.message))
             
-        start_node = utils.graph.get_node_by_id(utils.start_node_id)
+        start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
         buttons = utils.make_buttons(start_node)        
-        utils.send_message(self.bot, call.from_user.id, text, buttons, utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(self.bot, call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 bot = Bot()
