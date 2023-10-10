@@ -36,8 +36,13 @@ class CRUD_tblRequests:
                       .filter(tblRequests.status=='DEFINING') \
                       .update({'_class': _class})
 
+    
+    def set_fields(self, session: Session, id_chat: int, field_name: str, content: str) -> None:
+        # TODO: заполнение полей заявки
+        ...
 
-    def set_subclass(self, session: Session, id_chat: int, subclass: int) -> None:
+
+    def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
@@ -47,11 +52,27 @@ class CRUD_tblRequests:
                                      subclass=subclass)
                 db.add(new_row)
         else:
+            cur_subclass = self.get_subclass(session, id_chat)
+            new_subclass = cur_subclass + '. ' + subclass
+
             with session.begin() as db:
-                q = db.query(self.model) \
-                      .filter(tblRequests.id_chat==id_chat) \
-                      .filter(tblRequests.status=='DEFINING') \
-                      .update({'subclass': subclass})
+                db.query(self.model) \
+                .filter(tblRequests.id_chat==id_chat) \
+                .filter(tblRequests.status=='DEFINING') \
+                .update({'subclass': new_subclass})
+
+
+    def get_subclass(self, session: Session, id_chat: str):
+        with session.begin() as db:
+            q = db.query(self.model) \
+                .filter(tblRequests.id_chat==id_chat) \
+                .filter(or_(tblRequests.status == 'DEFINING', 
+                            tblRequests.status == 'IN_PROGRESS_1')) \
+                .first()
+
+            if q is None or q.subclass is None:
+                return ''
+            return q.subclass
 
 
     def set_ner(self, session: Session, id_chat: int, ner_json: json) -> None:
@@ -82,6 +103,7 @@ class CRUD_tblRequests:
             if q is None:
                 return None
             return q._class
+
          
     def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
@@ -102,6 +124,7 @@ class CRUD_tblRequests:
                   .filter(tblRequests.id_chat==id_chat) \
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'status': 'ACCEPTED'})
+
 
     def get_request_fields(self, session: Session, chat_id: int):
         pass

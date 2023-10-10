@@ -166,10 +166,9 @@ class Bot:
         self.add_new_user(user_id, chat_id)
 
         cur_cnt_buttons_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
-        message_text = message.text
         
         # находим состояние, в котором находился диалог ранее
-        cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message_text, chat_id)
+        cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
 
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
@@ -187,6 +186,7 @@ class Bot:
 
             # если вопрос из списка
             if message.text in parent_node.buttons:
+                tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
                 cur_node = bot_config.graph.get_child_node(last_button_id)
 
             # пройден последний вопрос в сценарии, переход к следующему
@@ -195,7 +195,7 @@ class Bot:
                 return
         
         message_time = utils.message_datatime(message)
-        self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id, message_text, message.id, message_time, chat_id)
+        self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id, message.text, message.id, message_time, chat_id)
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
@@ -257,13 +257,16 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        # запоминаем последнее состояние диалога
         tbl_messages.add(bot_config.session, 
                             id_chat = id_chat, 
                             tg_id_message = message_id, 
                             message_text = message_text, 
                             last_button_id = cur_node.id,
                             time = message_time)
+
+        # if not cur_node.db_field_name is None:
+            # TODO: запись в заявку данных 
+            # tbl_requests.set_field(bot_config.session, cur_node.db_field_name, message_text)
 
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
@@ -354,7 +357,7 @@ class Bot:
         else: 
             # TODO
             raise KeyError
-    
+
 
     def select_request_field_display(self, call):
 

@@ -13,43 +13,50 @@
                 "text" : "Укажите ваш номер телефона:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "phone_number"
+                "input_type" : "phone_number",
+                "db_field_name":"phone_number"
             },
             "ФИО" : {
                 "text" : "Укажите вашу фамилию, имя, отчество:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "fullname"
+                "input_type" : "fullname",
+                "db_field_name":"fullname"
             },
             "улица" : {
                 "text" : "Укажите навание вашей улицы:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "street"
+                "input_type" : "street",
+                "db_field_name":"street"
             },
             "дом" : {
                 "text" : "Укажите номер вашего дома:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "building"
+                "input_type" : "building",
+                "db_field_name":"building"
             },
             "кавартира" : {
                 "text" : "Укажите номер вашей квартиры:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "apartment"
+                "input_type" : "apartment",
+                "db_field_name":"apartment"
             },
             "подъезд" : {
                 "text" : "Укажите номер подъезда:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "entrance"
+                "input_type" : "entrance",
+                "db_field_name":"entrance"
             },
             "этаж" : {
                 "text" : "Укажите номер этажа:",
                 "buttons" : [],
                 "node_type" : "END",
-                "input_type" : "floor"
+                "input_type" : "floor",
+                "db_field_name":"floor"
             }
         }
     }

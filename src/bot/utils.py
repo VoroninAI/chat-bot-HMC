@@ -231,9 +231,9 @@ class Utils:
         
         subclass = ''
         for node in parent_path:
-            subclass += node.text + '. '
+            subclass += node.class_name + '. '
         
-        tbl_requests.set_subclass(bot_config.session, id_chat, subclass)
+        tbl_requests.subclass_append(bot_config.session, id_chat, subclass)
 
 
     def is_field_in_db(self, id_chat, field):
