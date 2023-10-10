@@ -181,8 +181,7 @@ class Utils:
         user_id = message.from_user.id
         id_chat = message.chat.id
         cur_sheme_in_graph = tbl_chats.get_stage(bot_config.session, id_chat)
-        print('cur_stage ', cur_sheme_in_graph)
-
+        
         # если сценарий классификации завершен
         if cur_sheme_in_graph == 0:
             self.remember_subclass(node_id, id_chat)
@@ -191,8 +190,7 @@ class Utils:
         cur_sheme_in_graph += 1
         new_start_node = bot_config.graph.next_sheme(cur_sheme_in_graph)
         tbl_chats.set_stage(bot_config.session, id_chat, cur_sheme_in_graph)
-        print('set_stage ', cur_sheme_in_graph)
-
+        
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
@@ -208,7 +206,7 @@ class Utils:
                          tg_id_message = message.message_id,
                          message_text = new_start_node.text,
                          last_button_id = new_start_node.id,
-                         time = self.message_datatime(message))    
+                         time = self.message_datatime(message))   
 
         # если находимся в вершине которую нужно пропустить 
         # (вершина со списком вопросов вместо кнопок),

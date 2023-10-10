@@ -60,7 +60,8 @@ class Bot:
         user_id = message.from_user.id
         message_dt = utils.message_datatime(message)
         
-        self.add_new_user(user_id, chat_id)
+        # chat_stage - 0 - номер сценария в графе
+        self.add_new_user(user_id, chat_id, 0)
 
         # запоминаем, последнее сообщение - "start"
         tbl_messages.add(bot_config.session,
@@ -78,11 +79,10 @@ class Bot:
                           bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
-    def add_new_user(self, user_id, chat_id):
+    def add_new_user(self, user_id, chat_id, stage = None):
         # добавляем пользователя, если еще не добавляли
         tbl_users.add(bot_config.session, user_id)
-        # chat_stage - 0 - номер сценария в графе
-        tbl_chats.add(bot_config.session, chat_id, user_id, 'IDLE', 0)
+        tbl_chats.add(bot_config.session, chat_id, user_id, 'IDLE', stage)
 
 
     def about_company(self, message : dict) -> None:
@@ -175,11 +175,9 @@ class Bot:
             last_button_id = bot_config.start_node_id
 
         parent_node = bot_config.graph.get_node_by_id(last_button_id)
-
         
         # ввод текстового ответа
         if cur_node is None:
-            
             # ввод текста вне сценария по кнопкам
             if parent_node is None:
                 self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
@@ -192,7 +190,7 @@ class Bot:
                 cur_node = bot_config.graph.get_child_node(last_button_id)
 
             # пройден последний вопрос в сценарии, переход к следующему
-            elif parent_node.node_type == Buttons.end_button.value:
+            if parent_node.node_type == Buttons.end_button.value:
                 utils.next_sheme(bot_config.bot, message, parent_node.id)
                 return
         
