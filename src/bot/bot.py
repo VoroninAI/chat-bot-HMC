@@ -1,13 +1,12 @@
 import sys
 sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
-import json
+
 from telebot import types
 from graph import Node
-
 from db.crud import tbl_users, tbl_messages, tbl_chats, \
                     tbl_requests, tbl_homedata
-from utils import utils, Buttons
-from bot.libs.config import bot_config
+from utils import utils
+from libs.config import bot_config, Buttons
 
 
 class Bot:
@@ -19,35 +18,35 @@ class Bot:
         # self.rmq = RabbitMQ()
         # self.rmq.try_to_establish_rabbitmq_connect()
 
-        @self.bot.message_handler(commands=['start'])
+        @bot_config.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
             self.start(message)
         
-        @self.bot.message_handler(commands=['about_company'])
+        @bot_config.bot.message_handler(commands=['about_company'])
         def about_company_handle(message: dict) -> None:
             self.about_company(message)
 
-        @self.bot.message_handler(commands=['help'])
+        @bot_config.bot.message_handler(commands=['help'])
         def help_handle(message: dict) -> None:
             self.help(message)
         
-        @self.bot.message_handler(commands=['cancel'])
+        @bot_config.bot.message_handler(commands=['cancel'])
         def cancel_handle(message: dict) -> None:
             self.cancel_verification_form(message)
         
-        @self.bot.callback_query_handler(func=lambda call: call.data in ['cancel_yes','cancel_no'])
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['cancel_yes','cancel_no'])
         def cancel_verification_answer(call) -> None:
             self.cancel_verification_answer_handler(call)
 
-        @self.bot.message_handler(content_types=['text'])
+        @bot_config.bot.message_handler(content_types=['text'])
         def get_message_handeler(message: dict) -> None:
             self.message_handeler(message)
         
-        @self.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
         def text_class_verification_answer(call) -> None:
             self.text_class_verification_answer_handler(call)
         
-        self.bot.polling(none_stop=True, interval=0)
+        bot_config.bot.polling(none_stop=True, interval=0)
 
 
     def start(self, message : dict) -> None:
@@ -60,7 +59,7 @@ class Bot:
         chat_id = message.chat.id
         user_id = message.from_user.id
         message_dt = utils.message_datatime(message)
-
+        
         self.add_new_user(user_id, chat_id)
 
         # запоминаем, последнее сообщение - "start"
@@ -75,7 +74,7 @@ class Bot:
         start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
         buttons = utils.make_buttons(start_node)
 
-        utils.send_message(self.bot, user_id, start_node.text, buttons, 
+        utils.send_message(bot_config.bot, user_id, start_node.text, buttons, 
                           bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
@@ -96,7 +95,7 @@ class Bot:
 
         user_id = message.from_user.id
         text = 'время работы УК. \n Место работы УК'
-        utils.send_message(self.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(bot_config.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
     def help(self, message : dict) -> None:
@@ -109,7 +108,7 @@ class Bot:
 
         user_id = message.from_user.id
         text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
-        utils.send_message(self.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(bot_config.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
     def cancel_verification_form(self, message) -> None:
@@ -120,15 +119,15 @@ class Bot:
         """
         user_id = message.from_user.id
         text = 'Диалог завершен'
-        utils.send_message(self.bot,  user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(bot_config.bot,  user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
         markup = types.InlineKeyboardMarkup()
         markup.add(
             types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
             types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
         
-        self.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
-        return self.bot.register_next_step_handler(message, self.cancel_verification_answer_handler)
+        bot_config.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
+        return bot_config.bot.register_next_step_handler(message, self.cancel_verification_answer_handler)
 
 
     def cancel_verification_answer_handler(self, call):
@@ -151,7 +150,7 @@ class Bot:
             cur_node = bot_config.graph.get_node_by_id(last_button_id)
             buttons = utils.make_buttons(cur_node)
             text = 'продолжается заполнение заявки. ' + cur_node.text
-            utils.send_message(self.bot,  call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+            utils.send_message(bot_config.bot,  call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
             return
 
 
@@ -174,17 +173,28 @@ class Bot:
 
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
-        
-        # если был введен текст, а не выбрана кнопка
-        if cur_node is None:
-            self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-            return 
 
-        # если пришли в терминальную вершину,
-        # переходим к следующему сценарию
-        elif cur_node.node_type == Buttons.end_button.value:
-            utils.next_sheme(self.bot, message, cur_node.id)
-            return
+        parent_node = bot_config.graph.get_node_by_id(last_button_id)
+
+        
+        # ввод текстового ответа
+        if cur_node is None:
+            
+            # ввод текста вне сценария по кнопкам
+            if parent_node is None:
+                self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+                return
+            else:
+                cur_node = bot_config.graph.get_child_node(parent_node.id)
+
+            # если вопрос из списка
+            if message.text in parent_node.buttons:
+                cur_node = bot_config.graph.get_child_node(last_button_id)
+
+            # пройден последний вопрос в сценарии, переход к следующему
+            elif parent_node.node_type == Buttons.end_button.value:
+                utils.next_sheme(bot_config.bot, message, parent_node.id)
+                return
         
         message_time = utils.message_datatime(message)
         self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id, message_text, message.id, message_time, chat_id)
@@ -227,7 +237,7 @@ class Bot:
         # пришли в терминальную вершину,
         # переход к следующему сценарию
         if child_node is None:
-            utils.next_sheme(self.bot, message, last_button_id)
+            utils.next_sheme(bot_config.bot, message, last_button_id)
             return
 
         # находимся в середине сценария, 
@@ -296,7 +306,7 @@ class Bot:
         if cur_node.id == bot_config.start_node_id:
             add_return_button = False
 
-        utils.send_message(self.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
+        utils.send_message(bot_config.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
     def check_request_display(self, message):
@@ -325,9 +335,10 @@ class Bot:
         reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.items()))) + "\nКореектно ли заполнены все поля?"
     
         # send
-        send_object = self.bot.send_message(message.from_user.id, reply_message,
+        send_object = bot_config.bot.send_message(message.from_user.id, reply_message,
                               reply_markup=markup)
-        self.bot.register_next_step_handler(send_object, self.check_request_handler)
+        bot_config.bot.register_next_step_handler(send_object, self.check_request_handler)
+
 
     def check_request_handler(self, call):        
         # Если ответ "Да", 
@@ -346,6 +357,7 @@ class Bot:
             # TODO
             raise KeyError
     
+
     def select_request_field_display(self, call):
 
         # markup: TODO
@@ -357,15 +369,17 @@ class Bot:
         reply_message = "Выберите поле для редактирования:"
         
         # send
-        send_object = self.bot.send_message(call.from_user.id, reply_message,
+        send_object = bot_config.bot.send_message(call.from_user.id, reply_message,
                               reply_markup=markup)
-        self.bot.register_next_step_handler(send_object, self.select_request_field_handler)   
+        bot_config.bot.register_next_step_handler(send_object, self.select_request_field_handler)   
+
 
     def select_request_field_handler(self, call):
         #TODO
         # вызвать метод для начала редактирования 
         # конкретного поля заявки
         pass
+
 
     def request_confirm_display(self, message):
 
@@ -379,9 +393,10 @@ class Bot:
         reply_message = "Вы уверены, что хотите отправить заявку?"
 
         # send
-        send_object = self.bot.send_message(message.from_user.id, reply_message,
+        send_object = bot_config.bot.send_message(message.from_user.id, reply_message,
                               reply_markup=markup)
-        self.bot.register_next_step_handler(send_object, self.request_confirm_handler)   
+        bot_config.bot.register_next_step_handler(send_object, self.request_confirm_handler)   
+
 
     def request_confirm_handler(self, call):
         # Если ответ "Да", 
@@ -398,6 +413,7 @@ class Bot:
         else: 
             # TODO
             raise KeyError
+
 
     def send_request(self):
         """
@@ -499,7 +515,7 @@ class Bot:
         _class = 3
 
         # записать ner в БД
-        utils.fill_empty_fields(_class, message)
+        # utils.fill_empty_fields(_class, message)
 
         # class_number = 3
         # node = bot_config.graph.get_node_by_class_number(class_number)
@@ -509,8 +525,8 @@ class Bot:
         # class_ = 3
         # if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
 
-        # node = self.graph.get_node_by_class_number(class_)
-        # self.text_class_verification_form(message, node)
+        node = bot_config.graph.get_node_by_class_number(_class)
+        self.text_class_verification_form(message, node)
 
     
     def fill_empty_fields(self, _class, message):
@@ -596,8 +612,8 @@ class Bot:
                         last_button_id = node.id,
                         time = utils.message_datatime(message))
 
-        self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
-        return self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
+        bot_config.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
+        return bot_config.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
 
 
     def text_class_verification_answer_handler(self, call):
@@ -639,7 +655,7 @@ class Bot:
             
         start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
         buttons = utils.make_buttons(start_node)        
-        utils.send_message(self.bot, call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(bot_config.bot, call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 bot = Bot()

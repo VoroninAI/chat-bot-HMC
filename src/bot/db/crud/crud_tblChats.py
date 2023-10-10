@@ -64,18 +64,6 @@ class CRUD_tblChats:
 
 
     def set_stage(self, session: Session, id_chat: int, stage: int) -> int:
-        chat_exists = self.exists(session, id_chat)
-
-        if chat_exists:
-            with session.begin() as db:
-                q = db.query(self.model) \
-                      .filter(self.model.id_chat == id_chat) \
-                      .first()
-
-                if q is not None:
-                    stage = int(q.stage)
-                    return stage
-        
         with session.begin() as db:
             q = db.query(self.model) \
                   .filter(tblChats.id_chat==id_chat) \

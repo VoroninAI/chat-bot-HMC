@@ -6,7 +6,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 
 from telebot import TeleBot
-from rabbitmq import RabbitMQ
+# from rabbitmq import RabbitMQ
 from graph import Graph
 
 
@@ -14,6 +14,7 @@ class Buttons(enum.Enum):
     return_button = 'Назад'
     full_list_button = 'Полный список'
     end_button = 'END'
+    intermediat_button = 'INTERMEDIAT'
     send_text_to_nn = 'Текст будет отправлен на обработку'
     output_full_list = 'Выведен полный список классов'
 
@@ -24,8 +25,8 @@ class BotConfig():
         self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
         self.verification_started = False
 
-        self.rmq = RabbitMQ()
-        self.rmq.try_to_establish_rabbitmq_connect()
+        # self.rmq = RabbitMQ()
+        # self.rmq.try_to_establish_rabbitmq_connect()
 
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3

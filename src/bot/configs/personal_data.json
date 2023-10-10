@@ -48,7 +48,7 @@
             "этаж" : {
                 "text" : "Укажите номер этажа:",
                 "buttons" : [],
-                "node_type" : "INTERMEDIAT",
+                "node_type" : "END",
                 "input_type" : "floor"
             }
         }
