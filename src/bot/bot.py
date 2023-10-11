@@ -37,7 +37,12 @@ class Bot:
 
         @self.bot.callback_query_handler(func=lambda call: call.data.startswith('do_choice_') or call.data == 'other_addr')
         def address_verification(call)-> None:
-            self.check_address(call)
+            return self.check_address(call)
+
+        @self.bot.callback_query_handler(func=lambda call: call.data.startswith('counters_') or call.data == 'other_counter')
+        def counter_verification(call)-> None:
+            self.check_counters(call)
+
 
         @self.bot.callback_query_handler(func=lambda call: call.data in ['cancel_yes','cancel_no'])
         def cancel_verification_answer(call) -> None:
@@ -209,6 +214,7 @@ class Bot:
         """
         chat_id = message.chat.id
         user_id = message.from_user.id
+        # print(chat_id, user_id)
         message_text = message.text
 
         tbl_messages.add(utils.session, 
@@ -277,26 +283,15 @@ class Bot:
         if cur_node.class_name == 'Передача показаний':
             answer = tbl_users.exists(utils.session, user_id)
             if answer:
-                list_of_address_for_user = tbl_homedata.get_addresses_for_user(utils.session,user_id)
-                #отправляем пользователю адреса, просим выбрать
-                #Если выбрал, получаем список счетчиков для этого адреса
-                dict_addresses = {}
-                addr_number = len(list_of_address_for_user)
-                for index, addr_dict in enumerate(list_of_address_for_user):
-                    
-                    dict_addresses[index] = 'Адрес: улица ' + str(addr_dict['street']) + ', дом ' + str(addr_dict['building']) \
-                    + ', квартира ' + str(addr_dict['apartment'])
-                message_text = 'Выберите один из существующих адресов: '
-                for key, value in enumerate(dict_addresses):
-                    message_text+= f'\n {key+1}) {dict_addresses[key]}.'
-                # self.bot.send_message(self.bot,  user_id, message_text, [], 0, True)
-                markup = types.InlineKeyboardMarkup()
-                for i in range(addr_number):
-                    markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_choice_{i}'))
-                markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
-                self.bot.send_message(user_id, message_text, reply_markup=markup)
                 
-                return self.bot.register_next_step_handler(message, self.check_address)
+                self.get_addresses_by_ID(user_id, message, cur_node)
+                # print(stat)
+                # self.get_counter_by_ID(user_id, message)
+                # если результат None, значит у пользователя нет ни одного адреса в базе и его нужно отправить на сценарий заполнения адреса
+                # if not result:
+                #     pass
+                print("Закончили упражнение")
+                return
                 
                 
 
@@ -332,58 +327,186 @@ class Bot:
 
         utils.send_message(self.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
+    def get_addresses_by_ID(self, user_id, message, node):
+        """Получение адреса по id пользователя. 
+        ID отправляется в базу, для него извлекаются все адреса проживания.
+        Затем отправляется сообщение в чат бота со списком адресов.
+        Args:
+            user_id (int): id пользователя
+        """
+        list_of_address_for_user = tbl_homedata.get_addresses_for_user(utils.session,user_id)
+        # print('Кол-во адресов для пользователя', len(list_of_address_for_user))
+        if len(list_of_address_for_user) < 1:
+            return None
+        #отправляем пользователю адреса, просим выбрать
+        #Если выбрал, получаем список счетчиков для этого адреса
+        dict_addresses = {}
+        addr_number = len(list_of_address_for_user)
+        for index, addr_dict in enumerate(list_of_address_for_user):
+            
+            dict_addresses[index] = 'Адрес: улица ' + str(addr_dict['street']) + ', дом ' + str(addr_dict['building']) \
+            + ', квартира ' + str(addr_dict['apartment'])
+        message_text = 'Выберите один из существующих адресов: '
+        for key, value in enumerate(dict_addresses):
+            message_text+= f'\n {key+1}) {dict_addresses[key]}.'
+        # self.bot.send_message(self.bot,  user_id, message_text, [], 0, True)
+        markup = types.InlineKeyboardMarkup()
+        for i in range(addr_number):
+            markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_choice_{i}'))
+        markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
+        tbl_messages.add(utils.session,
+                        id_chat = message.chat.id,
+                        tg_id_message = message.message_id, 
+                        message_text = message_text,
+                        last_button_id = node.id,
+                        time = utils.message_datatime(message))
+        self.bot.send_message(user_id, message_text, reply_markup=markup)
+        return self.bot.register_next_step_handler(message, self.check_address)    
 
     def check_address(self, call):
+        
+        
+        # print(list_of_address_for_user)
+        if not hasattr(call, 'data'):
             
-            # print('перед ифом')
-            if not hasattr(call, 'data'):
+            if call.text == '/start':
+                self.start(call)    
+            else:
+                self.message_handeler(call)
+            return
+        id_chat = call.message.chat.id
+        # id_user = ca/ll.message.user.id
+        # print(call)
+        list_of_address_for_user = tbl_homedata.get_addresses_for_user(utils.session,id_chat)
+
+        user_id = call.from_user.id
+        node = utils.graph.get_node_by_class_number(5)
+        # print(user_id)
+        if call.data.startswith('do_choice_'):
+            choice = call.data.split('_')[2]
+            if choice:
+                choosen_count=int(choice) + 1
+                tbl_messages.add(utils.session,
+                        id_chat = call.message.chat.id,
+                        tg_id_message = call.message.message_id, 
+                        message_text = f'вы выбрали адрес {choosen_count}',
+                        last_button_id = node.id,
+                        time = utils.message_datatime(call.message))
                 
-                if call.text == '/start':
-                    self.start(call)    
+                utils.send_message(self.bot, id_chat, f'вы выбрали адрес {choosen_count}', [])
+                
+                dict_y = list_of_address_for_user[int(choice)]
+                cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session,id_chat)
+
+                part_address = ['floor','entrance','street','building','apartment', 'home_id']
+                if cur_req:
+                    for key in part_address:
+                        if key in dict_y and key in cur_req:
+                            # print(key, value)
+                            cur_req[key] = dict_y[key]
                 else:
-                    self.message_handeler(call)
-                return
-            id_chat = call.message.chat.id
-            user_id = call.message.from_user.id
-            # print(user_id)
-            if call.data.startswith('do_choice_'):
-                choice = call.data.split('_')[2]
-                if choice:
-                    # print(f'вы выбрали адрес {choice}')
-                    utils.send_message(self.bot, id_chat, f'вы выбрали адрес {choice}', [])
-                    # utils.send_message(self.bot,  user_id, f'вы выбрали адрес {choice}', [], 0, False)
-                    # Записать в реквест адрес 
-                    # Тут нужно делать переход к выбору счетчика
-                    # cur_node = utils.graph.get_node_by_class_number(5)
-                    # self.button_handler(cur_node)
-            elif call.data == 'other_addr':
-                pass
-                # print(f'Нужно добавить новый адрес')
+                    cur_req = dict_y
+
+                tbl_requests.set_ner(utils.session, id_chat, cur_req)
+                list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(utils.session, cur_req['home_id'])
                 
-            # print('после ифом')
+                dict_counter = {}
+                for index, count_dict in enumerate(list_of_counters_for_home_id):
+                    dict_counter[index] = 'Расположение: ' + str(count_dict['place']) + ', тип : ' + str(count_dict['type'])
+                message_text = 'Выберите один из существующих счетчиков: '
+                for key, value in enumerate(dict_counter):
+                    message_text+= f'\n {key+1}) {dict_counter[key]}.'
+                
+                markup = types.InlineKeyboardMarkup()
+                counter_number = len(list_of_counters_for_home_id)
+                for i in range(counter_number):
+                    markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'counters_{i}'))
+                markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_counter'))
+                tbl_messages.add(utils.session,
+                        id_chat = call.message.chat.id,
+                        tg_id_message = call.message.message_id, 
+                        message_text = message_text,
+                        last_button_id = node.id,
+                        time = utils.message_datatime(call.message))
+                self.bot.send_message(user_id, message_text, reply_markup=markup)
+                
+                self.bot.register_next_step_handler(call.message, self.check_counters)
            
-            # if call.data == 'do_choise' :
-            #     print('вы выбрали адрес')
-            #     utils.send_message(self.bot,  user_id, 'Адрес выбран', [], 0, True)
-                # получаем из БД класс для подтверждения
-                # node_id = tbl_messages.get_last_button_id(utils.session, id_chat)
-                # tbl_requests.set_class(utils.session, id_chat, node_id)
+        elif call.data == 'other_addr':
+            # заглушка
+            pass
+        
 
-                # # переходим в нужное состояние
-                # cur_node = utils.graph.get_node_by_id(node_id)
-                
-                # user_id = tbl_chats.get_user_by_chat_id(utils.session, id_chat)
-                # message_time = utils.message_datatime(call.message)
-                
-                # self.button_handler(cur_node, utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, 
-                #                     user_id, cur_node.text, call.message.id, message_time, id_chat)
+    # def get_counter_by_ID(self, user_id, message):
+        
+    #     # id_chat = call.message.chat.id
+    #     # id_chat = message.chat.id
+    #     cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
+    #     print(cur_req['home_id'])
+    #     list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(utils.session, cur_req['home_id'])
+    #     dict_counter = {}
+    #     for index, count_dict in enumerate(list_of_counters_for_home_id):
+    #         dict_counter[index] = 'Расположение: ' + str(count_dict['place']) + ', тип :' + str(count_dict['type'])
 
-            # if call.data == 'other_addr':
-            #     print('Другой адрес')
-            #     utils.send_message(self.bot,  user_id, 'Укажите новый адрес:', [], 0, True)
-            # print('Двидимо тут')
-   
+    #     message_text = 'Выберите один из существующих счетчиков: '
+    #     for key, value in enumerate(dict_counter):
+    #         message_text+= f'\n {key+1}) {dict_counter[key]}.'
+
+    #     markup = types.InlineKeyboardMarkup()
+    #     counter_number = len(list_of_counters_for_home_id)
+    #     for i in range(counter_number):
+    #         markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'counters_{i}'))
+    #     markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_counter'))
+    #     self.bot.send_message(user_id, message_text, reply_markup=markup)
+    #     self.bot.register_next_step_handler(message, self.check_counters)
+    #     return
     
+    def check_counters(self, call):
+        # call = message
+  
+        # if message.text.startswith('counters_') or message.text == 'other_counter':
+        # print(list_of_address_for_user)
+        
+        if not hasattr(call, 'data'):
+        
+            if call.text == '/start':
+                self.start(call)    
+            else:
+                self.message_handeler(call)
+            return
+        node = utils.graph.get_node_by_class_number(5)
+        id_chat = call.message.chat.id
+        cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session,id_chat)
+        list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(utils.session, cur_req['home_id'])
+        
+        if call.data.startswith('counters_'):
+            choice = call.data.split('_')[1]
+            if choice:
+            
+                choosen_count=int(choice) + 1
+                tbl_messages.add(utils.session,
+                        id_chat = call.message.chat.id,
+                        tg_id_message = call.message.message_id, 
+                        message_text = f'вы выбрали {choosen_count} счетчик',
+                        last_button_id = node.id,
+                        time = utils.message_datatime(call.message))
+                utils.send_message(self.bot, id_chat, f'вы выбрали {choosen_count} счетчик', [])
+                dict_y = list_of_counters_for_home_id[int(choice)]
+                cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
+                part_counter = ['counter_id','type','place']
+                # print(dict_y)
+                for key in part_counter:
+                    
+                        # print(key, value)
+                    cur_req[key] = dict_y[key]
+                    
+                
+                tbl_requests.set_ner(utils.session, id_chat, cur_req)
+                return
+        elif call.data == 'other_counter':
+            # заглушка
+            pass
+
     def check_request(self, message):
         """
         Вывод всех полей заявки, запрос у пользователя
@@ -458,10 +581,10 @@ class Bot:
                 if len(ner_dict[i]) < 1 or ner_dict[i] == None:
                     all_filds_exists = False
                     missing_fields.append(i)
-            if ner_dict['water'] == None  and ner_dict['ox'] == None and ner_dict['electricity'] == None:
+            if ner_dict['electricity'] == None  and ner_dict['cold_water'] == None and ner_dict['hot_water'] == None:
                 all_filds_exists = False
-                missing_fields.append('water')
-                missing_fields.append('ox')
+                missing_fields.append('hot_water')
+                missing_fields.append('cold_water')
                 missing_fields.append('electricity')
             return all_filds_exists, missing_fields
         

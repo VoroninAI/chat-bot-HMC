@@ -7,7 +7,7 @@ class CRUD_tblCounterdata:
     def __init__(self, model):
         self.model = model
 
-    def get_couter_for_home(self, session: Session, id_homedata: int) -> list:
+    def get_counters_by_home_id(self, session: Session, id_homedata: int) -> list:
         with session.begin() as db:
             counters = db.query(tblCounterdata) \
                 .filter_by(id_homedata=id_homedata) \
