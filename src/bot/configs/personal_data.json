@@ -16,12 +16,26 @@
                 "input_type" : "phone_number",
                 "db_field_name":"phone_number"
             },
-            "ФИО" : {
-                "text" : "Укажите вашу фамилию, имя, отчество:",
+            "фамилия" : {
+                "text" : "Укажите вашу фамилию",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "fullname",
-                "db_field_name":"fullname"
+                "input_type" : "name",
+                "db_field_name":"secondname"
+            },
+            "имя" : {
+                "text" : "Укажите ваше имя",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "name",
+                "db_field_name":"firstname"
+            },
+            "отчество" : {
+                "text" : "Укажите ваше отчество",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "name",
+                "db_field_name":"surname"
             },
             "улица" : {
                 "text" : "Укажите навание вашей улицы:",

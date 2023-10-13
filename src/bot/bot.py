@@ -470,32 +470,8 @@ class Bot:
         elif call.data == 'other_addr':
             # заглушка
             pass
-        
 
-    # def get_counter_by_ID(self, user_id, message):
-        
-    #     # id_chat = call.message.chat.id
-    #     # id_chat = message.chat.id
-    #     cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
-    #     print(cur_req['home_id'])
-    #     list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(utils.session, cur_req['home_id'])
-    #     dict_counter = {}
-    #     for index, count_dict in enumerate(list_of_counters_for_home_id):
-    #         dict_counter[index] = 'Расположение: ' + str(count_dict['place']) + ', тип :' + str(count_dict['type'])
 
-    #     message_text = 'Выберите один из существующих счетчиков: '
-    #     for key, value in enumerate(dict_counter):
-    #         message_text+= f'\n {key+1}) {dict_counter[key]}.'
-
-    #     markup = types.InlineKeyboardMarkup()
-    #     counter_number = len(list_of_counters_for_home_id)
-    #     for i in range(counter_number):
-    #         markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'counters_{i}'))
-    #     markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_counter'))
-    #     self.bot.send_message(user_id, message_text, reply_markup=markup)
-    #     self.bot.register_next_step_handler(message, self.check_counters)
-    #     return
-    
     def check_counters(self, call):
         if not hasattr(call, 'data'):
         
@@ -597,7 +573,6 @@ class Bot:
 
 
     def select_request_field_display(self, call):
-
         # markup: TODO
         btn_info = ... # достать из бд/графа названия полей
         markup = types.InlineKeyboardMarkup()
@@ -896,8 +871,8 @@ class Bot:
             cur_node = bot_config.graph.get_node_by_id(node_id)
             user_id = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
             message_time = utils.message_datatime(call.message)
-            
-            self.button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, 
+
+            self.button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD,
                                 user_id, cur_node.text, call.message.id, message_time, id_chat)
 
         if call.data == 'class_no':
