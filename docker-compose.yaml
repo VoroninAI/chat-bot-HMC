@@ -1,0 +1,26 @@
+version: '3.5'
+
+services:
+  db:
+    container_name: db
+    user: postgres
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_PASSWORD: postgres
+    image: postgres
+
+
+  bot:
+    container_name: bot
+    image: bot
+    build: 
+      context: ./src/bot
+      dockerfile: ./Dockerfile
+    depends_on:
+      - db
+    ports:
+      - 80:5000
+    volumes:
+      - ./src/bot/:/app
+    command: bash ./create_db.sh
