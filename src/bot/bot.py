@@ -171,6 +171,7 @@ class Bot:
         Args:
             message (dict): объект сообщения
         """
+        
         chat_id = message.chat.id
         user_id = message.from_user.id
         message.text = utils.clear_text(message.text)
@@ -178,7 +179,7 @@ class Bot:
 
         cur_cnt_buttons_on_kb = utils.MAX_CNT_BUTTOMS_ON_KEYBOARD
         message_text = message.text
-        
+        # print(f'Он ввел показания {message_text} и мы тут!')
         # находим состояние, в котором находился диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message_text, chat_id)
 
@@ -285,13 +286,34 @@ class Bot:
             if answer:
                 
                 self.get_addresses_by_ID(user_id, message, cur_node)
+                # cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
+                # #получение 
+                # if cur_req:
+                #     print(cur_req)
+                #     if "горячая" == cur_req['type']:
+                #         print('горячая')
+                #         start_node = utils.get_cur_node_by_text('Введите показания:',id_chat)
+                #     if "холодная" == cur_req['type']:
+                #         print('холодная')
+                #         start_node = utils.get_cur_node_by_text('Введите показания:',id_chat)
+                #     if "электро" == cur_req['type']:
+                #         print('электро')
+                #         start_node = utils.get_cur_node_by_text('Введите показания:',id_chat)
+                #     buttons = utils.make_buttons(start_node)  
+                # else:
+                #     buttons = []
+                # print(start_node)
+                # utils.send_message(self.bot, message.from_user.id, 'Введите показания: ', buttons, utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+                return
+            
+
                 # print(stat)
                 # self.get_counter_by_ID(user_id, message)
                 # если результат None, значит у пользователя нет ни одного адреса в базе и его нужно отправить на сценарий заполнения адреса
                 # if not result:
                 #     pass
-                print("Закончили упражнение")
-                return
+                # print("Закончили упражнение")
+                
                 
                 
 
@@ -360,6 +382,7 @@ class Bot:
                         message_text = message_text,
                         last_button_id = node.id,
                         time = utils.message_datatime(message))
+        
         self.bot.send_message(user_id, message_text, reply_markup=markup)
         return self.bot.register_next_step_handler(message, self.check_address)    
 
@@ -429,7 +452,7 @@ class Bot:
                         last_button_id = node.id,
                         time = utils.message_datatime(call.message))
                 self.bot.send_message(user_id, message_text, reply_markup=markup)
-                
+                # print(message_text)
                 self.bot.register_next_step_handler(call.message, self.check_counters)
            
         elif call.data == 'other_addr':
@@ -494,14 +517,26 @@ class Bot:
                 dict_y = list_of_counters_for_home_id[int(choice)]
                 cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
                 part_counter = ['counter_id','type','place']
-                # print(dict_y)
+
                 for key in part_counter:
-                    
-                        # print(key, value)
                     cur_req[key] = dict_y[key]
-                    
-                
+                if cur_req['type'] == 'холодная':
+                    name_node = 'question_enter_hot'
+                if cur_req['type'] == 'горячая':
+                    name_node = 'question_enter_cold'
+                if cur_req['type'] == 'электро':
+                    name_node = 'Электричство'
+                node = utils.graph.get_node_by_name(name_node)
                 tbl_requests.set_ner(utils.session, id_chat, cur_req)
+                # Send a message to the user asking for readings
+                tbl_messages.add(utils.session,
+                                id_chat=call.message.chat.id,
+                                tg_id_message=call.message.message_id,
+                                message_text=node.text,
+                                last_button_id=node.id,
+                                time=utils.message_datatime(call.message))
+
+                utils.send_message(self.bot, id_chat, node.text, [])
                 return
         elif call.data == 'other_counter':
             # заглушка
@@ -612,6 +647,7 @@ class Bot:
         # print(f'neural_handler {message.text}')
         # Определяем/формируем набор запросов 
         # для нейросетевого модуля
+        return
         requests = []
 
         is_ner_needed = True
@@ -679,7 +715,7 @@ class Bot:
             elif cur_request['cmd'] == 'ner':
                 print(cur_request['cmd'])
  
-        print(responses)
+        # print(responses)
         # class_number = 3
         # node = utils.graph.get_node_by_class_number(class_number)
         # ner_json = json.dumps(d, ensure_ascii=False)

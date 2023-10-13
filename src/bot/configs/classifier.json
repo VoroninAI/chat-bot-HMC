@@ -393,7 +393,7 @@
                                 "node_type" : "INTERMEDIAT",
                                 "input_type" : "BUTTOM"
                             },
-                            "question_2" : {
+                            "question_enter_hot" : {
                                 "text" : "Введите показания:",
                                 "buttons" : [],
                                 "node_type" : "END",
@@ -411,7 +411,7 @@
                                 "node_type" : "INTERMEDIAT",
                                 "input_type" : "BUTTOM"
                             },
-                            "question_2" : {
+                            "question_enter_cold" : {
                                 "text" : "Введите показания:",
                                 "buttons" : [],
                                 "node_type" : "END",
