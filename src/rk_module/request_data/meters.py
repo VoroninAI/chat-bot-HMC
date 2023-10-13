@@ -22,9 +22,9 @@ class enumMeterType(enum.Enum):
 
 # полные данные по ПУ
 class MetersInfo(BaseModel):
-    MeterId: int = -1
+    MeterId: int
     Type: enumMeterType = enumMeterType.NONE
-    TypeDescription: str = ""
-    Name: str = ""
+    TypeDescription: str
+    Name: str
     Location: Union[str, None] = None
     Values: list[MetersValues] = []
