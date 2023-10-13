@@ -39,7 +39,7 @@ class Bot:
         def address_verification(call)-> None:
             return self.check_address(call)
 
-        @self.bot.callback_query_handler(func=lambda call: call.data.startswith('counters_') or call.data == 'other_counter')
+        @self.bot.callback_query_handler(func=lambda call: call.data.startswith('counters_'))
         def counter_verification(call)-> None:
             self.check_counters(call)
 
@@ -444,7 +444,7 @@ class Bot:
                 counter_number = len(list_of_counters_for_home_id)
                 for i in range(counter_number):
                     markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'counters_{i}'))
-                markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_counter'))
+                # markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_counter'))
                 tbl_messages.add(utils.session,
                         id_chat = call.message.chat.id,
                         tg_id_message = call.message.message_id, 
@@ -538,9 +538,9 @@ class Bot:
 
                 utils.send_message(self.bot, id_chat, node.text, [])
                 return
-        elif call.data == 'other_counter':
-            # заглушка
-            pass
+        # elif call.data == 'other_counter':
+        #     # заглушка
+        #     pass
 
     def check_request(self, message):
         """
