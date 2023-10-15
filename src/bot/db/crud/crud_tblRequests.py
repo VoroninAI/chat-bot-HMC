@@ -138,8 +138,8 @@ class CRUD_tblRequests:
                   .update({'status': 'ACCEPTED'})
 
 
-    def get_request_fields(self, session: Session, chat_id: int):
-        pass
+    def get_request_fields(self, session: Session, user_id: int, chat_id: int):
+        return {'f1': "qwe", 'f2': 'asd'}
 
 
 tbl_requests = CRUD_tblRequests(tblRequests)

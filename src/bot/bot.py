@@ -19,12 +19,12 @@ from rabbitmq import RabbitMQ
 
 class Bot:
     def __init__(self):
-        # # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
-        # self.verification_started = False
+        #self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
+        #self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        #self.verification_started = False
 
-        # self.rmq = RabbitMQ()
-        # self.rmq.try_to_establish_rabbitmq_connect()
+        #self.rmq = RabbitMQ()
+        #self.rmq.try_to_establish_rabbitmq_connect()
 
         @bot_config.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
@@ -61,6 +61,53 @@ class Bot:
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
         def text_class_verification_answer(call) -> None:
             self.text_class_verification_answer_handler(call)
+
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['correct_yes','correct_no'])
+        def check_request_handler(call) -> None:
+            """Получение ответа от пользователя с подтверждением корректности
+            введённых данных для формируемой заявки.
+
+            Args:
+                call (object): telegram-response body
+            """
+
+            user_id , chat_id = call.from_user.id, call.json['message']['chat']['id']
+
+            # Если ответ "Да", 
+            # то подтверждаем у пользователя
+            # отправку заявки
+            if call.data == 'correct_yes':
+                self.request_confirm_display(user_id , chat_id)
+
+            # Если ответ  "Нет", 
+            # то предложить форму с полями завки
+            # на редактирование
+            elif call.data == 'correct_no':
+                self.select_request_field_display(user_id , chat_id, call)
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['confirm_yes','confirm_no'])
+        def request_confirm_handler(call) -> None:
+            """Получение ответа от пользователя 
+            с подтверждением отправки текущей заявки в Росквартал.
+
+            Args:
+                call (object): telegram-response body
+            """
+
+            user_id, chat_id = call.from_user.id, call.json['message']['chat']['id']
+
+            # Если ответ "Да", 
+            # то отправляем заявку
+            # в Росквартал
+            if call.data == 'confirm_yes':
+                self.send_request(user_id , chat_id)
+
+            # Если ответ  "Нет", 
+            # то возвращаемся к состоянию
+            # редактирования полей заявки
+            elif call.data == 'confirm_no':
+                self.check_request_display(user_id , chat_id)
         
         bot_config.bot.polling(none_stop=True, interval=0)
 
@@ -344,7 +391,7 @@ class Bot:
                 cur_node = bot_config.graph.get_child_node(cur_node.id)
             
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id,
-                                message_text, message_id, message_time, id_chat)
+                                message_text, message_id, message_time, id_chat, message)
             
 
             return
@@ -363,7 +410,6 @@ class Bot:
             add_return_button = False
 
         utils.send_message(bot_config.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
-
 
     def get_addresses_by_ID(self, user_id, message, node):
         """Получение адреса по id пользователя. 
@@ -523,7 +569,7 @@ class Bot:
                 return
 
 
-    def check_request_display(self, message):
+    def check_request_display(self, user_id, chat_id):
         """
         Вывод всех полей заявки, запрос у пользователя
         на подтверждение верности заполненых полей 
@@ -533,102 +579,83 @@ class Bot:
         """
 
         # Получение указанных полей в заявке
-        req_fields = tbl_requests.get_request_fields(self.session, message.chat.id)
+        req_fields = tbl_requests.get_request_fields(bot_config.session, 
+                                                     user_id, chat_id)
 
-        # Отправка сообщения с указанными полями заявки 
-        # на подтверждение у пользователя: 
-        # "Кореектно ли заполнены все поля?" ("Да"/"Нет")
+        print(req_fields)
 
         # markup
-        markup = types.InlineKeyboardMarkup()
-        markup.add(
-            types.InlineKeyboardButton("Да", callback_data='class_yes'),
-            types.InlineKeyboardButton("Нет", callback_data='class_no'))
+        markup1 = types.InlineKeyboardMarkup()
+        markup1.add(
+            types.InlineKeyboardButton("Да", callback_data='correct_yes'),
+            types.InlineKeyboardButton("Нет", callback_data='correct_no'))
 
         # text
-        reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.items()))) + "\nКореектно ли заполнены все поля?"
+        reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.items()))) + "\nКорректно ли заполнены все поля?"
     
         # send
-        send_object = bot_config.bot.send_message(message.from_user.id, reply_message,
-                              reply_markup=markup)
-        bot_config.bot.register_next_step_handler(send_object, self.check_request_handler)
+        bot_config.bot.send_message(user_id, reply_message,
+                              reply_markup=markup1)
 
+    def select_request_field_display(self, user_id: int, 
+                                     chat_id: int, call=None) -> None:
+        """Формирование и отправка сообщения в чат для пользователя 
+        с кнопками для выбора конкретного поля текущей заявки на редактирование.
 
-    def check_request_handler(self, call):        
-        # Если ответ "Да", 
-        # то подтверждаем у пользователя
-        # отправку заявки
-        if call.data == 'cancel_yes':
-            self.request_confirm_display()
+        Args:
+            user_id (int): Идентификатор пользователя, с которым идёт 
+                              взаимодействие через telegram-чат.
+            chat_id (int): Идентификатор чата.
+            call (object): telegram-response body
+        """
 
-        # Если ответ  "Нет", 
-        # то предложить форму с полями завки
-        # на редактирование
-        elif call.data == 'cancel_no':
-            self.select_request_field_display(call)
+        # TODO
+        # 1. Получить нужное состояние чата
+        # 2. Составить список кнопок для их дальнейшего вывода
 
-        else: 
-            # TODO
-            raise KeyError
+        # 1
+        tbl_messages.add(bot_config.session,
+                         id_chat = chat_id,
+                         tg_id_message = ..., # TODO
+                         message_text = ..., # TODO
+                         last_button_id = ..., # TODO
+                         time = ...) # TODO
 
-
-    def select_request_field_display(self, call):
-        # markup: TODO
-        btn_info = ... # достать из бд/графа названия полей
+        # 2
         markup = types.InlineKeyboardMarkup()
-        markup.add(*[types.InlineKeyboardButton(btn_text, callback_data=btn_data) for btn_text, btn_data in btn_info.items()])
+        btns_text, btns_data = ['Адрес', "ФИО", "Номер телефона", ...] , ['address',"fullname",'phone_number', ...] # TODO
+        markup.add(*[types.InlineKeyboardButton(text, callback_data=data) for text, data in zip(btns_text, btns_data)])
 
-        # text
+        #
         reply_message = "Выберите поле для редактирования:"
+        bot_config.bot.send_message(user_id, reply_message,
+                              reply_markup=markup) 
+
+
+    def request_confirm_display(self, user_id: int, chat_id: int) -> None:
+        """Формирование и отправка сообщения в чат для пользователя
+           с целью подтверждения отправки текущей заявки.
+
+        Args:
+            user_id (int): Идентификатор пользователя, с которым идёт 
+                              взаимодействие через telegram-чат.
+            chat_id (int): Идентификатор чата.
+        """
         
-        # send
-        send_object = bot_config.bot.send_message(call.from_user.id, reply_message,
-                              reply_markup=markup)
-        bot_config.bot.register_next_step_handler(send_object, self.select_request_field_handler)   
-
-
-    def select_request_field_handler(self, call):
-        #TODO
-        # вызвать метод для начала редактирования 
-        # конкретного поля заявки
-        pass
-
-
-    def request_confirm_display(self, message):
-
         # markup
         markup = types.InlineKeyboardMarkup()
         markup.add(
-            types.InlineKeyboardButton("Да", callback_data='class_yes'),
-            types.InlineKeyboardButton("Нет", callback_data='class_no'))
+            types.InlineKeyboardButton("Да", callback_data='confirm_yes'),
+            types.InlineKeyboardButton("Нет", callback_data='confirm_no'))
 
         # text
         reply_message = "Вы уверены, что хотите отправить заявку?"
 
         # send
-        send_object = bot_config.bot.send_message(message.from_user.id, reply_message,
+        bot_config.bot.send_message(user_id, reply_message,
                               reply_markup=markup)
-        bot_config.bot.register_next_step_handler(send_object, self.request_confirm_handler)   
 
-
-    def request_confirm_handler(self, call):
-        # Если ответ "Да", 
-        # то отправляем заявку
-        # в Росквартал
-        if call.data == 'cancel_yes':
-            self.send_request()
-
-        # Если ответ  "Нет", 
-        # то возвращаемся к состоянию
-        # редактирования полей заявки
-        elif call.data == 'cancel_no':
-            self.check_request_display(call)
-        else: 
-            # TODO
-            raise KeyError
-
-
-    def send_request(self):
+    def send_request(self, user_id, chat_id):
         """
         Отправка заявки в модуль управления данными.
         Вывод пользователю сообщения, от том что заявка отправлена,
