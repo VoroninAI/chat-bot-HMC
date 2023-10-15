@@ -302,7 +302,11 @@ class Bot:
 
         # utils.get_empty_fields(class_, chat_id)
         # TODO: 
-        print("Отправка заявки в росквартал")
+
+        # send
+        reply_message = "Заявка сформирована и отправлена в Росквартал."
+        bot_config.bot.send_message(user_id, reply_message)
+        
 
 
     def check_fields(self, class_, chat_id) -> None:

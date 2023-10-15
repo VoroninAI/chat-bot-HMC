@@ -139,7 +139,7 @@ class CRUD_tblRequests:
 
 
     def get_request_fields(self, session: Session, user_id: int, chat_id: int):
-        return {'f1': "qwe", 'f2': 'asd'}
+        return {'f1': "tes1", 'f2': 'test2'}
 
 
 tbl_requests = CRUD_tblRequests(tblRequests)
