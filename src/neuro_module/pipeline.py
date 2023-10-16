@@ -20,8 +20,8 @@ class Pipeline(LoggingHandler):
         self.rabbitmq = RabbitMQ()
         
         # NER + classification
-        #self.classificator = Classificator()
-        #self.validator = Validator(self.base_path)
+        self.classificator = Classificator()
+        self.validator = Validator(self.base_path)
 
         # Выставление таймаута для получения нового 
         # запроса после окончания обработки текущего
@@ -34,14 +34,12 @@ class Pipeline(LoggingHandler):
         }
 
     def classify(self, text: Union[str, int, float]) -> int:
-        #label = self.classificator.predict(text)
-        label = 'stub'
+        label = self.classificator.predict(text)
         return label
     
     def extract_ner(self, text: str):
         # DATA EXAMPLE: "Протекла труба по адресу Ленина 23, квартира 7."
-        #result = self.validator.extract_bio_entities(text)
-        result = 'stub'
+        result = self.validator.extract_bio_entities(text)
         return result
 
     def call_timeout(self, secnds=None) -> None:
