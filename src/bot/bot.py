@@ -1,7 +1,4 @@
 import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
-sys.path.insert(1, r'C:\Users\User\Desktop\chatbot\chatbot\src')
-
 from telebot import types
 from graph import Node
 from db.crud import tbl_users, tbl_messages, tbl_chats, \
@@ -19,13 +16,6 @@ from rabbitmq import RabbitMQ
 
 class Bot:
     def __init__(self):
-        #self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        #self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
-        #self.verification_started = False
-
-        #self.rmq = RabbitMQ()
-        #self.rmq.try_to_establish_rabbitmq_connect()
-
         @bot_config.bot.message_handler(commands=['start'])
         def start_handle(message: dict) -> None:
             self.start(message)
@@ -411,6 +401,7 @@ class Bot:
 
         utils.send_message(bot_config.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
+
     def get_addresses_by_ID(self, user_id, message, node):
         """Получение адреса по id пользователя. 
         ID отправляется в базу, для него извлекаются все адреса проживания.
@@ -597,6 +588,7 @@ class Bot:
         bot_config.bot.send_message(user_id, reply_message,
                               reply_markup=markup1)
 
+
     def select_request_field_display(self, user_id: int, 
                                      chat_id: int, call=None) -> None:
         """Формирование и отправка сообщения в чат для пользователя 
@@ -654,6 +646,7 @@ class Bot:
         # send
         bot_config.bot.send_message(user_id, reply_message,
                               reply_markup=markup)
+
 
     def send_request(self, user_id, chat_id):
         """
