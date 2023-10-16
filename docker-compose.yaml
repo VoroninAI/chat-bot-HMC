@@ -1,7 +1,7 @@
 version: '3'
 services:
   hcsbot_nnmodule:
-    image: hcsbot_nnmodule:1
+    image: hcsbot_nnmodule
     restart: always
     container_name: hcsbot_nn
     ports:
