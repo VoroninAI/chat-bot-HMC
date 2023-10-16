@@ -1,0 +1,101 @@
+import json
+from libs.config import bot_config
+from verification_forms import class_verification_form
+from db.crud import tbl_requests
+
+
+def neural_handler_cur(self, message) -> None:
+    """Интеллектуальная обработка текста.
+    Отправка текста на классификацию и извлечение именнованных сущностей.
+    Валидация именованных сущностей, запись их в БД.
+    Сопоставление класса, полученного от нейросетевого модуля с вершиной графа, запись его в БД.
+    В БД записываем состояние, чтобы потом можно было с него продолжить диалог.
+
+    Args:
+        message (dict): объект сообщения из телеграмма
+    
+    Returns:
+        tuple(int, dict): 
+    """
+    # Определяем/формируем набор запросов 
+    # для нейросетевого модуля
+    requests = []
+
+    is_ner_needed = True
+    is_cls_needed = tbl_requests.get_request_class(bot_config.session, message.chat.id) is None
+
+    if is_ner_needed:
+        ner_request = {'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}}
+        requests.append(ner_request)
+
+    if is_cls_needed:
+        cls_request = {'ticket_id': '1', 'cmd':'cls', 'params': {'text': message.text}}
+        requests.append(cls_request)
+
+    # Отправка сформированных запросов 
+    # в нейросетевой модуль
+    for cur_request in requests:
+        self.rmq.publish_data(self.rmq.REQUEST_E_NAME,
+                              self.rmq.NN_REQUEST_K_NAME,
+                              json.dumps(cur_request))
+
+    # Получение ответов сформированные запросы
+    waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
+    responses = []
+    for method, properties, body in self.rmq.channel.consume(
+        self.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
+
+        # Валидация 1: получен json-ответ
+        formated_body = None
+        try:
+            formated_body = json.loads(body.decode('utf-8'))
+            if type(formated_body) is not dict:
+                raise TypeError
+        except (json.JSONDecodeError, TypeError) as e:
+            self.rmq.channel.acknowledge(method, 'nack', 
+                                         {'multiple':False, 'requeue':False})
+
+        # Валидация 2: в ответе присутствуют 
+        # все обязательные поля
+        expected_keys = set('ticket_id', 'service', 'cmd', 'params')
+        if len(expected_keys.difference(set(formated_body.keys()))) > 0:
+            self.rmq.channel.acknowledge(method, 'nack', 
+                                         {'multiple':False, 'requeue':False})
+        
+        # Валидация 3: в ответе указан
+        # ожидаемый тикет
+        if formated_body['ticket_id'] not in waiting_tickets:
+            self.rmq.channel.acknowledge(method, 'nack', 
+                                         {'multiple':False, 'requeue':False})
+            
+        # Сохраняем валидный ответ
+        self.rmq.channel.acknowledge(method, 'ack')
+        responses.append(formated_body)
+        waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
+                                      waiting_tickets))
+        
+        if not len(waiting_tickets):
+            self.rmq.channel.stop_consuming()
+            break
+
+    # TODO: выполнить необходимые операции
+    # над полученными данными из нейросетевого модуля
+    for cur_response in responses:
+        if cur_request['cmd'] == 'cls':
+            print(cur_request['cmd'])
+        elif cur_request['cmd'] == 'ner':
+            print(cur_request['cmd'])
+
+
+def neural_handler(message):
+    print(f'neural_handler {message.text}')
+    class_ = 3
+    node = bot_config.graph.get_node_by_class_number(class_)
+    class_verification_form(message, node)
+
+    # node = bot_config.graph.get_node_by_class_number(class_number)
+    # ner_json = json.dumps(d, ensure_ascii=False)
+    # tbl_requests.set_ner(self.session, chat_id, ner_json)
+
+    # if_all_filds_exists, missing_fields = self.check_fields(class_, chat_id)
+
