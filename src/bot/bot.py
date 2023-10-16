@@ -306,8 +306,6 @@ class Bot:
         # send
         reply_message = "Заявка сформирована и отправлена в Росквартал."
         bot_config.bot.send_message(user_id, reply_message)
-        
-
 
     def check_fields(self, class_, chat_id) -> None:
         ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
