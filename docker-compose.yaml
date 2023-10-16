@@ -5,7 +5,7 @@ services:
     container_name: db
     user: postgres
     ports:
-      - '5433:5432'
+      - 5433:5432
     environment:
       POSTGRES_PASSWORD: postgres
     image: postgres
@@ -23,4 +23,4 @@ services:
       - 80:5000
     volumes:
       - ./src/bot/:/app
-    command: bash ./create_db.sh
+    command: bash /app/create_db.sh
