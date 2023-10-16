@@ -378,62 +378,12 @@
                 }
             },
             "Передача показаний":{
-                "text" : "Выберете тип показаний",
-                "input_type" : "BUTTOMS",
-                "node_type" : "INTERMEDIAT",
+                "text" : "Введите показания:",
                 "class_number": 5, 
-                "buttons":{
-                    "Горячая вода":{
-                        "node_type" : "SKIP",
-                        "text":"Выбрана \"Горячая вода\"",
-                        "db_field_name":"counter_type",
-                        "buttons":{
-                            "местоположение счетчика горячей воды" : {
-                                "text" : "Где находится счетчик",
-                                "buttons" : ["на кухне", "в санузле"],
-                                "node_type" : "INTERMEDIAT",
-                                "input_type" : "BUTTOM",
-                                "db_field_name":"counter_place"
-                            },
-                            "показания горячей воды" : {
-                                "text" : "Введите показания:",
-                                "buttons" : [],
-                                "node_type" : "END",
-                                "input_type" : "SCORE",
-                                "db_field_name":"counter_count"
-                            }
-                        }
-                    },
-                    "Холодная вода":{
-                        "node_type" : "SKIP",
-                        "text":"Выбрана \"Холодная вода\"",
-                        "db_field_name":"counter_type",
-                        "buttons":{
-                            "местоположение счетчика холодной воды" : {
-                                "text" : "Где находится счетчик",
-                                "buttons" : ["на кухне", "в санузле"],
-                                "node_type" : "INTERMEDIAT",
-                                "input_type" : "BUTTOM",
-                                "db_field_name":"counter_place"
-                            },
-                            "показания холодной воды" : {
-                                "text" : "Введите показания:",
-                                "buttons" : [],
-                                "node_type" : "END",
-                                "input_type" : "SCORE",
-                                "db_field_name":"counter_count"
-                            }
-                        }
-                    },
-                    "Электричeство":
-                    {
-                        "text" : "Введите показания:",
-                        "buttons" : [],
-                        "node_type" : "END",
-                        "input_type" : "SCORE",
-                        "db_field_name":"counter_type"
-                    }
-                }
+                "buttons" : [],
+                "node_type" : "END",
+                "input_type" : "SCORE",
+                "db_field_name":"counter_count"
             }
         }
     }

@@ -1,4 +1,7 @@
 import sys
+sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
+sys.path.insert(1, r'C:\Users\User\Desktop\chatbot\chatbot\src')
+
 from telebot import types
 from graph import Node
 from db.crud import tbl_users, tbl_messages, tbl_chats, \
