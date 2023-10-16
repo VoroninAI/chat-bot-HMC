@@ -23,8 +23,10 @@ class ModuleSettings(Settings):
     RMQ_CONTROLLER_Q: str
     HB_TIMEOUT: int
     BC_TIMEOUT: int
-    CLS_NN_PATH: str
-    CLS_REGEX_PATH: str
-    TOKENIZER_PATH: str
+    NN_DIR: str
+    CLS_NN: str
+    CLS_REGEX: str
+    TOKENIZER: str
+    NER: str
 
 settings = ModuleSettings()

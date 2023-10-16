@@ -4,8 +4,8 @@ from typing import Union
 import json
 import time
 
-#from classificator import Classificator
-#from validator import Validator
+from classificator import Classificator
+from validator import Validator
 from rabbitmq import RabbitMQ
 from logger import LoggingHandler
 

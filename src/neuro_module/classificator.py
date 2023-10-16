@@ -31,7 +31,7 @@ from config import settings
 
 class Classificator:
     def __init__(self) -> None:
-        self.load_ai_model(settings.CLS_NN_PATH)
+        self.load_ai_model(settings.NN_DIR + settings.CLS_NN)
         self.load_regex_model()
         self.load_tokenizer()
         
@@ -85,7 +85,7 @@ class Classificator:
         """
         try:
             # загрузка файло регулярок
-            with open(settings.CLS_REGEX_PATH, 'r') as f:
+            with open(settings.NN_DIR + settings.CLS_REGEX, 'r') as f:
                 self.regex_model = [re.compile(line.strip()) for line in f.readlines()]
             
         except OSError as e:
@@ -99,7 +99,7 @@ class Classificator:
         """
         try:
             # загрузка сохраненного токенизатора
-            self.tokenizer = transformers.AutoTokenizer.from_pretrained(settings.TOKENIZER_PATH)
+            self.tokenizer = transformers.AutoTokenizer.from_pretrained(settings.NN_DIR + settings.TOKENIZER)
         except OSError as e:
             raise OSError(f"Ошибка при загрузке файлов токенизатора: {e}")
 
