@@ -26,8 +26,6 @@ services:
       - ./nn_models:/nnmodule/nn_models
     stdin_open: true # docker run -i
     tty: true        # docker run -t
-    command: nvidia-smi --query-gpu=driver_version --format=csv
-    command: bash -i /nnmodule/entrypoint.sh
     deploy:
       resources:
         reservations:
@@ -35,3 +33,4 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
+    command: bash -i /nnmodule/entrypoint.sh
