@@ -1,4 +1,6 @@
+#!/bin/bash
+
 cd /nnmodule/src/neuro_module
 conda init bash
-conda activate base
-python3.9 pipeline.py
+conda activate nn_env
+python pipeline.py
