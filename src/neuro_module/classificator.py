@@ -3,31 +3,31 @@ import torch
 import transformers
 from torch import nn
 from typing import Any, Union
-#from transformers import BertModel
+from transformers import BertModel
 import numpy as np
 from config import settings
 
-# class BertClassifier(nn.Module):
+class BertClassifier(nn.Module):
+    
+    def init(self, dropout=0.5):
+        super(BertClassifier, self).init()
 
-#     def init(self, dropout=0.5):
-#         super(BertClassifier, self).init()
+        use_cuda = torch.cuda.is_available()
+        device = torch.device("cuda:0" if use_cuda else "cpu")
 
-#         use_cuda = torch.cuda.is_available()
-#         device = torch.device("cuda:0" if use_cuda else "cpu")
+        self.bert = BertModel.from_pretrained(settings.NN_DIR + settings.CLS_NN).to(device)
+        self.dropout = nn.Dropout(dropout)
+        self.linear = nn.Linear(768, 9).to(device)
+        self.relu = nn.ReLU()
 
-#         self.bert = BertModel.from_pretrained("/home/voronin/chatbot/classifier/bert_model_v1_03052023_8(f1_weighted)").to(device)
-#         self.dropout = nn.Dropout(dropout)
-#         self.linear = nn.Linear(768, 9).to(device)
-#         self.relu = nn.ReLU()
+    def forward(self, input_id, mask):
 
-#     def forward(self, input_id, mask):
+        _, pooled_output = self.bert(input_ids= input_id, attention_mask=mask,return_dict=False)
+        dropout_output = self.dropout(pooled_output)
+        linear_output = self.linear(dropout_output)
+        final_layer = self.relu(linear_output)
 
-#         _, pooled_output = self.bert(input_ids= input_id, attention_mask=mask,return_dict=False)
-#         dropout_output = self.dropout(pooled_output)
-#         linear_output = self.linear(dropout_output)
-#         final_layer = self.relu(linear_output)
-
-#         return final_layer
+        return final_layer
 
 class Classificator:
     def __init__(self) -> None:
@@ -66,6 +66,7 @@ class Classificator:
             # попытка загрузить модель на GPU
             use_cuda = torch.cuda.is_available()
             device = torch.device("cuda:0" if use_cuda else "cpu")
+            self.ai_model = BertClassifier()
             self.ai_model = torch.load(path, map_location=device)
             self.ai_model.eval()
         except (OSError, RuntimeError) as e:
