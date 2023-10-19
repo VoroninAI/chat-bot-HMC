@@ -66,7 +66,6 @@ class Classificator:
             # попытка загрузить модель на GPU
             use_cuda = torch.cuda.is_available()
             device = torch.device("cuda:0" if use_cuda else "cpu")
-            self.ai_model = BertClassifier()
             self.ai_model = torch.load(path, map_location=device)
             self.ai_model.eval()
         except (OSError, RuntimeError) as e:

@@ -27,6 +27,8 @@ class ModuleSettings(Settings):
     CLS_NN: str
     CLS_REGEX: str
     TOKENIZER: str
-    NER: str
+    NER_BASE: str
+    NER_DICT: str
+    NER_MODEL: str
 
 settings = ModuleSettings()

@@ -4,10 +4,15 @@ from typing import Union
 import json
 import time
 
-from classificator import Classificator
+from classificator import Classificator, BertClassifier
 from validator import Validator
 from rabbitmq import RabbitMQ
 from logger import LoggingHandler
+from config import settings
+
+# дублирование класса для загрузки моделей (костыль)
+import __main__
+setattr(__main__, "BertClassifier", BertClassifier)
 
 class Pipeline(LoggingHandler):
     def __init__(self):
@@ -21,7 +26,10 @@ class Pipeline(LoggingHandler):
         
         # NER + classification
         self.classificator = Classificator()
-        self.validator = Validator(self.base_path)
+        print("Classificator ready!")
+
+        self.validator = Validator()
+        print("Validator ready!")
 
         # Выставление таймаута для получения нового 
         # запроса после окончания обработки текущего
