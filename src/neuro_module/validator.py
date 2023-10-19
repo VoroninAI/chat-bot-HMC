@@ -121,7 +121,7 @@ class Validator:
         output.add_regex_c_readings(c_readings)
 
         return output
-        
+
     def extract_phone_number(self, text):
         """Извлекает номер телефона из текста.
             Возвращает найденный номер / номера в виде строки 

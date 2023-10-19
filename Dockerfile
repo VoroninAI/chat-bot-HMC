@@ -1,7 +1,7 @@
 # Устанавливаем базовый образ
 FROM pytorch201_cuda
 #
-RUN /opt/conda/envs/nn_env/bin/python -m pip install sshtunnel transformers pytorch-crf
+RUN /opt/conda/envs/nn_env/bin/python -m pip install torch sshtunnel torchvision torchaudio transformers pytorch-crf
 
 # Ставим пакеты
 RUN /opt/conda/envs/nn_env/bin/python -m pip install --use-deprecated=legacy-resolver pymorphy2 \
@@ -18,6 +18,9 @@ RUN mkdir /nnmodule/src
 RUN mkdir /nnmodule/nn_models
 WORKDIR /nnmodule/src
 COPY ./src /nnmodule/src
+
+#
+RUN /opt/conda/envs/nn_env/bin/python 
 
 #
 COPY ./entrypoint.sh /nnmodule
