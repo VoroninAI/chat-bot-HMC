@@ -53,8 +53,8 @@ class Bot:
             class_verification_answer(call)
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['correct_yes','correct_no'])
-        def request_verification_answer_handler(call) -> None:
-            request_verification_answer(call)
+        def check_request_verification_answer_handler(call) -> None:
+            check_request_verification_answer(call)
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['confirm_yes','confirm_no'])
         def request_confirm__verification_answer_handler(call) -> None:
@@ -106,7 +106,7 @@ class Bot:
 
             # пройден последний вопрос в сценарии, переход к следующему
             if parent_node.node_type == Buttons.end_button.value:
-                utils.next_sheme(bot_config.bot, message, parent_node.id)
+                utils.next_sheme(message, parent_node.id)
                 return
         
         message_time = utils.message_datatime(message)
@@ -150,7 +150,7 @@ class Bot:
         # пришли в терминальную вершину,
         # переход к следующему сценарию
         if child_node is None:
-            utils.next_sheme(bot_config.bot, message, last_button_id)
+            utils.next_sheme(message, last_button_id)
             return
 
         # находимся в середине сценария, 
@@ -261,36 +261,8 @@ class Bot:
         if cur_node.id == bot_config.start_node_id:
             add_return_button = False
 
-        utils.send_message(bot_config.bot,  user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
+        utils.send_message(user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
-
-    def check_request_display(self, user_id, chat_id):
-        """
-        Вывод всех полей заявки, запрос у пользователя
-        на подтверждение верности заполненых полей 
-        с вариантами ответа “Да”/”Нет”. 
-        Если “Да”, отправка в РосКвартал. 
-        Если “Нет” предложить редактировать поля заявки.
-        """
-
-        # Получение указанных полей в заявке
-        req_fields = tbl_requests.get_request_fields(bot_config.session, 
-                                                     user_id, chat_id)
-
-        print(req_fields)
-
-        # markup
-        markup1 = types.InlineKeyboardMarkup()
-        markup1.add(
-            types.InlineKeyboardButton("Да", callback_data='correct_yes'),
-            types.InlineKeyboardButton("Нет", callback_data='correct_no'))
-
-        # text
-        reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.items()))) + "\nКорректно ли заполнены все поля?"
-    
-        # send
-        bot_config.bot.send_message(user_id, reply_message,
-                              reply_markup=markup1)
 
 
     def send_request(self, user_id, chat_id):
@@ -302,10 +274,12 @@ class Bot:
 
         # utils.get_empty_fields(class_, chat_id)
         # TODO: 
+        self.check_request_verification_form()
 
         # send
         reply_message = "Заявка сформирована и отправлена в Росквартал."
-        bot_config.bot.send_message(user_id, reply_message)
+        utils.send_message(user_id, reply_message)
+
 
     def check_fields(self, class_, chat_id) -> None:
         ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
@@ -408,7 +382,7 @@ class Bot:
             
         start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
         buttons = utils.make_buttons(start_node)        
-        utils.send_message(bot_config.bot, call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 bot = Bot()

@@ -1,6 +1,6 @@
-from utils import utils
-from config import bot_config
-from db.crud import tbl_messages, tbl_requests
+from .utils import utils
+from .config import bot_config
+from ..db.crud import tbl_messages, tbl_requests
 from telebot import types
 
 
@@ -14,7 +14,7 @@ def command_help(self, message : dict) -> None:
 
     user_id = message.from_user.id
     text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
-    utils.send_message(bot_config.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 def command_start(self, message : dict) -> None:
@@ -43,7 +43,7 @@ def command_start(self, message : dict) -> None:
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)
 
-    utils.send_message(bot_config.bot, user_id, start_node.text, buttons, 
+    utils.send_message(user_id, start_node.text, buttons, 
                         bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
@@ -57,7 +57,7 @@ def command_about_company(self, message : dict) -> None:
 
     user_id = message.from_user.id
     text = 'время работы УК. \n Место работы УК'
-    utils.send_message(bot_config.bot, user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 def cancel_verification_form(self, message) -> None:
@@ -68,14 +68,14 @@ def cancel_verification_form(self, message) -> None:
     """
     user_id = message.from_user.id
     text = 'Диалог завершен'
-    utils.send_message(bot_config.bot,  user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
     markup = types.InlineKeyboardMarkup()
     markup.add(
         types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
         types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
     
-    bot_config.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
+    utils.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
     return bot_config.bot.register_next_step_handler(message, self.cancel_verification_answer_handler)
 
 
@@ -104,6 +104,6 @@ def cancel_verification_answer(self, call):
         cur_node = bot_config.graph.get_node_by_id(last_button_id)
         buttons = utils.make_buttons(cur_node)
         text = 'продолжается заполнение заявки. ' + cur_node.text
-        utils.send_message(bot_config.bot,  call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
         return
 

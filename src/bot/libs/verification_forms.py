@@ -5,7 +5,7 @@ from config import bot_config
 from utils import utils
 
 
-def class_verification_form(self, message: dict, node: Node) -> None:
+def class_verification_form(message: dict, node: Node) -> None:
     """Вывод формы для подтверждения класса текста
 
     Args:
@@ -28,13 +28,13 @@ def class_verification_form(self, message: dict, node: Node) -> None:
                     time = utils.message_datatime(message))
 
     bot_config.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
-    return bot_config.bot.register_next_step_handler(message, self.class_verification_answer_handler)
+    return bot_config.bot.register_next_step_handler(message, class_verification_answer)
 
 
-def class_verification_answer(self, call):
+def class_verification_answer(call):
     if not hasattr(call, 'data'):
         if call.text == '/start':
-            self.start(call)
+            self.command_start(call)
         else:
             self.message_handeler(call)
         return
@@ -123,7 +123,7 @@ def address_verification_answer(self, call):
                     last_button_id = node.id,
                     time = utils.message_datatime(call.message))
             
-            utils.send_message(self.bot, id_chat, f'вы выбрали адрес {choosen_count}', [])
+            utils.send_message(id_chat, f'вы выбрали адрес {choosen_count}', [])
             
             dict_y = list_of_address_for_user[int(choice)]
             cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session,id_chat)
@@ -191,7 +191,7 @@ def counters_verification_answer(self, call):
                     message_text = f'вы выбрали {choosen_count} счетчик',
                     last_button_id = node.id,
                     time = utils.message_datatime(call.message))
-            utils.send_message(self.bot, id_chat, f'вы выбрали {choosen_count} счетчик', [])
+            utils.send_message(id_chat, f'вы выбрали {choosen_count} счетчик', [])
             dict_y = list_of_counters_for_home_id[int(choice)]
             cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
             part_counter = ['counter_id','type','place']
@@ -214,11 +214,36 @@ def counters_verification_answer(self, call):
                             last_button_id=node.id,
                             time=utils.message_datatime(call.message))
 
-            utils.send_message(self.bot, id_chat, node.text, [])
+            utils.send_message(id_chat, node.text, [])
             return
 
 
-def request_verification_answer(call) -> None:
+def check_request_verification_form(user_id, chat_id):
+    """
+    Вывод всех полей заявки, запрос у пользователя
+    на подтверждение верности заполненых полей 
+    с вариантами ответа “Да”/”Нет”. 
+    Если “Да”, отправка в РосКвартал. 
+    Если “Нет” предложить редактировать поля заявки.
+    """
+
+    # Получение указанных полей в заявке
+    req_fields = tbl_requests.get_request_fields(bot_config.session, 
+                                                    user_id, 
+                                                    chat_id)
+
+    markup = types.InlineKeyboardMarkup()
+    markup.add(
+        types.InlineKeyboardButton("Да", callback_data='correct_yes'),
+        types.InlineKeyboardButton("Нет", callback_data='correct_no'))
+
+    reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n" ,req_fields.items()))) + \
+                    "\nКорректно ли заполнены все поля?"
+
+    utils.send_message(user_id, reply_message, reply_markup=markup)
+
+
+def check_request_verification_answer(call) -> None:
     """Получение ответа от пользователя с подтверждением корректности
     введённых данных для формируемой заявки.
 
@@ -232,7 +257,7 @@ def request_verification_answer(call) -> None:
     # то подтверждаем у пользователя
     # отправку заявки
     if call.data == 'correct_yes':
-        request_confirm_display(user_id , chat_id)
+        send_request_verification_form(user_id , chat_id)
 
     # Если ответ  "Нет", 
     # то предложить форму с полями завки
@@ -241,7 +266,7 @@ def request_verification_answer(call) -> None:
         select_request_field_display(user_id , chat_id, call)
 
 
-def request_confirm_display(self, user_id: int, chat_id: int) -> None:
+def send_request_verification_form(user_id: int, chat_id: int) -> None:
     """Формирование и отправка сообщения в чат для пользователя
         с целью подтверждения отправки текущей заявки.
 
@@ -251,22 +276,20 @@ def request_confirm_display(self, user_id: int, chat_id: int) -> None:
         chat_id (int): Идентификатор чата.
     """
     
-    # markup
     markup = types.InlineKeyboardMarkup()
     markup.add(
         types.InlineKeyboardButton("Да", callback_data='confirm_yes'),
         types.InlineKeyboardButton("Нет", callback_data='confirm_no'))
 
-    # text
     reply_message = "Вы уверены, что хотите отправить заявку?"
 
-    # send
+
     bot_config.bot.send_message(user_id, reply_message,
                             reply_markup=markup)
 
 
-def select_request_field_display(self, user_id: int, 
-                                    chat_id: int, call=None) -> None:
+def select_request_field_display(user_id: int, 
+                                chat_id: int, call=None) -> None:
     """Формирование и отправка сообщения в чат для пользователя 
     с кнопками для выбора конкретного поля текущей заявки на редактирование.
 
@@ -277,27 +300,31 @@ def select_request_field_display(self, user_id: int,
         call (object): telegram-response body
     """
 
+    
+    # переходим в нужное состояние
+    cur_node = bot_config.graph.get_node_by_id(node_id)
+    user_id = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
+    message_time = utils.message_datatime(call.message)
+
     # TODO
     # 1. Получить нужное состояние чата
     # 2. Составить список кнопок для их дальнейшего вывода
 
     # 1
-    tbl_messages.add(bot_config.session,
-                        id_chat = chat_id,
-                        tg_id_message = ..., # TODO
-                        message_text = ..., # TODO
-                        last_button_id = ..., # TODO
-                        time = ...) # TODO
+    # tbl_messages.add(bot_config.session,
+    #                     id_chat = chat_id,
+    #                     tg_id_message = ..., # TODO
+    #                     message_text = ..., # TODO
+    #                     last_button_id = ..., # TODO
+    #                     time = ...) # TODO
 
-    # 2
     markup = types.InlineKeyboardMarkup()
-    btns_text, btns_data = ['Адрес', "ФИО", "Номер телефона", ...] , ['address',"fullname",'phone_number', ...] # TODO
+    btns_text = ['Улица', 'Номер дома', 'Номер квартиры', 'Подъезд', 'Этаж', "Фамилия", "Имя", "Отчество", "Номер телефона"]
+    btns_data = ['street',"building",'apartment', 'entrance', 'first_name', 'last_name', 'surname', 'phone_number']
     markup.add(*[types.InlineKeyboardButton(text, callback_data=data) for text, data in zip(btns_text, btns_data)])
 
-    #
     reply_message = "Выберите поле для редактирования:"
-    bot_config.bot.send_message(user_id, reply_message,
-                            reply_markup=markup) 
+    bot_config.bot.send_message(user_id, reply_message, reply_markup=markup) 
 
 
 def request_confirm_verification_answer(call):

@@ -12,35 +12,8 @@ from libs.number_extractor.extractor import number_extractor
 
 
 class Utils:
-    # def __init__(self):
-        # self.INF = 1000
-        # self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
-
-        # self.start_node_id = 0
-        # self.graph = Graph()
-        # self.graph.make_graph_by_configs(["configs/classifier.json", 
-        #                                   "configs/personal_data.json"])
-        
-        # with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
-        #     self.required_fields = json.load(f)
-
-        # with open('configs/node_by_fields.json', encoding="utf-8") as f:
-        #     self.node_by_field = json.load(f)
-
-        # url = URL.create(
-        #     drivername="postgresql",
-        #     username="postgres",
-        #     password='postgres',
-        #     port='5433',
-        #     host="localhost",
-        #     database="postgres"
-        # )
-        # engine = create_engine(url)
-        # self.session = sessionmaker(bind=engine)
-
 
     def send_message(self, 
-                     bot,
                      user_id: int, 
                      message_text: str, 
                      buttons: list[str],
@@ -79,7 +52,7 @@ class Utils:
         markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(*buttons)
 
-        bot.send_message(user_id, message_text, reply_markup=markup)
+        bot_config.bot.send_message(user_id, message_text, reply_markup=markup)
 
 
     def message_datatime(self, message: dict) -> datetime:
@@ -170,7 +143,7 @@ class Utils:
         return None, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
-    def next_sheme(self, bot, message, node_id):
+    def next_sheme(self, message, node_id):
         """Переход к следующему сценарию. 
         Если все сценарии пройдены, переходим к отправке заявки.
 
@@ -195,7 +168,7 @@ class Utils:
         # отправляем заявку в росквартал
         if new_start_node is None:
             print('отправка заявки')
-            self.send_message(bot,  user_id, 'Отправка заявки в росквартал', [], 0, False)
+            self.send_message(user_id, 'Отправка заявки в росквартал', [], 0, False)
             ...
             # TODO: отправка заявки в росквартал
             # chat.stage = 0 in db
@@ -223,7 +196,7 @@ class Utils:
         buttons = self.make_buttons(new_start_node)
         message_text = new_start_node.text
 
-        self.send_message(bot, user_id, message_text, buttons, cnt_buttoms_on_kb, True)
+        self.send_message(user_id, message_text, buttons, cnt_buttoms_on_kb, True)
 
 
     def remember_subclass(self, node_id, id_chat):
