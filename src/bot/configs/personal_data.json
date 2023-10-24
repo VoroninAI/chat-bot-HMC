@@ -3,12 +3,6 @@
         "text" : "Получение личных данных",
         "node_type" : "SKIP",
         "buttons":{
-            "все личные данные" : {
-                "text" : "Введите адрес и номер телефона",
-                "buttons" : [],
-                "node_type" : "INTERMEDIAT",
-                "input_type" : "all_person_data"
-            },
             "телефон" : {
                 "text" : "Укажите ваш номер телефона:",
                 "buttons" : [],

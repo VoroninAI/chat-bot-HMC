@@ -111,11 +111,11 @@ class CRUD_tblRequests:
                         .filter_by(id_chat=id_chat) \
                         .filter_by(status='DEFINING') \
                         .first()
-            
+        
             if request is None or request.fields is None:
                 return None
-            
-            return json.loads(request.fields)
+                
+            return request.fields
         
 
     def get_request_by_id_chat_not_json(self, session: Session, id_chat: int) -> tblRequests:
@@ -139,6 +139,12 @@ class CRUD_tblRequests:
 
 
     def get_request_fields(self, session: Session, user_id: int, chat_id: int):
+        with session.begin() as db:
+            q = db.query(self.model) \
+                  .filter(tblRequests.id_chat==id_chat) \
+                  .filter(tblRequests.status=='DEFINING') \
+                  .update({'status': 'ACCEPTED'})
+
         return {'f1': "tes1", 'f2': 'test2'}
 
 

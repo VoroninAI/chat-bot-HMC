@@ -1,35 +1,36 @@
 from .utils import utils
 from .config import bot_config
-from ..db.crud import tbl_messages, tbl_requests
+from db.crud import tbl_messages, tbl_requests
 from telebot import types
 
 
-def command_help(self, message : dict) -> None:
+def command_help(message : dict) -> None:
     """Обработка кнопки "help". Выводится иноформация 
     о доступных командах
 
     Args:
         message (dict): объект сообщения, полученный из телеграмма
     """
-
+    print('command_help')
     user_id = message.from_user.id
     text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
     utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
-def command_start(self, message : dict) -> None:
+def command_start(message : dict) -> None:
     """Обработка кнопки "start". Выводится приветственное 
     сообщение и кнопки с первым уровнем классификации.
 
     Args:
         message (dict): объект сообщения, полученный из телеграмма
     """
+    print('command_start')
     chat_id = message.chat.id
     user_id = message.from_user.id
     message_dt = utils.message_datatime(message)
     
     # chat_stage - 0 - номер сценария в графе
-    self.add_new_user(user_id, chat_id, 0)
+    utils.add_new_user(user_id, chat_id, 0)
 
     # запоминаем, последнее сообщение - "start"
     tbl_messages.add(bot_config.session,
@@ -47,25 +48,26 @@ def command_start(self, message : dict) -> None:
                         bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
-def command_about_company(self, message : dict) -> None:
+def command_about_company(message : dict) -> None:
     """Обработка кнопки "about_company". Выводится информация 
     о работе управляющей компании.
 
     Args:
         message (dict): объект сообщения, полученный из телеграмма
     """
-
+    print('command_about_company')
     user_id = message.from_user.id
     text = 'время работы УК. \n Место работы УК'
     utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
-def cancel_verification_form(self, message) -> None:
+def cancel_verification_form(message) -> None:
     """Вывод формы для подтверждения завершения диалога
 
     Args:
         message (dict): объект сообщения, полученный из телеграмма
     """
+    print('cancel_verification_form')
     user_id = message.from_user.id
     text = 'Диалог завершен'
     utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
@@ -76,18 +78,19 @@ def cancel_verification_form(self, message) -> None:
         types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
     
     utils.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
-    return bot_config.bot.register_next_step_handler(message, self.cancel_verification_answer_handler)
+    return bot_config.bot.register_next_step_handler(message, cancel_verification_answer)
 
 
-def cancel_verification_answer(self, call):
+def cancel_verification_answer(call):
     """Обработка ответа на форму подтверждения завершения диалога
 
     Args:
         call (dict): объект сообщения, полученный из телеграмма
     """
+    print('cancel_verification_answer')
     if not hasattr(call, 'data'):
         if call.text == '/start':
-            self.start(call)
+            start(call)
         else:
             self.message_handeler(call)
         return
