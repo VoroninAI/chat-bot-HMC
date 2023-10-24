@@ -18,21 +18,26 @@ class CRUD_tblChats:
 
     def add(self, 
             session: Session,
-            chat_id: int,
+            id_chat: int,
             id_user: int,
             status: enumChatStatus,
             stage: int
             ) -> None:
         
-        chat_exists = self.exists(session, chat_id)
+        chat_exists = self.exists(session, id_chat)
 
         if not chat_exists:
             with session.begin() as db:
-                new_row = self.model(id_chat=chat_id, 
+                new_row = self.model(id_chat=id_chat, 
                                     id_user=id_user,
                                     status=status,
                                     stage=stage)
                 db.add(new_row)
+        elif not stage is None:
+            with session.begin() as db:
+                db.query(self.model) \
+                .filter(tblChats.id_chat==id_chat) \
+                .update({'stage': stage})
 
 
     def get_user_by_chat_id(self, session: Session, id_chat: int) -> int:
@@ -64,22 +69,10 @@ class CRUD_tblChats:
 
 
     def set_stage(self, session: Session, id_chat: int, stage: int) -> int:
-        chat_exists = self.exists(session, id_chat)
-
-        if chat_exists:
-            with session.begin() as db:
-                q = db.query(self.model) \
-                      .filter(self.model.id_chat == id_chat) \
-                      .first()
-
-                if q is not None:
-                    stage = int(q.stage)
-                    return stage
-        
         with session.begin() as db:
-            q = db.query(self.model) \
-                  .filter(tblChats.id_chat==id_chat) \
-                  .update({'stage': stage})
+            db.query(self.model) \
+            .filter(tblChats.id_chat==id_chat) \
+            .update({'stage': stage})
 
 
 tbl_chats = CRUD_tblChats(tblChats)

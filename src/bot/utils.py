@@ -1,47 +1,42 @@
 import sys
 from datetime import datetime
 import re
-import enum
 from telebot import types
-
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import create_engine
-from sqlalchemy.engine.url import URL
 
 sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 
-from graph import Node, Graph
+from libs.config import Buttons, bot_config
+from graph import Node
 from db.crud import tbl_messages, tbl_chats, tbl_requests
-from number_extractor.extractor import number_extractor
-
-
-class Buttons(enum.Enum):
-    return_button = 'Назад'
-    full_list_button = 'Полный список'
-    end_button = 'END'
-    send_text_to_nn = 'Текст будет отправлен на обработку'
-    output_full_list = 'Выведен полный список классов'
+from libs.number_extractor.extractor import number_extractor
 
 
 class Utils:
-    def __init__(self):
-        self.INF = 1000
-        self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
+    # def __init__(self):
+        # self.INF = 1000
+        # self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
 
-        self.start_node_id = 0
-        self.graph = Graph()
-        self.graph.make_graph_by_configs(["configs/classifier.json", 
-                                          "configs/personal_data.json"]) 
-        url = URL.create(
-            drivername="postgresql",
-            username="postgres",
-            password='postgres',
-            port='5433',
-            host="localhost",
-            database="postgres"
-        )
-        engine = create_engine(url)
-        self.session = sessionmaker(bind=engine)
+        # self.start_node_id = 0
+        # self.graph = Graph()
+        # self.graph.make_graph_by_configs(["configs/classifier.json", 
+        #                                   "configs/personal_data.json"])
+        
+        # with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
+        #     self.required_fields = json.load(f)
+
+        # with open('configs/node_by_fields.json', encoding="utf-8") as f:
+        #     self.node_by_field = json.load(f)
+
+        # url = URL.create(
+        #     drivername="postgresql",
+        #     username="postgres",
+        #     password='postgres',
+        #     port='5433',
+        #     host="localhost",
+        #     database="postgres"
+        # )
+        # engine = create_engine(url)
+        # self.session = sessionmaker(bind=engine)
 
 
     def send_message(self, 
@@ -70,7 +65,7 @@ class Utils:
         """
         # выводим кнопку "полный список", если она не была нажата 
         # и количество кнопок больше допустимого
-        if cur_cnt_buttons_on_kb != self.INF and \
+        if cur_cnt_buttons_on_kb != bot_config.INF and \
             cur_cnt_buttons_on_kb < len(buttons):
 
             # выводим только часть кнопок
@@ -135,44 +130,44 @@ class Utils:
             tuple(Node, int, int): вершина графа, 
             количество кнопок для вывода, id предыдушей кнопки
         """
-        last_button_id = tbl_messages.get_last_button_id(self.session, id_chat)
+        last_button_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
 
         if text == 'Назад':
             # получаем id предыдущей кнопки
-            parent_node = self.graph.get_node_by_id(last_button_id)
+            parent_node = bot_config.graph.get_node_by_id(last_button_id)
             
             # если до этого была выбрана терминальная вершина, 
             # то надо вернуться на два шага назад
             if parent_node.node_type == 'END':
-                parent_node = self.graph.get_node_by_id(parent_node.parent_id)
-                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                parent_node = bot_config.graph.get_node_by_id(parent_node.parent_id)
+                return parent_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
                 
             # если дважды нажали кнопку "назад", last_button будет текущей кнопкой, 
             # надо дважды подняться по предкам
             if last_button_id == parent_node.id:
-                parent_node = self.graph.get_node_by_id(parent_node.parent_id)
-                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                parent_node = bot_config.graph.get_node_by_id(parent_node.parent_id)
+                return parent_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
             # получаем объект предыдущей кнопки, 
             # если не находимся в кнопке start
             if parent_node.parent_id != -1:
-                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                return parent_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
             
-            cur_node = self.graph.get_node_by_id(self.start_node_id)
-            return cur_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+            cur_node = bot_config.graph.get_node_by_id(self.start_node_id)
+            return cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
         
         if text == 'Полный список':
             # получаем кнопку, которая была выбрана 
             # на предыдущем шаге
-            return self.graph.get_node_by_id(last_button_id), self.INF, last_button_id
+            return bot_config.graph.get_node_by_id(last_button_id), bot_config.INF, last_button_id
 
         # поиск вершины  в графе
-        for _, node in self.graph.lst_nodes.items():
+        for _, node in bot_config.graph.lst_nodes.items():
             if node.class_name == text:
                 # запоминаем, какую кнопку выбрал пользователь
-                return node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                return node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
         
-        return None, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+        return None, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
     def next_sheme(self, bot, message, node_id):
@@ -182,42 +177,43 @@ class Utils:
         Args:
             message (dict): объект сообщения, полученный из телеграмма
         """
-        cnt_buttoms_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
+        cnt_buttoms_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id
         id_chat = message.chat.id
-        cur_sheme_in_graph = tbl_chats.get_stage(self.session, id_chat)
-
+        cur_sheme_in_graph = tbl_chats.get_stage(bot_config.session, id_chat)
+        
         # если сценарий классификации завершен
         if cur_sheme_in_graph == 0:
             self.remember_subclass(node_id, id_chat)
 
         # переход к следующему сценарию
         cur_sheme_in_graph += 1
-        new_start_node = self.graph.next_sheme(cur_sheme_in_graph)
-        tbl_chats.set_stage(self.session, id_chat, cur_sheme_in_graph)
-
+        new_start_node = bot_config.graph.next_sheme(cur_sheme_in_graph)
+        tbl_chats.set_stage(bot_config.session, id_chat, cur_sheme_in_graph)
+        
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
+            print('отправка заявки')
             self.send_message(bot,  user_id, 'Отправка заявки в росквартал', [], 0, False)
             ...
             # TODO: отправка заявки в росквартал
             # chat.stage = 0 in db
             return
 
-        tbl_messages.add(self.session,
+        tbl_messages.add(bot_config.session,
                          id_chat = id_chat,
                          tg_id_message = message.message_id,
                          message_text = new_start_node.text,
                          last_button_id = new_start_node.id,
-                         time = self.message_datatime(message))    
+                         time = self.message_datatime(message))   
 
         # если находимся в вершине которую нужно пропустить 
         # (вершина со списком вопросов вместо кнопок),
         # переходим в следующую вершину
         if new_start_node.node_type == 'SKIP':
-            new_start_node = self.graph.get_child_node(new_start_node.id)
-            tbl_messages.add(self.session, 
+            new_start_node = bot_config.graph.get_child_node(new_start_node.id)
+            tbl_messages.add(bot_config.session, 
                              id_chat = id_chat, 
                              tg_id_message = message.message_id, 
                              message_text = new_start_node.text,
@@ -231,17 +227,17 @@ class Utils:
 
 
     def remember_subclass(self, node_id, id_chat):
-        parent_path = self.graph.get_parent_path(node_id)
+        parent_path = bot_config.graph.get_parent_path(node_id)
         
         subclass = ''
         for node in parent_path:
-            subclass += node.text + '. '
+            subclass += node.class_name + '. '
         
-        tbl_requests.set_subclass(self.session, id_chat, subclass)
+        tbl_requests.subclass_append(bot_config.session, id_chat, subclass)
 
 
     def is_field_in_db(self, id_chat, field):
-        ner_dict = tbl_requests.get_request_by_id_chat(self.session, id_chat)
+        ner_dict = tbl_requests.get_request_by_id_chat(bot_config.session, id_chat)
 
         if ner_dict is None or \
             field not in ner_dict.keys() or \
@@ -250,6 +246,45 @@ class Utils:
             return False
         
         return True
+
+
+    def get_empty_fields(self, class_, chat_id) -> None:
+        """Проверка заполнения всех полей заявки
+
+        Args:
+            class_ (int): номер класса заявки
+
+            chat_id (int): идентификатор чата в телеграмме
+        
+        Returns:
+            tuple(bool, list[str]): 
+        """
+        ner_dict = tbl_requests.get_request_by_id_chat(bot_config.session, chat_id)
+        class_fields =  bot_config.req_fields[str(class_)]
+        empty_fields = []
+
+        if ner_dict is None:
+            return class_fields
+        
+        # if class_ == 5:
+        #     for i in  class_fields[:-3]:
+        #         if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+        #             empty_fields.append(i)
+
+        #     if ner_dict['hot_water'] == None and \
+        #        ner_dict['cold_water'] == None and \
+        #        ner_dict['electricity'] == None:
+        #         empty_fields.append('hot_water')
+        #         empty_fields.append('cold_water')
+        #         empty_fields.append('electricity')
+            
+        #     return empty_fields
+        
+        for i in class_fields:
+            if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                empty_fields.append(i)
+
+        return empty_fields
 
 
     def clear_text(self, message: str) -> str:

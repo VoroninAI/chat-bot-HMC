@@ -1,0 +1,9 @@
+decouple
+psycopg2
+natasha
+sqlalchemy
+telebot
+yargy
+sshtunnel
+pika
+python-decouple
