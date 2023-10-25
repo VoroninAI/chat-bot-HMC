@@ -44,6 +44,9 @@ class BotConfig():
 
         with open('configs/node_by_fields.json', encoding="utf-8") as f:
             self.node_by_field = json.load(f)
+        
+        with open('configs/fields_db_names.json', encoding="utf-8") as f:
+            self.fields_db_names = json.load(f)
 
         url = URL.create(
             drivername="postgresql",

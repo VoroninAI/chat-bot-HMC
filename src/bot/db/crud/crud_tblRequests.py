@@ -71,7 +71,7 @@ class CRUD_tblRequests:
                 .first()
 
             if q is None or q.subclass is None:
-                return ''
+                return None
             return q.subclass
 
 

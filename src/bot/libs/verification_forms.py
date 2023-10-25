@@ -87,22 +87,37 @@ def check_request_verification_form(user_id, chat_id):
     Если “Нет” предложить редактировать поля заявки.
     """
     print('check_request_verification_form')
+    request_text = ''
+    
     # Получение указанных полей в заявке
-    req_fields = tbl_requests.get_request_by_id_chat(bot_config.session,  
-                                                 chat_id)
-    # req_fields = tbl_requests.get_request_fields(bot_config.session, 
-    #                                              user_id, 
-    #                                              chat_id)
+    request_fields = tbl_requests.get_request_by_id_chat(
+        bot_config.session, chat_id)
+    
+    for field in request_fields.keys():
+        if field in bot_config.fields_db_names.keys():
+            request_text += bot_config.fields_db_names[field]
+            request_text += ': ' + request_fields[field] + '\n'
+    
+    _class = tbl_requests.get_request_class(bot_config.session, chat_id)
+
+    if not _class is None:
+        request_text += bot_config.fields_db_names['_class'] + \
+                        ': ' + _class + '\n'
+    
+    subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
+    
+    if not subclass is None:
+        request_text += bot_config.fields_db_names['subclass'] + \
+                        ':  ' + subclass + '\n'
+    
+    request_text += 'Корректно ли заполнены все поля?'
 
     markup = types.InlineKeyboardMarkup()
     markup.add(
         types.InlineKeyboardButton("Да", callback_data='correct_yes'),
         types.InlineKeyboardButton("Нет", callback_data='correct_no'))
 
-    reply_message = ''.join(list(map(lambda v: f"{v[0]} = {v[1]}\n", req_fields.items()))) + \
-                    "\nКорректно ли заполнены все поля?"
-
-    bot_config.bot.send_message(user_id, reply_message, reply_markup=markup)
+    bot_config.bot.send_message(user_id, request_text, reply_markup=markup)
 
 
 def check_request_verification_answer(call) -> None:
@@ -162,22 +177,6 @@ def select_request_field_display(user_id: int,
         call (object): telegram-response body
     """
     print('select_request_field_display')
-    # переходим в нужное состояние
-    cur_node = bot_config.graph.get_node_by_id(node_id)
-    user_id = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
-    message_time = utils.message_datatime(call.message)
-
-    # TODO
-    # 1. Получить нужное состояние чата
-    # 2. Составить список кнопок для их дальнейшего вывода
-
-    # 1
-    # tbl_messages.add(bot_config.session,
-    #                     id_chat = chat_id,
-    #                     tg_id_message = ..., # TODO
-    #                     message_text = ..., # TODO
-    #                     last_button_id = ..., # TODO
-    #                     time = ...) # TODO
 
     markup = types.InlineKeyboardMarkup()
     btns_text = ['Улица', 'Номер дома', 'Номер квартиры', 'Подъезд', 'Этаж', "Фамилия", "Имя", "Отчество", "Номер телефона"]
@@ -202,10 +201,31 @@ def request_confirm_verification_answer(call):
     # то отправляем заявку
     # в Росквартал
     if call.data == 'confirm_yes':
-        utils.send_request(user_id , chat_id)
+        send_request_to_RK_module(user_id , chat_id)
 
     # Если ответ  "Нет", 
     # то возвращаемся к состоянию
     # редактирования полей заявки
     elif call.data == 'confirm_no':
         check_request_display(user_id , chat_id)
+
+
+def send_request(user_id, chat_id):
+    """
+    Отправка заявки в модуль управления данными.
+    Вывод пользователю сообщения, от том что заявка отправлена,
+    вывод номера заявки и предложения начать новый диалог.
+    """
+    print('send_request')
+    # utils.get_empty_fields(class_, chat_id)
+    # TODO: 
+    check_request_verification_form(user_id, chat_id)
+    return
+
+
+def send_request_to_RK_module(user_id , chat_id):
+    print('send_request_to_RK_module')
+
+    text = 'Отправка заявки в RK модуль'
+    utils.send_message(user_id, text, [])
+    # TODO: отправка заявки в RK модуль

@@ -7,7 +7,6 @@ from telebot import types
 from db.crud import tbl_users, tbl_messages, tbl_chats, \
                     tbl_requests, tbl_homedata, tbl_counterdata
 from libs.config import bot_config, Buttons
-
 from libs import *
 
 
@@ -250,7 +249,7 @@ class Bot:
             if is_node_changed:
                 # прошли все сценарии
                 if cur_node is None:
-                    utils.send_request(user_id, id_chat)
+                    send_request(user_id, id_chat)
                     # TODO: отправка заявки
                     return
                 

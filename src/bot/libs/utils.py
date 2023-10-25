@@ -8,8 +8,8 @@ sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 from libs.config import Buttons, bot_config
 from graph import Node
 from db.crud import tbl_messages, tbl_chats, tbl_requests, tbl_users
-from libs.number_extractor.extractor import number_extractor
-from libs import *
+# from libs import *
+from .number_extractor.extractor import number_extractor
 
 
 class Utils:
@@ -280,22 +280,5 @@ class Utils:
         # добавляем пользователя, если еще не добавляли
         tbl_users.add(bot_config.session, user_id)
         tbl_chats.add(bot_config.session, chat_id, user_id, 'IDLE', stage)
-
-
-    def send_request(self, user_id, chat_id):
-        """
-        Отправка заявки в модуль управления данными.
-        Вывод пользователю сообщения, от том что заявка отправлена,
-        вывод номера заявки и предложения начать новый диалог.
-        """
-        print('send_request')
-        # utils.get_empty_fields(class_, chat_id)
-        # TODO: 
-        check_request_verification_form(user_id, chat_id)
-        return
-        
-        # send
-        reply_message = "Заявка сформирована и отправлена в Росквартал."
-        utils.send_message(user_id, reply_message)
 
 utils = Utils()

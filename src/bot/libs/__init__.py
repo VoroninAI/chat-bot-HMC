@@ -7,6 +7,7 @@ from .verification_forms import class_verification_answer, \
                                check_request_verification_answer, \
                                select_request_field_display, \
                                request_confirm_verification_answer, \
-                               check_request_verification_form
+                               check_request_verification_form, \
+                               send_request
 from .neural_handler import neural_handler
 from .utils import utils, Buttons
