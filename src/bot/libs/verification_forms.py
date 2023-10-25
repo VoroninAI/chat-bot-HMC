@@ -23,7 +23,6 @@ def class_verification_form(message: dict, node: Node) -> None:
     tbl_messages.add(bot_config.session,
                     id_chat = message.chat.id,
                     tg_id_message = message.message_id, 
-
                     message_text = node.class_name,
                     last_button_id = node.id,
                     time = utils.message_datatime(message))
@@ -78,7 +77,24 @@ def start_after_verification(call, text):
     utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
-def check_request_verification_form(user_id, chat_id):
+def get_all_request_fields(user_id, chat_id) -> dict:
+    request_fields = tbl_requests.get_request_by_id_chat(
+        bot_config.session, chat_id)
+    
+    _class = tbl_requests.get_request_class(bot_config.session, chat_id)
+    _class_name = bot_config.fields_users_names['_class']
+    request_fields[_class_name] = _class
+
+    subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
+    subclass_name = bot_config.fields_users_names['subclass']
+    request_fields[subclass_name] = subclass
+
+    # TODO: добавить получение ФИО, номера телефона
+
+    return request_fields
+
+
+def check_request_verification_form(user_id, chat_id) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
@@ -89,26 +105,14 @@ def check_request_verification_form(user_id, chat_id):
     print('check_request_verification_form')
     request_text = ''
     
-    # Получение указанных полей в заявке
-    request_fields = tbl_requests.get_request_by_id_chat(
-        bot_config.session, chat_id)
+    request_fields = get_all_request_fields(user_id, chat_id)
     
     for field in request_fields.keys():
-        if field in bot_config.fields_db_names.keys():
-            request_text += bot_config.fields_db_names[field]
-            request_text += ': ' + request_fields[field] + '\n'
-    
-    _class = tbl_requests.get_request_class(bot_config.session, chat_id)
+        if field in bot_config.fields_users_names.keys() and \
+            not request_fields[field] is None:
 
-    if not _class is None:
-        request_text += bot_config.fields_db_names['_class'] + \
-                        ': ' + _class + '\n'
-    
-    subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
-    
-    if not subclass is None:
-        request_text += bot_config.fields_db_names['subclass'] + \
-                        ':  ' + subclass + '\n'
+            request_text += bot_config.fields_users_names[field]
+            request_text += ': ' + request_fields[field] + '\n'
     
     request_text += 'Корректно ли заполнены все поля?'
 
@@ -140,7 +144,7 @@ def check_request_verification_answer(call) -> None:
     # то предложить форму с полями завки
     # на редактирование
     elif call.data == 'correct_no':
-        select_request_field_display(user_id , chat_id, call)
+        edit_request_field_verification_form(user_id , chat_id)
 
 
 def send_request_verification_form(user_id: int, chat_id: int) -> None:
@@ -165,8 +169,7 @@ def send_request_verification_form(user_id: int, chat_id: int) -> None:
                             reply_markup=markup)
 
 
-def select_request_field_display(user_id: int, 
-                                chat_id: int, call=None) -> None:
+def edit_request_field_verification_form(user_id: int, chat_id: int) -> None:
     """Формирование и отправка сообщения в чат для пользователя 
     с кнопками для выбора конкретного поля текущей заявки на редактирование.
 
@@ -177,14 +180,46 @@ def select_request_field_display(user_id: int,
         call (object): telegram-response body
     """
     print('select_request_field_display')
-
+    
     markup = types.InlineKeyboardMarkup()
-    btns_text = ['Улица', 'Номер дома', 'Номер квартиры', 'Подъезд', 'Этаж', "Фамилия", "Имя", "Отчество", "Номер телефона"]
-    btns_data = ['street',"building",'apartment', 'entrance', 'first_name', 'last_name', 'surname', 'phone_number']
-    markup.add(*[types.InlineKeyboardButton(text, callback_data=data) for text, data in zip(btns_text, btns_data)])
+    request_fields = get_all_request_fields(user_id, chat_id)
 
+    for field in request_fields:
+        if field in bot_config.fields_users_names.keys() and \
+            not request_fields[field] is None:
+
+            markup.add(
+                types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                            callback_data = 'edit_field_' + field))
+    
     reply_message = "Выберите поле для редактирования:"
     bot_config.bot.send_message(user_id, reply_message, reply_markup=markup) 
+
+
+def edit_request_field_verification_answer(call) -> None:
+    print('edit_request_field_verification_answer')
+    if not call.data.startswith('edit_field_'):
+        return None
+    
+    field = call.data.split('_')[2]
+
+    if field in ['counter_type', 'counter_place']:
+        # TODO: выбор счетчика
+        return
+
+    node_name = bot_config.fields_system_names[field]
+    node = bot_config.graph.get_node_by_name(node_name)
+
+    tbl_messages.add(bot_config.session,
+                    id_chat = call.message.chat.id,
+                    tg_id_message = call.message.message_id, 
+                    message_text = node_name, 
+                    last_button_id = node.id,
+                    time = utils.message_datatime(call.message))
+    
+    buttons = utils.make_buttons(node)
+
+    utils.send_message(call.from_user.id, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 def request_confirm_verification_answer(call):
@@ -207,7 +242,7 @@ def request_confirm_verification_answer(call):
     # то возвращаемся к состоянию
     # редактирования полей заявки
     elif call.data == 'confirm_no':
-        check_request_display(user_id , chat_id)
+        check_request_verification_form(user_id , chat_id)
 
 
 def send_request(user_id, chat_id):

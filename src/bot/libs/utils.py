@@ -8,7 +8,6 @@ sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 from libs.config import Buttons, bot_config
 from graph import Node
 from db.crud import tbl_messages, tbl_chats, tbl_requests, tbl_users
-# from libs import *
 from .number_extractor.extractor import number_extractor
 
 
@@ -172,11 +171,9 @@ class Utils:
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            print('отправка заявки')
-            self.send_message(user_id, 'Отправка заявки в росквартал', [], 0, False)
-            ...
-            # TODO: отправка заявки в росквартал
-            # chat.stage = 0 in db
+            from .verification_forms import check_request_verification_form
+            check_request_verification_form(user_id, id_chat)
+            # TODO: chat.stage = 0 in db
             return
 
         tbl_messages.add(bot_config.session,

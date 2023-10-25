@@ -383,7 +383,7 @@
                 "buttons" : [],
                 "node_type" : "END",
                 "input_type" : "SCORE",
-                "db_field_name":"counter_count"
+                "db_field_name":"count"
             }
         }
     }

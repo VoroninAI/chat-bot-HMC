@@ -57,6 +57,10 @@ class Bot:
         def request_confirm__verification_answer_handler(call) -> None:
             request_confirm_verification_answer(call)
         
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('edit_field_'))
+        def edit_request_field_verification_answer_handler(call)-> None:
+            edit_request_field_verification_answer(call)
+        
         bot_config.bot.polling(none_stop=True, interval=0)
 
 
@@ -159,8 +163,9 @@ class Bot:
         self.button_handler(child_node, cur_cnt_buttons_on_kb, user_id, message_text, message.id, message_time, chat_id, message)
 
 
-    def button_handler(self, cur_node, cur_cnt_buttons_on_kb, user_id, 
-                        message_text, message_id, message_time, id_chat, message) -> None:
+    def button_handler(self, cur_node, cur_cnt_buttons_on_kb, 
+                       user_id, message_text, message_id, 
+                       message_time, id_chat, message = None) -> None:
         """Обработка кнопок. 
         Текстовое сообщение отправляется на нейросетевую обработку.
         После находим последнее состояние, в котором были, продолжаем диалог.
@@ -180,11 +185,11 @@ class Bot:
                             last_button_id = cur_node.id,
                             time = message_time)
 
-        # if not cur_node.db_field_name is None:
+        print(cur_node.db_field_name)
+        if not cur_node.db_field_name is None:
             # TODO: запись в заявку данных 
-            # tbl_requests.set_field(bot_config.session, cur_node.db_field_name, message_text)
+            tbl_requests.set_fields(bot_config.session, user_id, id_chat, cur_node.db_field_name, message_text)
 
-        print(cur_node)
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
@@ -504,44 +509,45 @@ class Bot:
         cur_req = tbl_requests.get_request_by_id_chat_not_json(bot_config.session,id_chat)
         list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(bot_config.session, cur_req['home_id'])
         
-        if call.data.startswith('counters_'):
-            choice = call.data.split('_')[1]
-            if choice:
-            
-                choosen_count=int(choice) + 1
-                tbl_messages.add(bot_config.session,
-                        id_chat = call.message.chat.id,
-                        tg_id_message = call.message.message_id, 
-                        message_text = f'вы выбрали {choosen_count} счетчик',
-                        last_button_id = node.id,
-                        time = utils.message_datatime(call.message))
-                utils.send_message(id_chat, f'вы выбрали {choosen_count} счетчик', [])
-                dict_y = list_of_counters_for_home_id[int(choice)]
-                cur_req = tbl_requests.get_request_by_id_chat_not_json(bot_config.session, id_chat)
-                part_counter = ['counter_id','type','place']
+        if not call.data.startswith('counters_'):
+            return None
 
-                name_node = 'Передача показаний'
-                # for key in part_counter:
-                #     cur_req[key] = dict_y[key]
-                # if cur_req['type'] == 'холодная':
-                #     name_node = 'question_enter_hot'
-                # if cur_req['type'] == 'горячая':
-                #     name_node = 'question_enter_cold'
-                # if cur_req['type'] == 'электро':
-                #     name_node = 'Электричство'
-                node = bot_config.graph.get_node_by_name(name_node)
-                tbl_requests.set_ner(bot_config.session, id_chat, cur_req)
-                # Send a message to the user asking for readings
-                tbl_messages.add(bot_config.session,
-                                id_chat=call.message.chat.id,
-                                tg_id_message=call.message.message_id,
-                                message_text=node.text,
-                                last_button_id=node.id,
-                                time=utils.message_datatime(call.message))
+        choice = call.data.split('_')[1]
+        if choice:
+            choosen_count=int(choice) + 1
+            tbl_messages.add(bot_config.session,
+                    id_chat = call.message.chat.id,
+                    tg_id_message = call.message.message_id, 
+                    message_text = f'вы выбрали {choosen_count} счетчик',
+                    last_button_id = node.id,
+                    time = utils.message_datatime(call.message))
+            utils.send_message(id_chat, f'вы выбрали {choosen_count} счетчик', [])
+            dict_y = list_of_counters_for_home_id[int(choice)]
+            cur_req = tbl_requests.get_request_by_id_chat_not_json(bot_config.session, id_chat)
+            part_counter = ['counter_id','type','place']
 
-                utils.send_message(id_chat, node.text, [])
-                # TODO: если нет ни одного счетчика, говорить, что нет счетчиков, выводить на старт
-                return
+            name_node = 'Передача показаний'
+            # for key in part_counter:
+            #     cur_req[key] = dict_y[key]
+            # if cur_req['type'] == 'холодная':
+            #     name_node = 'question_enter_hot'
+            # if cur_req['type'] == 'горячая':
+            #     name_node = 'question_enter_cold'
+            # if cur_req['type'] == 'электро':
+            #     name_node = 'Электричство'
+            node = bot_config.graph.get_node_by_name(name_node)
+            tbl_requests.set_ner(bot_config.session, id_chat, cur_req)
+            # Send a message to the user asking for readings
+            tbl_messages.add(bot_config.session,
+                            id_chat=call.message.chat.id,
+                            tg_id_message=call.message.message_id,
+                            message_text=node.text,
+                            last_button_id=node.id,
+                            time=utils.message_datatime(call.message))
+
+            utils.send_message(id_chat, node.text, [])
+
+            # TODO: если нет ни одного счетчика, говорить, что нет счетчиков, выводить на старт
 
 
 bot = Bot()
