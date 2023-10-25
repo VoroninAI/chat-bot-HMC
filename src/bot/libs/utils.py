@@ -7,40 +7,13 @@ sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 
 from libs.config import Buttons, bot_config
 from graph import Node
-from db.crud import tbl_messages, tbl_chats, tbl_requests
-from libs.number_extractor.extractor import number_extractor
+from db.crud import tbl_messages, tbl_chats, tbl_requests, tbl_users
+# from libs import *
+from .number_extractor.extractor import number_extractor
 
 
 class Utils:
-    # def __init__(self):
-        # self.INF = 1000
-        # self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
-
-        # self.start_node_id = 0
-        # self.graph = Graph()
-        # self.graph.make_graph_by_configs(["configs/classifier.json", 
-        #                                   "configs/personal_data.json"])
-        
-        # with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
-        #     self.required_fields = json.load(f)
-
-        # with open('configs/node_by_fields.json', encoding="utf-8") as f:
-        #     self.node_by_field = json.load(f)
-
-        # url = URL.create(
-        #     drivername="postgresql",
-        #     username="postgres",
-        #     password='postgres',
-        #     port='5433',
-        #     host="localhost",
-        #     database="postgres"
-        # )
-        # engine = create_engine(url)
-        # self.session = sessionmaker(bind=engine)
-
-
     def send_message(self, 
-                     bot,
                      user_id: int, 
                      message_text: str, 
                      buttons: list[str],
@@ -63,6 +36,7 @@ class Utils:
             add_return_buttun (bool, optional): флаг, показывающий добавлять
             кнопку "Назад" или нет. Defaults to True.
         """
+        print('send_message')
         # выводим кнопку "полный список", если она не была нажата 
         # и количество кнопок больше допустимого
         if cur_cnt_buttons_on_kb != bot_config.INF and \
@@ -79,7 +53,7 @@ class Utils:
         markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(*buttons)
 
-        bot.send_message(user_id, message_text, reply_markup=markup)
+        bot_config.bot.send_message(user_id, message_text, reply_markup=markup)
 
 
     def message_datatime(self, message: dict) -> datetime:
@@ -92,6 +66,7 @@ class Utils:
         Returns:
             datetime: дата и время сообщения в типе datetime
         """
+        print('message_datatime')
         dt = datetime.fromtimestamp(message.date)
         return dt
     
@@ -108,6 +83,7 @@ class Utils:
         Returns:
             list[str]: список названий кнопок
         """
+        print('make_buttons')
         buttons = []
         
         if node.buttons is None:
@@ -130,6 +106,7 @@ class Utils:
             tuple(Node, int, int): вершина графа, 
             количество кнопок для вывода, id предыдушей кнопки
         """
+        print('get_cur_node_by_text')
         last_button_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
 
         if text == 'Назад':
@@ -170,13 +147,14 @@ class Utils:
         return None, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
-    def next_sheme(self, bot, message, node_id):
+    def next_sheme(self, message, node_id):
         """Переход к следующему сценарию. 
         Если все сценарии пройдены, переходим к отправке заявки.
 
         Args:
             message (dict): объект сообщения, полученный из телеграмма
         """
+        print('next_sheme')
         cnt_buttoms_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
         user_id = message.from_user.id
         id_chat = message.chat.id
@@ -195,7 +173,7 @@ class Utils:
         # отправляем заявку в росквартал
         if new_start_node is None:
             print('отправка заявки')
-            self.send_message(bot,  user_id, 'Отправка заявки в росквартал', [], 0, False)
+            self.send_message(user_id, 'Отправка заявки в росквартал', [], 0, False)
             ...
             # TODO: отправка заявки в росквартал
             # chat.stage = 0 in db
@@ -219,14 +197,14 @@ class Utils:
                              message_text = new_start_node.text,
                              last_button_id = new_start_node.id,
                              time = self.message_datatime(message)) 
-
         buttons = self.make_buttons(new_start_node)
         message_text = new_start_node.text
 
-        self.send_message(bot, user_id, message_text, buttons, cnt_buttoms_on_kb, True)
+        self.send_message(user_id, message_text, buttons, cnt_buttoms_on_kb, True)
 
 
     def remember_subclass(self, node_id, id_chat):
+        print('remember_subclass')
         parent_path = bot_config.graph.get_parent_path(node_id)
         
         subclass = ''
@@ -237,6 +215,7 @@ class Utils:
 
 
     def is_field_in_db(self, id_chat, field):
+        print('is_field_in_db')
         ner_dict = tbl_requests.get_request_by_id_chat(bot_config.session, id_chat)
 
         if ner_dict is None or \
@@ -259,6 +238,7 @@ class Utils:
         Returns:
             tuple(bool, list[str]): 
         """
+        print('get_empty_fields')
         ner_dict = tbl_requests.get_request_by_id_chat(bot_config.session, chat_id)
         class_fields =  bot_config.req_fields[str(class_)]
         empty_fields = []
@@ -288,10 +268,17 @@ class Utils:
 
 
     def clear_text(self, message: str) -> str:
+        print('clear_text')
         text = re.sub(r'\s+', ' ', message)
         text = number_extractor.replace_groups(text)
         text = text.strip()
         return text
 
+
+    def add_new_user(self, user_id, chat_id, stage = None):
+        print('add_new_user')
+        # добавляем пользователя, если еще не добавляли
+        tbl_users.add(bot_config.session, user_id)
+        tbl_chats.add(bot_config.session, chat_id, user_id, 'IDLE', stage)
 
 utils = Utils()

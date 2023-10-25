@@ -146,10 +146,9 @@ class Graph:
 
         for q_class_name, q_content in content.items():
             db_field_name = self.get_content_by_key(q_content, 'db_field_name')
-            buttons = self.get_content_by_key(q_content, 'text')
+            buttons = self.get_content_by_key(q_content, 'buttons')
             if buttons is None:
                 buttons = []
-            
             
             cur_node = self.create_node(q_content['text'], parent_id, q_class_name, 
                                         q_content['node_type'], buttons, db_field_name)

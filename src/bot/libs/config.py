@@ -4,6 +4,7 @@ import json
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
+import pprint
 
 from telebot import TeleBot
 # from rabbitmq import RabbitMQ
@@ -36,11 +37,16 @@ class BotConfig():
         self.graph.make_graph_by_configs(["configs/classifier.json", 
                                           "configs/personal_data.json"])
         
+        #pprint.pprint(self.graph.lst_nodes)
+
         with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)
 
         with open('configs/node_by_fields.json', encoding="utf-8") as f:
             self.node_by_field = json.load(f)
+        
+        with open('configs/fields_db_names.json', encoding="utf-8") as f:
+            self.fields_db_names = json.load(f)
 
         url = URL.create(
             drivername="postgresql",
