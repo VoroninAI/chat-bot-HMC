@@ -2,13 +2,12 @@ from sqlalchemy import Column, Integer, ForeignKey
 from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import VARCHAR, TEXT
 from .tblHomedata import tblHomedata
-from .tblMDValues import tblMDValues
 from .enums import enumCtrType
 
 class tblCounterdata(DeclarativeBase):
     __tablename__ = 'tblCounterdata'
 
-    id_counterdata = Column('id_counterdata', Integer, primary_key=False)
+    id_counterdata = Column('id_counterdata', Integer, primary_key=True)
     id_homedata    = Column('id_homedata', Integer, ForeignKey(tblHomedata.id_homedata, ondelete='CASCADE'), nullable=False)
     id_meter   = Column('id_meter', Integer, nullable=False)
     counter_type   = Column('counter_type', enumCtrType, nullable=False)

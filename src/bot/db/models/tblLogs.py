@@ -7,7 +7,7 @@ from .tblChats import tblChats
 class tblLogs(DeclarativeBase):
     __tablename__ = 'tblLogs'
 
-    id_log  = Column('id_log', Integer, primary_key=False)
+    id_log  = Column('id_log', Integer, primary_key=True)
     id_chat = Column('id_chat', Integer, ForeignKey(tblChats.id_chat, ondelete='CASCADE'), nullable=False)
     date    = Column('date', TIMESTAMP, nullable=False)
     type    = Column('type', enumLogType, nullable=False)

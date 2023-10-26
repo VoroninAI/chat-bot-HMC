@@ -8,7 +8,7 @@ from .enums import enumReqStatus
 class tblRequests(DeclarativeBase):
     __tablename__ = 'tblRequests'
 
-    id_request     = Column('id_request', Integer, primary_key=False)
+    id_request     = Column('id_request', Integer, primary_key=True)
     id_chat        = Column('id_chat', Integer, ForeignKey(tblChats.id_chat, ondelete='CASCADE'), nullable=False)
     status         = Column('status', enumReqStatus, nullable=True)
     _class         = Column('_class', Integer, nullable=True)
