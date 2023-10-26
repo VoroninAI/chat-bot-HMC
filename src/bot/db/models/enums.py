@@ -25,3 +25,13 @@ enumPtrName = ENUM(
     'HELP', 
     'ABOUT', 
     'START', name='enumPtrName')
+
+enumCtrType = ENUM(
+    'COLD_WATER',
+    'HOT_WATER', 
+    'ELECTRICITY', name='enumCtrType')
+
+enumtariffType = ENUM(
+    'SINGLE_TARIFF',
+    'DOUBLE_TARIFF', 
+    'MULTIPLE_TARIFF', name='enumtariffType')

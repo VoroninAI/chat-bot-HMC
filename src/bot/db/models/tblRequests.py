@@ -8,13 +8,14 @@ from .enums import enumReqStatus
 class tblRequests(DeclarativeBase):
     __tablename__ = 'tblRequests'
 
-    id_request     = Column('id_request', Integer, primary_key=True)
+    id_request     = Column('id_request', Integer, primary_key=False)
     id_chat        = Column('id_chat', Integer, ForeignKey(tblChats.id_chat, ondelete='CASCADE'), nullable=False)
     status         = Column('status', enumReqStatus, nullable=True)
     _class         = Column('_class', Integer, nullable=True)
     subclass       = Column('subclass', TEXT, nullable=True)
     fields         = Column('fields', JSONB, nullable=True)
-    request_uuid   = Column('request_uuid', UUID, nullable=True)
+    id_appeal   = Column('id_appeal', Integer, nullable=True)
+    appeal_number   = Column('appeal_number', TEXT, nullable=True)
     message_hist   = Column('message_hist', TEXT, nullable=True)
 
 
