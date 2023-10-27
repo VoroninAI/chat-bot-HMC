@@ -3,6 +3,7 @@ from telebot import types
 from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests, tbl_homedata, tbl_counterdata
 from .config import bot_config
 from .utils import utils
+import pprint
 
 
 def class_verification_form(message: dict, node: Node) -> None:
@@ -229,19 +230,16 @@ def address_verification_answer(call):
         pass
 
 
-def get_all_request_fields(user_id, chat_id) -> dict:
+def get_all_request_fields(chat_id) -> dict:
     request_fields = tbl_requests.get_request_by_id_chat(
         bot_config.session, chat_id)
     
     _class = tbl_requests.get_request_class(bot_config.session, chat_id)
-    _class_name = bot_config.fields_users_names['_class']
-    request_fields[_class_name] = _class
+    node = bot_config.graph.get_node_by_class_number(_class)
+    request_fields['_class'] = node.class_name
 
     subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
-    subclass_name = bot_config.fields_users_names['subclass']
-    request_fields[subclass_name] = subclass
-
-    # TODO: добавить получение ФИО, номера телефона
+    request_fields['subclass'] = subclass
 
     return request_fields
 
@@ -257,14 +255,15 @@ def check_request_verification_form(user_id, chat_id) -> None:
     print('check_request_verification_form')
     request_text = ''
     
-    request_fields = get_all_request_fields(user_id, chat_id)
+    request_fields = get_all_request_fields(chat_id)
     
     for field in request_fields.keys():
         if field in bot_config.fields_users_names.keys() and \
             not request_fields[field] is None:
 
             request_text += bot_config.fields_users_names[field]
-            request_text += ': ' + request_fields[field] + '\n'
+            field_text = str(request_fields[field])
+            request_text += ': ' + field_text + '\n'
     
     request_text += 'Корректно ли заполнены все поля?'
 
@@ -334,7 +333,7 @@ def edit_request_field_verification_form(user_id: int, chat_id: int) -> None:
     print('select_request_field_display')
     
     markup = types.InlineKeyboardMarkup()
-    request_fields = get_all_request_fields(user_id, chat_id)
+    request_fields = get_all_request_fields(chat_id)
 
     for field in request_fields:
         if field in bot_config.fields_users_names.keys() and \
