@@ -1,9 +1,9 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import re
+import ast
+from pathlib import Path
+from pydantic import BaseSettings
 
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8', extra='ignore')
-
-class ModuleSettings(Settings):
+class ModuleSettings(BaseSettings):
     RMQ_HOST: str
     RMQ_VHOST: str
     RMQ_USER: str
@@ -31,4 +31,17 @@ class ModuleSettings(Settings):
     NER_DICT: str
     NER_MODEL: str
 
-settings = ModuleSettings()
+def get_env_file_data():
+    filename = str(Path(__file__).resolve().parent.joinpath('.env'))
+    with open(filename, mode='r') as file:
+        lines = [line.rstrip() for line in file]
+
+    data = dict()
+
+    for line in lines:
+        name, value = re.split(r'=', line, maxsplit=1)
+        data.update({str(name): ast.literal_eval(value)})
+
+    return data
+
+settings = ModuleSettings(**get_env_file_data())

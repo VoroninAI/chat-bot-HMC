@@ -1,12 +1,9 @@
 from pathlib import Path
-from decouple import Config, RepositoryEnv
 import pika
 from pika.exchange_type import ExchangeType
 from pika.exceptions import AMQPConnectionError, ConnectionClosed, UnroutableError, StreamLostError
 import ssl
-from sshtunnel import BaseSSHTunnelForwarderError, HandlerSSHTunnelForwarderError, SSHTunnelForwarder
 from pathlib import Path
-import json
 from config import settings
 
 class RabbitMQ:

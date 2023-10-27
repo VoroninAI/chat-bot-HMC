@@ -8,7 +8,6 @@ from classificator import Classificator, BertClassifier
 from validator import Validator
 from rabbitmq import RabbitMQ
 from logger import LoggingHandler
-from config import settings
 
 # дублирование класса для загрузки моделей (костыль)
 import __main__
@@ -28,7 +27,7 @@ class Pipeline(LoggingHandler):
         self.classificator = Classificator()
         print("Classificator ready!")
 
-        self.validator = Validator()
+        self.validator = Validator(self.base_path)
         print("Validator ready!")
 
         # Выставление таймаута для получения нового 

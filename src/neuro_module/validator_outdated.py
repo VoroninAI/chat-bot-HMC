@@ -2,8 +2,6 @@ import re
 from deeppavlov import build_model
 from pathlib import Path
 from deeppavlov.core.commands.utils import parse_config
-from typing import Any, Union
-from dataclasses import dataclass, field
 from config import settings
 
 #disable warnings
@@ -18,8 +16,6 @@ import logging
 logging.getLogger('deeppavlov').setLevel(logging.FATAL)
 logging.getLogger('transformers').setLevel(logging.FATAL)
 logging.getLogger('torch').setLevel(logging.FATAL)
-
-from dataclasses import dataclass, field
 
 class Entities:
     skips: tuple = ('O')

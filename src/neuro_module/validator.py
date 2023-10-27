@@ -1,13 +1,14 @@
 import re
-import os
-from deeppavlov import train_model, build_model
+from deeppavlov import build_model
 from deeppavlov.core.commands.utils import parse_config
 from config import settings
+
 """показания счетчика передать - вода 15 кубов свет 452
 счетчики передать - 18 вода
 передать показания счетчика воды - 491
 воду примите - 127
 """
+
 from dataclasses import dataclass, field
 
 class Entities:
@@ -169,6 +170,7 @@ class Validator:
             bio_entities = self.ner_model([line]) # метод для извлечения сущностей с помощью NER модели
             tokens = bio_entities[0][0] # текст
             labels = bio_entities[1][0] # метки
+            
             for token, label in zip(tokens, labels):
                 
 
