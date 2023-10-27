@@ -15,14 +15,14 @@
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "name",
-                "db_field_name":"secondname"
+                "db_field_name":"last_name"
             },
             "имя" : {
                 "text" : "Укажите ваше имя",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "name",
-                "db_field_name":"firstname"
+                "db_field_name":"first_name"
             },
             "отчество" : {
                 "text" : "Укажите ваше отчество",
