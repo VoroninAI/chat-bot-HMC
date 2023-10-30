@@ -1,9 +1,7 @@
 import json
 import pprint
 import sys
-
 from typing import List
-CONFIG_PATH = "configs/classifier.json"
 
 class Node:
     def __init__(
@@ -36,7 +34,8 @@ class Node:
         id = str(self.id) if not self.id is None else 'None'
         class_name = str(self.class_name) if not self.class_name is None else 'None'
         buttons = str(self.buttons) if not self.buttons is None else 'None'
-        return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + ')'
+        db_field_name = str(self.db_field_name) if not self.db_field_name is None else 'None'
+        return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + ' db_field_name=' + db_field_name + ')'
 
 
 class Graph:
@@ -151,7 +150,8 @@ class Graph:
                 buttons = []
             
             cur_node = self.create_node(q_content['text'], parent_id, q_class_name, 
-                                        q_content['node_type'], buttons, db_field_name)
+                                        q_content['node_type'], buttons, 
+                                        db_field_name = db_field_name)
             self.add_node(cur_node, False)
             parent_id = cur_node.id
 
@@ -183,7 +183,8 @@ class Graph:
 
                 buttons = self.make_buttons(content['buttons'])
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'],
-                                            buttons, content['input_type'], class_number, db_field_name) 
+                                            buttons, content['input_type'], class_number, 
+                                            db_field_name = db_field_name) 
 
             # добавляем вершину в граф
             self.add_node(cur_node, False)
@@ -222,7 +223,8 @@ class Graph:
         # создаем стартовую вершину для сценария
         node = self.create_node(button_text, self.parent_id_for_start, 
                                 start_key, json_dct['node_type'], buttons, 
-                                button_input_type, db_field_name)
+                                button_input_type, db_field_name = 
+                                db_field_name)
 
         self.add_node(node, True)
         self.dfs(node, json_dct['buttons'])
@@ -239,6 +241,6 @@ class Graph:
 # graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
 
 # pprint.pprint(graph.graph)
-# # pprint.pprint(graph.lst_nodes)
+# pprint.pprint(graph.lst_nodes)
 
 # pprint.pprint(graph.get_parent_path(66))

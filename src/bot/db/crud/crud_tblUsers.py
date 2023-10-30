@@ -12,7 +12,7 @@ class CRUD_tblUsers:
 
         Args:
             session (Session): класс для создания сессии
-            user_id (int): идентификатор пользователя в телеграмме
+            id_user (int): идентификатор пользователя в телеграмме
 
         Returns:
             bool: True если запись о пользователе существует в таблице.
@@ -37,7 +37,7 @@ class CRUD_tblUsers:
 
         Args:
             session (Session): класс для создания сессии
-            user_id (int): идентификатор пользователя в телеграмме
+            id_user (int): идентификатор пользователя в телеграмме
         """
         user_exists = self.exists(session, id_user)
         
@@ -50,6 +50,13 @@ class CRUD_tblUsers:
                                      middle_name=middle_name, 
                                      phone_number=phone_number)
                 db.add(new_row)
+
+
+    def update_field(self, session: Session, id_user: int, field_name: str, content: str) -> None:
+        with session.begin() as db:
+                db.query(self.model) \
+                .filter(tblUsers.id_chat==id_user) \
+                .update({field_name: content})
 
 
 tbl_users = CRUD_tblUsers(tblUsers)

@@ -8,13 +8,12 @@ sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
 from libs.config import Buttons, bot_config
 from graph import Node
 from db.crud import tbl_messages, tbl_chats, tbl_requests, tbl_users
-# from libs import *
 from .number_extractor.extractor import number_extractor
 
 
 class Utils:
     def send_message(self, 
-                     user_id: int, 
+                     id_user: int, 
                      message_text: str, 
                      buttons: list[str],
                      cur_cnt_buttons_on_kb=3,
@@ -23,7 +22,7 @@ class Utils:
         отправка его вместе с текстом сообщения.
 
         Args:
-            user_id (int): идентификатор пользователя, 
+            id_user (int): идентификатор пользователя, 
             которому отправляем сообщение
             
             message_text (str): текст сообщения
@@ -53,7 +52,7 @@ class Utils:
         markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
         markup.add(*buttons)
 
-        bot_config.bot.send_message(user_id, message_text, reply_markup=markup)
+        bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 
 
     def message_datatime(self, message: dict) -> datetime:
@@ -100,7 +99,7 @@ class Utils:
         Args:
             text (str): текст сообщения
 
-            user_id (int): идентификатор пользователя в телеграмме
+            id_user (int): идентификатор пользователя в телеграмме
 
         Returns:
             tuple(Node, int, int): вершина графа, 
@@ -156,7 +155,7 @@ class Utils:
         """
         print('next_sheme')
         cnt_buttoms_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
-        user_id = message.from_user.id
+        id_user = message.from_user.id
         id_chat = message.chat.id
         cur_sheme_in_graph = tbl_chats.get_stage(bot_config.session, id_chat)
         
@@ -172,11 +171,9 @@ class Utils:
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            print('отправка заявки')
-            self.send_message(user_id, 'Отправка заявки в росквартал', [], 0, False)
-            ...
-            # TODO: отправка заявки в росквартал
-            # chat.stage = 0 in db
+            from .verification_forms import check_request_verification_form
+            check_request_verification_form(id_user, id_chat)
+            # TODO: chat.stage = 0 in db
             return
 
         tbl_messages.add(bot_config.session,
@@ -200,7 +197,7 @@ class Utils:
         buttons = self.make_buttons(new_start_node)
         message_text = new_start_node.text
 
-        self.send_message(user_id, message_text, buttons, cnt_buttoms_on_kb, True)
+        self.send_message(id_user, message_text, buttons, cnt_buttoms_on_kb, True)
 
 
     def remember_subclass(self, node_id, id_chat):
@@ -275,10 +272,27 @@ class Utils:
         return text
 
 
-    def add_new_user(self, user_id, chat_id, stage = None):
+    def add_new_user(self, id_user, chat_id, stage = None):
         print('add_new_user')
         # добавляем пользователя, если еще не добавляли
-        tbl_users.add(bot_config.session, user_id)
-        tbl_chats.add(bot_config.session, chat_id, user_id, 'IDLE', stage)
+        tbl_users.add(bot_config.session, id_user)
+        tbl_chats.add(bot_config.session, chat_id, id_user, 'IDLE', stage)
+
+
+    def get_all_request_fields(chat_id) -> dict:
+        print('get_all_request_fields')
+        request_fields = tbl_requests.get_request_by_id_chat(
+            bot_config.session, chat_id)
+        
+        _class = tbl_requests.get_request_class(bot_config.session, chat_id)
+
+        node = bot_config.graph.get_node_by_class_number(_class)
+        request_fields['_class'] = node.class_name
+
+        subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
+        request_fields['subclass'] = subclass
+
+        return request_fields
+
 
 utils = Utils()

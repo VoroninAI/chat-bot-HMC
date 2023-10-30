@@ -4,6 +4,7 @@ from ..models.tblRequests import tblRequests
 from ..models.enums import enumChatStatus
 from sqlalchemy import or_
 import json
+import re
 
 
 class CRUD_tblRequests:
@@ -37,9 +38,26 @@ class CRUD_tblRequests:
                       .update({'_class': _class})
 
     
-    def set_fields(self, session: Session, id_chat: int, field_name: str, content: str) -> None:
+    def set_fields(self, session: Session, id_chat: int, id_user: int, field_name: str, content: str) -> None:
+        print('set_fields')
         # TODO: заполнение полей заявки
-        ...
+        request_exists = self.exists(session, id_chat, 'DEFINING')
+
+        if not request_exists:
+            fields = {field_name: content}
+            with session.begin() as db:
+                new_row = self.model(id_chat=id_chat, 
+                                     status='DEFINING',
+                                     fields=fields)
+                db.add(new_row)
+        else:
+            fields = self.get_request_fields(session, id_chat, id_user)
+            fields[field_name] = content
+            with session.begin() as db:
+                q = db.query(self.model) \
+                    .filter(tblRequests.id_chat==id_chat) \
+                    .filter(tblRequests.status=='DEFINING') \
+                    .update({'fields': fields})
 
 
     def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
@@ -57,7 +75,11 @@ class CRUD_tblRequests:
             if cur_subclass is None:
                 cur_subclass = ''
             
-            new_subclass = cur_subclass + '. ' + subclass
+            new_subclass = '. ' + subclass + cur_subclass
+
+            new_subclass = new_subclass.split('start. ')
+            new_subclass = new_subclass[0]
+            new_subclass = re.sub('^[\s\.]+', '', new_subclass)
 
             with session.begin() as db:
                 db.query(self.model) \
@@ -66,22 +88,9 @@ class CRUD_tblRequests:
                 .update({'subclass': new_subclass})
 
 
-
-    def get_subclass(self, session: Session, id_chat: str):
-        with session.begin() as db:
-            q = db.query(self.model) \
-                .filter(tblRequests.id_chat==id_chat) \
-                .filter(or_(tblRequests.status == 'DEFINING', 
-                            tblRequests.status == 'IN_PROGRESS_1')) \
-                .first()
-
-            if q is None or q.subclass is None:
-                return None
-            return q.subclass
-
-
     def set_ner(self, session: Session, id_chat: int, ner_json: json) -> None:
         request_exists = self.exists(session, id_chat, 'DEFINING')
+        # TODO: заменить затирание полей на обновление не пустых полей
 
         if not request_exists:
             with session.begin() as db:
@@ -95,6 +104,19 @@ class CRUD_tblRequests:
                     .filter(tblRequests.id_chat==id_chat) \
                     .filter(tblRequests.status=='DEFINING') \
                     .update({'fields': ner_json})
+
+
+    def get_subclass(self, session: Session, id_chat: str):
+        with session.begin() as db:
+            q = db.query(self.model) \
+                .filter(tblRequests.id_chat==id_chat) \
+                .filter(or_(tblRequests.status == 'DEFINING', 
+                            tblRequests.status == 'IN_PROGRESS_1')) \
+                .first()
+
+            if q is None or q.subclass is None:
+                return None
+            return q.subclass
 
 
     def get_request_class(self, session: Session, chat_id: str):
@@ -134,7 +156,8 @@ class CRUD_tblRequests:
                 return None
             
             return request.fields
-        
+
+    
     def close_requests(self, session: Session, id_chat: int) -> None:
         with session.begin() as db:
             q = db.query(self.model) \
@@ -143,14 +166,17 @@ class CRUD_tblRequests:
                   .update({'status': 'ACCEPTED'})
 
 
-    def get_request_fields(self, session: Session, user_id: int, chat_id: int):
+    def get_request_fields(self, session: Session, id_user: int, id_chat: int):
         with session.begin() as db:
-            q = db.query(self.model) \
-                  .filter(tblRequests.id_chat==id_chat) \
-                  .filter(tblRequests.status=='DEFINING') \
-                  .update({'status': 'ACCEPTED'})
+            request = db.query(self.model) \
+                        .filter(tblRequests.id_chat==id_chat) \
+                        .filter(tblRequests.status=='DEFINING') \
+                        .first()
 
-        return {'f1': "tes1", 'f2': 'test2'}
+            if request is None or request.fields is None:
+                return None
+
+            return request.fields
 
 
 tbl_requests = CRUD_tblRequests(tblRequests)
