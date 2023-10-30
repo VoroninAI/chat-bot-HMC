@@ -73,24 +73,22 @@ class Bot:
         
         print('message_handeler')
         chat_id = message.chat.id
-        user_id = message.from_user.id
+        id_user = message.from_user.id
         message.text = utils.clear_text(message.text)
-        utils.add_new_user(user_id, chat_id)
+        utils.add_new_user(id_user, chat_id)
 
         cur_cnt_buttons_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
         # находим состояние, в котором находился диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
 
-        print(f'{cur_node=}')
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
 
         parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
         if not parent_node is None and not parent_node.db_field_name is None:
-            tbl_requests.set_fields(bot_config.session, user_id, chat_id, parent_node.db_field_name, message.text)
+            tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
 
-        print(f'{parent_node=}')
         # ввод текстового ответа
         if cur_node is None:
             # ввод текста вне сценария по кнопкам
@@ -111,7 +109,7 @@ class Bot:
                 return
         
         message_time = utils.message_datatime(message)
-        self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id, message.text, message.id, message_time, chat_id, message)
+        self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
@@ -128,7 +126,7 @@ class Bot:
         """
         print('text_handler')
         chat_id = message.chat.id
-        user_id = message.from_user.id
+        id_user = message.from_user.id
         message_text = message.text
 
         tbl_messages.add(bot_config.session, 
@@ -158,11 +156,11 @@ class Bot:
         # находимся в середине сценария, 
         # продолжаем сценарий по кнопкам
         message_time = utils.message_datatime(message)
-        self.button_handler(child_node, cur_cnt_buttons_on_kb, user_id, message_text, message.id, message_time, chat_id, message)
+        self.button_handler(child_node, cur_cnt_buttons_on_kb, id_user, message_text, message.id, message_time, chat_id, message)
 
 
     def button_handler(self, cur_node, cur_cnt_buttons_on_kb, 
-                       user_id, message_text, message_id, 
+                       id_user, message_text, message_id, 
                        message_time, id_chat, message = None) -> None:
         """Обработка кнопок. 
         Текстовое сообщение отправляется на нейросетевую обработку.
@@ -198,9 +196,10 @@ class Bot:
             # добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
         if cur_node.class_name == 'Передача показаний':
             print('Передача показаний')
-            answer = tbl_users.exists(bot_config.session, user_id)
+            tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
+            answer = tbl_users.exists(bot_config.session, id_user)
             if answer:
-                addresses_verification_form(user_id, message, cur_node)
+                addresses_verification_form(id_user, message, cur_node)
                 # cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
                 # #получение 
                 # if cur_req:
@@ -223,7 +222,7 @@ class Bot:
             
 
                 # print(stat)
-                # self.get_counter_by_ID(user_id, message)
+                # self.get_counter_by_ID(id_user, message)
                 # если результат None, значит у пользователя нет ни одного адреса в базе и его нужно отправить на сценарий заполнения адреса
                 # if not result:
                 #     pass
@@ -248,11 +247,11 @@ class Bot:
             if is_node_changed:
                 # прошли все сценарии
                 if cur_node is None:
-                    send_request(user_id, id_chat)
+                    send_request(id_user, id_chat)
                     # TODO: отправка заявки
                     return
                 
-                self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id,
+                self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user,
                                     message_text, message_id, message_time, id_chat, message)
                 return
 
@@ -269,7 +268,7 @@ class Bot:
         if cur_node.id == bot_config.start_node_id:
             add_return_button = False
 
-        utils.send_message(user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
+        utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
     def check_fields(self, class_, chat_id) -> None:
@@ -353,11 +352,11 @@ class Bot:
     def add_adress(self, chat_id):
         print('add_adress')
         request_fields = tbl_requests.get_request_by_id_chat(bot_config.session, chat_id)
-        user_id = tbl_chats.get_user_by_chat_id(chat_id)
+        id_user = tbl_chats.get_user_by_chat_id(chat_id)
         
         tbl_homedata.add(bot_config.session,
                          request_fields['tag'],
-                         user_id,
+                         id_user,
                          request_fields['street'],
                          request_fields['building'],
                          request_fields['apartment'],

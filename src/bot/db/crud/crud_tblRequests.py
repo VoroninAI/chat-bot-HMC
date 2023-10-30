@@ -4,6 +4,7 @@ from ..models.tblRequests import tblRequests
 from ..models.enums import enumChatStatus
 from sqlalchemy import or_
 import json
+import re
 
 
 class CRUD_tblRequests:
@@ -74,7 +75,11 @@ class CRUD_tblRequests:
             if cur_subclass is None:
                 cur_subclass = ''
             
-            new_subclass = cur_subclass + '. ' + subclass
+            new_subclass = '. ' + subclass + cur_subclass
+
+            new_subclass = new_subclass.split('start. ')
+            new_subclass = new_subclass[0]
+            new_subclass = re.sub('^[\s\.]+', '', new_subclass)
 
             with session.begin() as db:
                 db.query(self.model) \
@@ -161,7 +166,7 @@ class CRUD_tblRequests:
                   .update({'status': 'ACCEPTED'})
 
 
-    def get_request_fields(self, session: Session, user_id: int, id_chat: int):
+    def get_request_fields(self, session: Session, id_user: int, id_chat: int):
         with session.begin() as db:
             request = db.query(self.model) \
                         .filter(tblRequests.id_chat==id_chat) \

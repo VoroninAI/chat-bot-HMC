@@ -12,9 +12,9 @@ def command_help(message : dict) -> None:
         message (dict): объект сообщения, полученный из телеграмма
     """
     print('command_help')
-    user_id = message.from_user.id
+    id_user = message.from_user.id
     text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
-    utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 def command_start(message : dict) -> None:
@@ -26,11 +26,11 @@ def command_start(message : dict) -> None:
     """
     print('command_start')
     chat_id = message.chat.id
-    user_id = message.from_user.id
+    id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
     
     # chat_stage - 0 - номер сценария в графе
-    utils.add_new_user(user_id, chat_id, 0)
+    utils.add_new_user(id_user, chat_id, 0)
 
     # запоминаем, последнее сообщение - "start"
     tbl_messages.add(bot_config.session,
@@ -44,7 +44,7 @@ def command_start(message : dict) -> None:
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)
 
-    utils.send_message(user_id, start_node.text, buttons, 
+    utils.send_message(id_user, start_node.text, buttons, 
                         bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
@@ -56,9 +56,9 @@ def command_about_company(message : dict) -> None:
         message (dict): объект сообщения, полученный из телеграмма
     """
     print('command_about_company')
-    user_id = message.from_user.id
+    id_user = message.from_user.id
     text = 'время работы УК. \n Место работы УК'
-    utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 def cancel_verification_form(message) -> None:
@@ -68,9 +68,9 @@ def cancel_verification_form(message) -> None:
         message (dict): объект сообщения, полученный из телеграмма
     """
     print('cancel_verification_form')
-    user_id = message.from_user.id
+    id_user = message.from_user.id
     text = 'Диалог завершен'
-    utils.send_message(user_id, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
     markup = types.InlineKeyboardMarkup()
     markup.add(

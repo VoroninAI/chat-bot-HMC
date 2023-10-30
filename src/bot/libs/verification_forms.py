@@ -52,11 +52,11 @@ def class_verification_answer(call):
 
         # переходим в нужное состояние
         cur_node = bot_config.graph.get_node_by_id(node_id)
-        user_id = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
+        id_user = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
         message_time = utils.message_datatime(call.message)
 
         button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD,
-                            user_id, cur_node.text, call.message.id, message_time, id_chat)
+                            id_user, cur_node.text, call.message.id, message_time, id_chat)
 
     if call.data == 'class_no':
         text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
@@ -118,15 +118,15 @@ def counters_verification_answer(call):
         # TODO: если нет ни одного счетчика, говорить, что нет счетчиков, выводить на старт
 
 
-def addresses_verification_form(user_id, message, node):
+def addresses_verification_form(id_user, message, node):
     """Получение адреса по id пользователя. 
     ID отправляется в базу, для него извлекаются все адреса проживания.
     Затем отправляется сообщение в чат бота со списком адресов.
     Args:
-        user_id (int): id пользователя
+        id_user (int): id пользователя
     """
     print('addresses_verification_form')
-    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, user_id)
+    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
 
     if len(list_of_address_for_user) < 1:
         # TODO: добавление адреса
@@ -159,13 +159,13 @@ def addresses_verification_form(user_id, message, node):
                     last_button_id = node.id,
                     time = utils.message_datatime(message))
     
-    bot_config.bot.send_message(user_id, message_text, reply_markup=markup)
+    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 
 
 def address_verification_answer(call):
     print('address_verification_answer')
     id_chat = call.message.chat.id
-    user_id = call.from_user.id
+    id_user = call.from_user.id
     address = tbl_homedata.get_addresses_for_user(
                                 bot_config.session, id_chat)
 
@@ -194,7 +194,7 @@ def address_verification_answer(call):
         for field in choosen_address:
             tbl_requests.set_fields(bot_config.session, 
                                     id_chat, 
-                                    user_id,
+                                    id_user,
                                     field, 
                                     choosen_address[field])
 
@@ -223,28 +223,14 @@ def address_verification_answer(call):
                 last_button_id = node.id,
                 time = utils.message_datatime(call.message))
         
-        bot_config.bot.send_message(user_id, message_text, reply_markup = markup)
+        bot_config.bot.send_message(id_user, message_text, reply_markup = markup)
         
     elif call.data == 'other_addr':
         # TODO: добавление нового адреса
         pass
 
 
-def get_all_request_fields(chat_id) -> dict:
-    request_fields = tbl_requests.get_request_by_id_chat(
-        bot_config.session, chat_id)
-    
-    _class = tbl_requests.get_request_class(bot_config.session, chat_id)
-    node = bot_config.graph.get_node_by_class_number(_class)
-    request_fields['_class'] = node.class_name
-
-    subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
-    request_fields['subclass'] = subclass
-
-    return request_fields
-
-
-def check_request_verification_form(user_id, chat_id) -> None:
+def check_request_verification_form(id_user, chat_id) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
@@ -255,7 +241,7 @@ def check_request_verification_form(user_id, chat_id) -> None:
     print('check_request_verification_form')
     request_text = ''
     
-    request_fields = get_all_request_fields(chat_id)
+    request_fields = utils.get_all_request_fields(chat_id)
     
     for field in request_fields.keys():
         if field in bot_config.fields_users_names.keys() and \
@@ -272,7 +258,7 @@ def check_request_verification_form(user_id, chat_id) -> None:
         types.InlineKeyboardButton("Да", callback_data='correct_yes'),
         types.InlineKeyboardButton("Нет", callback_data='correct_no'))
 
-    bot_config.bot.send_message(user_id, request_text, reply_markup=markup)
+    bot_config.bot.send_message(id_user, request_text, reply_markup=markup)
 
 
 def check_request_verification_answer(call) -> None:
@@ -283,27 +269,27 @@ def check_request_verification_answer(call) -> None:
         call (object): telegram-response body
     """
     print('check_request_verification_answer')
-    user_id , chat_id = call.from_user.id, call.json['message']['chat']['id']
+    id_user , chat_id = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
     # то подтверждаем у пользователя
     # отправку заявки
     if call.data == 'correct_yes':
-        send_request_verification_form(user_id , chat_id)
+        send_request_verification_form(id_user , chat_id)
 
     # Если ответ  "Нет", 
     # то предложить форму с полями завки
     # на редактирование
     elif call.data == 'correct_no':
-        edit_request_field_verification_form(user_id , chat_id)
+        edit_request_field_verification_form(id_user , chat_id)
 
 
-def send_request_verification_form(user_id: int, chat_id: int) -> None:
+def send_request_verification_form(id_user: int, chat_id: int) -> None:
     """Формирование и отправка сообщения в чат для пользователя
         с целью подтверждения отправки текущей заявки.
 
     Args:
-        user_id (int): Идентификатор пользователя, с которым идёт 
+        id_user (int): Идентификатор пользователя, с которым идёт 
                             взаимодействие через telegram-чат.
         chat_id (int): Идентификатор чата.
     """
@@ -316,16 +302,16 @@ def send_request_verification_form(user_id: int, chat_id: int) -> None:
     reply_message = "Вы уверены, что хотите отправить заявку?"
 
 
-    bot_config.bot.send_message(user_id, reply_message,
+    bot_config.bot.send_message(id_user, reply_message,
                             reply_markup=markup)
 
 
-def edit_request_field_verification_form(user_id: int, chat_id: int) -> None:
+def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
     """Формирование и отправка сообщения в чат для пользователя 
     с кнопками для выбора конкретного поля текущей заявки на редактирование.
 
     Args:
-        user_id (int): Идентификатор пользователя, с которым идёт 
+        id_user (int): Идентификатор пользователя, с которым идёт 
                             взаимодействие через telegram-чат.
         chat_id (int): Идентификатор чата.
         call (object): telegram-response body
@@ -344,7 +330,7 @@ def edit_request_field_verification_form(user_id: int, chat_id: int) -> None:
                                             callback_data = 'edit_field_' + field))
     
     reply_message = "Выберите поле для редактирования:"
-    bot_config.bot.send_message(user_id, reply_message, reply_markup=markup) 
+    bot_config.bot.send_message(id_user, reply_message, reply_markup=markup) 
 
 
 def edit_request_field_verification_answer(call) -> None:
@@ -381,22 +367,22 @@ def request_confirm_verification_answer(call):
         call (object): telegram-response body
     """
     print('request_confirm_verification_answer')
-    user_id, chat_id = call.from_user.id, call.json['message']['chat']['id']
+    id_user, chat_id = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
     # то отправляем заявку
     # в Росквартал
     if call.data == 'confirm_yes':
-        send_request_to_RK_module(user_id , chat_id)
+        send_request_to_RK_module(id_user , chat_id)
 
     # Если ответ  "Нет", 
     # то возвращаемся к состоянию
     # редактирования полей заявки
     elif call.data == 'confirm_no':
-        check_request_verification_form(user_id , chat_id)
+        check_request_verification_form(id_user , chat_id)
 
 
-def send_request(user_id, chat_id):
+def send_request(id_user, chat_id):
     """
     Отправка заявки в модуль управления данными.
     Вывод пользователю сообщения, от том что заявка отправлена,
@@ -405,13 +391,4 @@ def send_request(user_id, chat_id):
     print('send_request')
     # utils.get_empty_fields(class_, chat_id)
     # TODO: 
-    check_request_verification_form(user_id, chat_id)
-    return
-
-
-def send_request_to_RK_module(user_id , chat_id):
-    print('send_request_to_RK_module')
-
-    text = 'Отправка заявки в RK модуль'
-    utils.send_message(user_id, text, [])
-    # TODO: отправка заявки в RK модуль
+    check_request_verification_form(id_user, chat_id)
