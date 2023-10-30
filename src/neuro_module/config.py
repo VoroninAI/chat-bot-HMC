@@ -23,13 +23,6 @@ class ModuleSettings(BaseSettings):
     RMQ_CONTROLLER_Q: str
     HB_TIMEOUT: int
     BC_TIMEOUT: int
-    NN_DIR: str
-    CLS_NN: str
-    CLS_REGEX: str
-    TOKENIZER: str
-    NER_BASE: str
-    NER_DICT: str
-    NER_MODEL: str
 
 def get_env_file_data():
     filename = str(Path(__file__).resolve().parent.joinpath('.env'))

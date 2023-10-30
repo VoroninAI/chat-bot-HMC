@@ -6,6 +6,8 @@ from typing import Any, Union
 from transformers import BertModel
 from config import settings
 
+BERT_PATH = 'models/bert_model_v1_03052023_8(f1_weighted)'
+
 class BertClassifier(nn.Module):
     
     def init(self, dropout=0.5):
@@ -14,7 +16,7 @@ class BertClassifier(nn.Module):
         use_cuda = torch.cuda.is_available()
         device = torch.device("cuda:0" if use_cuda else "cpu")
 
-        self.bert = BertModel.from_pretrained(settings.NN_DIR + settings.CLS_NN).to(device)
+        self.bert = BertModel.from_pretrained(BERT_PATH).to(device)
         self.dropout = nn.Dropout(dropout)
         self.linear = nn.Linear(768, 9).to(device)
         self.relu = nn.ReLU()
@@ -30,7 +32,7 @@ class BertClassifier(nn.Module):
 
 class Classificator:
     def __init__(self) -> None:
-        self.load_ai_model(settings.NN_DIR + settings.CLS_NN)
+        self.load_ai_model(BERT_PATH)
         self.load_regex_model()
         self.load_tokenizer()
         
@@ -84,7 +86,7 @@ class Classificator:
         """
         try:
             # загрузка файло регулярок
-            with open(settings.NN_DIR + settings.CLS_REGEX, 'r') as f:
+            with open('models/regex_model.txt', 'r') as f:
                 self.regex_model = [re.compile(line.strip()) for line in f.readlines()]
             
         except OSError as e:
@@ -98,7 +100,7 @@ class Classificator:
         """
         try:
             # загрузка сохраненного токенизатора
-            self.tokenizer = transformers.AutoTokenizer.from_pretrained(settings.NN_DIR + settings.TOKENIZER)
+            self.tokenizer = transformers.AutoTokenizer.from_pretrained('models/bert_tokenizer_v1_03052023/')
         except OSError as e:
             raise OSError(f"Ошибка при загрузке файлов токенизатора: {e}")
 

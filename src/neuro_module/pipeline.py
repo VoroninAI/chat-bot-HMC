@@ -18,8 +18,6 @@ class Pipeline(LoggingHandler):
         # logger for neuro module
         LoggingHandler.__init__(self)
 
-        self.base_path = Path(__file__).resolve().parent
-
         # rabbitmq interaction
         self.rabbitmq = RabbitMQ()
         
@@ -27,7 +25,7 @@ class Pipeline(LoggingHandler):
         self.classificator = Classificator()
         print("Classificator ready!")
 
-        self.validator = Validator(self.base_path)
+        self.validator = Validator()
         print("Validator ready!")
 
         # Выставление таймаута для получения нового 
