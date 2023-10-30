@@ -3,6 +3,11 @@ from telebot import types
 from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests, tbl_homedata, tbl_counterdata
 from .config import bot_config
 from .utils import utils
+from graph import Node
+from telebot import types
+from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests, tbl_homedata, tbl_counterdata
+from .config import bot_config
+from .utils import utils
 
 
 def class_verification_form(message: dict, node: Node) -> None:
@@ -23,13 +28,12 @@ def class_verification_form(message: dict, node: Node) -> None:
     tbl_messages.add(bot_config.session,
                     id_chat = message.chat.id,
                     tg_id_message = message.message_id, 
-
                     message_text = node.class_name,
                     last_button_id = node.id,
                     time = utils.message_datatime(message))
 
     bot_config.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
-    return bot_config.bot.register_next_step_handler(message, class_verification_answer)
+    # return bot_config.bot.register_next_step_handler(message, class_verification_answer)
 
 
 def class_verification_answer(call):
@@ -78,7 +82,176 @@ def start_after_verification(call, text):
     utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
-def check_request_verification_form(user_id, chat_id):
+def counters_verification_answer(call):
+    print('counters_verification_answer')
+    
+    node = bot_config.graph.get_node_by_class_number(5)
+    id_chat = call.message.chat.id
+    cur_req = tbl_requests.get_request_by_id_chat_not_json(bot_config.session,id_chat)
+    list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(bot_config.session, cur_req['home_id'])
+    
+    if not call.data.startswith('counters_'):
+        return None
+
+    choice = call.data.split('_')[1]
+    if choice:
+        choosen_count=int(choice) + 1
+        tbl_messages.add(bot_config.session,
+                id_chat = call.message.chat.id,
+                tg_id_message = call.message.message_id, 
+                message_text = f'вы выбрали {choosen_count} счетчик',
+                last_button_id = node.id,
+                time = utils.message_datatime(call.message))
+        utils.send_message(id_chat, f'вы выбрали {choosen_count} счетчик', [])
+        dict_y = list_of_counters_for_home_id[int(choice)]
+        cur_req = tbl_requests.get_request_by_id_chat_not_json(bot_config.session, id_chat)
+        part_counter = ['counter_id','type','place']
+
+        name_node = 'Передача показаний'
+        node = bot_config.graph.get_node_by_name(name_node)
+        tbl_requests.set_ner(bot_config.session, id_chat, cur_req)
+        tbl_messages.add(bot_config.session,
+                        id_chat=call.message.chat.id,
+                        tg_id_message=call.message.message_id,
+                        message_text=node.text,
+                        last_button_id=node.id,
+                        time=utils.message_datatime(call.message))
+
+        utils.send_message(id_chat, node.text, [])
+
+        # TODO: если нет ни одного счетчика, говорить, что нет счетчиков, выводить на старт
+
+
+def addresses_verification_form(user_id, message, node):
+    """Получение адреса по id пользователя. 
+    ID отправляется в базу, для него извлекаются все адреса проживания.
+    Затем отправляется сообщение в чат бота со списком адресов.
+    Args:
+        user_id (int): id пользователя
+    """
+    print('addresses_verification_form')
+    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, user_id)
+
+    if len(list_of_address_for_user) < 1:
+        # TODO: добавление адреса
+        return None
+
+    dict_addresses = {}
+    addr_number = len(list_of_address_for_user)
+    
+    for index, addr_dict in enumerate(list_of_address_for_user):
+        dict_addresses[index] = 'Адрес: улица ' + str(addr_dict['street']) + \
+                                ', дом '        + str(addr_dict['building']) + \
+                                ', квартира '   + str(addr_dict['apartment'])
+
+    message_text = 'Выберите один из существующих адресов: '
+    
+    for key, value in enumerate(dict_addresses):
+        message_text+= f'\n {key + 1}) {dict_addresses[key]}.'
+
+    markup = types.InlineKeyboardMarkup()
+    
+    for i in range(addr_number):
+        markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
+    
+    markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
+    
+    tbl_messages.add(bot_config.session,
+                    id_chat = message.chat.id,
+                    tg_id_message = message.message_id, 
+                    message_text = message_text,
+                    last_button_id = node.id,
+                    time = utils.message_datatime(message))
+    
+    bot_config.bot.send_message(user_id, message_text, reply_markup=markup)
+
+
+def address_verification_answer(call):
+    print('address_verification_answer')
+    id_chat = call.message.chat.id
+    user_id = call.from_user.id
+    address = tbl_homedata.get_addresses_for_user(
+                                bot_config.session, id_chat)
+
+    if call.data.startswith('do_choice_'):
+        addres_number = call.data.split('_')[2]
+
+        if not addres_number:
+            # TODO: как может возникнуть такой вариант?
+            return
+        
+        message_text = f'вы выбрали адрес {int(addres_number) + 1}'
+        
+        node = bot_config.graph.get_node_by_class_number(5)
+        
+        tbl_messages.add(bot_config.session,
+                            id_chat = call.message.chat.id,
+                            tg_id_message = call.message.message_id, 
+                            message_text = message_text,
+                            last_button_id = node.id,
+                            time = utils.message_datatime(call.message))
+        
+        utils.send_message(id_chat, message_text, [])
+        
+        choosen_address = address[int(addres_number)]
+
+        for field in choosen_address:
+            tbl_requests.set_fields(bot_config.session, 
+                                    id_chat, 
+                                    user_id,
+                                    field, 
+                                    choosen_address[field])
+
+        list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(
+                                                            bot_config.session, 
+                                                            choosen_address['home_id'])
+        
+        dict_counter = {}
+        for index, count_dict in enumerate(list_of_counters_for_home_id):
+            dict_counter[index] = 'Расположение: ' + str(count_dict['place']) + ', тип : ' + str(count_dict['type'])
+        
+        message_text = 'Выберите один из существующих счетчиков: '
+        for key, value in enumerate(dict_counter):
+            message_text += f'\n {key+1}) {dict_counter[key]}.'
+        
+        markup = types.InlineKeyboardMarkup()
+        counter_number = len(list_of_counters_for_home_id)
+        
+        for i in range(counter_number):
+            markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'counters_{i}'))
+
+        tbl_messages.add(bot_config.session,
+                id_chat = call.message.chat.id,
+                tg_id_message = call.message.message_id, 
+                message_text = message_text,
+                last_button_id = node.id,
+                time = utils.message_datatime(call.message))
+        
+        bot_config.bot.send_message(user_id, message_text, reply_markup = markup)
+        
+    elif call.data == 'other_addr':
+        # TODO: добавление нового адреса
+        pass
+
+
+def get_all_request_fields(user_id, chat_id) -> dict:
+    request_fields = tbl_requests.get_request_by_id_chat(
+        bot_config.session, chat_id)
+    
+    _class = tbl_requests.get_request_class(bot_config.session, chat_id)
+    _class_name = bot_config.fields_users_names['_class']
+    request_fields[_class_name] = _class
+
+    subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
+    subclass_name = bot_config.fields_users_names['subclass']
+    request_fields[subclass_name] = subclass
+
+    # TODO: добавить получение ФИО, номера телефона
+
+    return request_fields
+
+
+def check_request_verification_form(user_id, chat_id) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
@@ -89,26 +262,14 @@ def check_request_verification_form(user_id, chat_id):
     print('check_request_verification_form')
     request_text = ''
     
-    # Получение указанных полей в заявке
-    request_fields = tbl_requests.get_request_by_id_chat(
-        bot_config.session, chat_id)
+    request_fields = get_all_request_fields(user_id, chat_id)
     
     for field in request_fields.keys():
-        if field in bot_config.fields_db_names.keys():
-            request_text += bot_config.fields_db_names[field]
-            request_text += ': ' + request_fields[field] + '\n'
-    
-    _class = tbl_requests.get_request_class(bot_config.session, chat_id)
+        if field in bot_config.fields_users_names.keys() and \
+            not request_fields[field] is None:
 
-    if not _class is None:
-        request_text += bot_config.fields_db_names['_class'] + \
-                        ': ' + _class + '\n'
-    
-    subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
-    
-    if not subclass is None:
-        request_text += bot_config.fields_db_names['subclass'] + \
-                        ':  ' + subclass + '\n'
+            request_text += bot_config.fields_users_names[field]
+            request_text += ': ' + request_fields[field] + '\n'
     
     request_text += 'Корректно ли заполнены все поля?'
 
@@ -140,7 +301,7 @@ def check_request_verification_answer(call) -> None:
     # то предложить форму с полями завки
     # на редактирование
     elif call.data == 'correct_no':
-        select_request_field_display(user_id , chat_id, call)
+        edit_request_field_verification_form(user_id , chat_id)
 
 
 def send_request_verification_form(user_id: int, chat_id: int) -> None:
@@ -165,8 +326,7 @@ def send_request_verification_form(user_id: int, chat_id: int) -> None:
                             reply_markup=markup)
 
 
-def select_request_field_display(user_id: int, 
-                                chat_id: int, call=None) -> None:
+def edit_request_field_verification_form(user_id: int, chat_id: int) -> None:
     """Формирование и отправка сообщения в чат для пользователя 
     с кнопками для выбора конкретного поля текущей заявки на редактирование.
 
@@ -177,14 +337,46 @@ def select_request_field_display(user_id: int,
         call (object): telegram-response body
     """
     print('select_request_field_display')
-
+    
     markup = types.InlineKeyboardMarkup()
-    btns_text = ['Улица', 'Номер дома', 'Номер квартиры', 'Подъезд', 'Этаж', "Фамилия", "Имя", "Отчество", "Номер телефона"]
-    btns_data = ['street',"building",'apartment', 'entrance', 'first_name', 'last_name', 'surname', 'phone_number']
-    markup.add(*[types.InlineKeyboardButton(text, callback_data=data) for text, data in zip(btns_text, btns_data)])
+    request_fields = get_all_request_fields(user_id, chat_id)
 
+    for field in request_fields:
+        if field in bot_config.fields_users_names.keys() and \
+            not request_fields[field] is None:
+
+            markup.add(
+                types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                            callback_data = 'edit_field_' + field))
+    
     reply_message = "Выберите поле для редактирования:"
     bot_config.bot.send_message(user_id, reply_message, reply_markup=markup) 
+
+
+def edit_request_field_verification_answer(call) -> None:
+    print('edit_request_field_verification_answer')
+    if not call.data.startswith('edit_field_'):
+        return None
+    
+    field = call.data.split('_')[2]
+
+    if field in ['counter_type', 'counter_place']:
+        # TODO: выбор счетчика
+        return
+
+    node_name = bot_config.fields_system_names[field]
+    node = bot_config.graph.get_node_by_name(node_name)
+
+    tbl_messages.add(bot_config.session,
+                    id_chat = call.message.chat.id,
+                    tg_id_message = call.message.message_id, 
+                    message_text = node_name, 
+                    last_button_id = node.id,
+                    time = utils.message_datatime(call.message))
+    
+    buttons = utils.make_buttons(node)
+
+    utils.send_message(call.from_user.id, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 def request_confirm_verification_answer(call):
@@ -207,7 +399,7 @@ def request_confirm_verification_answer(call):
     # то возвращаемся к состоянию
     # редактирования полей заявки
     elif call.data == 'confirm_no':
-        check_request_display(user_id , chat_id)
+        check_request_verification_form(user_id , chat_id)
 
 
 def send_request(user_id, chat_id):

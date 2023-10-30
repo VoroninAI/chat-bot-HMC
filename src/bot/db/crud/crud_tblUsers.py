@@ -4,7 +4,7 @@ from ..models.tblUsers import tblUsers
 
 class CRUD_tblUsers:
     def __init__(self, model):
-        self.model = model
+        self.model = model 
 
 
     def exists(self, session: Session, id_user: int) -> bool:
@@ -28,7 +28,9 @@ class CRUD_tblUsers:
     def add(self, 
             session: Session, 
             id_user: int, 
-            fullname: str = None, 
+            last_name: str = None, 
+            first_name: str = None, 
+            middle_name: str = None, 
             phone_number: str = None) -> None:
         """Добавление записи о новом ползователе в БД.
         Если пользователь уже существует, данные не добавляются.
@@ -43,7 +45,9 @@ class CRUD_tblUsers:
         if not user_exists:
             with session.begin() as db:
                 new_row = self.model(id_user=id_user, 
-                                     fullname=fullname, 
+                                     last_name=last_name, 
+                                     first_name=first_name, 
+                                     middle_name=middle_name, 
                                      phone_number=phone_number)
                 db.add(new_row)
 

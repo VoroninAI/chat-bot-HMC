@@ -26,11 +26,11 @@ def upgrade() -> None:
     )
     op.create_table('tblUsers',
     sa.Column('id_user', sa.Integer(), nullable=False),
-    sa.Column('declarant_id', sa.VARCHAR(length=768), nullable=False),
+    sa.Column('declarant_id', sa.VARCHAR(length=768), nullable=True),
     sa.Column('last_name', sa.VARCHAR(length=768), nullable=True),
-    sa.Column('first_name', sa.VARCHAR(length=768), nullable=False),
+    sa.Column('first_name', sa.VARCHAR(length=768), nullable=True),
     sa.Column('middle_name', sa.VARCHAR(length=768), nullable=True),
-    sa.Column('phone_number', sa.VARCHAR(length=16), nullable=False),
+    sa.Column('phone_number', sa.VARCHAR(length=16), nullable=True),
     sa.PrimaryKeyConstraint('id_user')
     )
     op.create_table('tblChats',

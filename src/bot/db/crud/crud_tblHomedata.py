@@ -47,5 +47,10 @@ class CRUD_tblHomedata:
                 address_list.append(address_dict)
             return address_list
 
-
+    def deactivate_addr_by_id(self, session: Session, id_addr: int) -> None:
+        with session.begin() as db:
+            address = db.query(tblHomedata).get(id_addr)
+            if address:
+                address.is_active = False
+                
 tbl_homedata = CRUD_tblHomedata(tblHomedata)

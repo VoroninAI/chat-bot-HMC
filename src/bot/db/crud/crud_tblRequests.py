@@ -53,6 +53,10 @@ class CRUD_tblRequests:
                 db.add(new_row)
         else:
             cur_subclass = self.get_subclass(session, id_chat)
+            
+            if cur_subclass is None:
+                cur_subclass = ''
+            
             new_subclass = cur_subclass + '. ' + subclass
 
             with session.begin() as db:
@@ -60,6 +64,7 @@ class CRUD_tblRequests:
                 .filter(tblRequests.id_chat==id_chat) \
                 .filter(tblRequests.status=='DEFINING') \
                 .update({'subclass': new_subclass})
+
 
 
     def get_subclass(self, session: Session, id_chat: str):
