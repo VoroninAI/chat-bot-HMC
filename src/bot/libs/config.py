@@ -22,8 +22,8 @@ class Buttons(enum.Enum):
 
 class BotConfig():
     def __init__(self):
-        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
+        # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
         self.verification_started = False
 
         # self.rmq = RabbitMQ()
@@ -46,7 +46,9 @@ class BotConfig():
             self.node_by_field = json.load(f)
         
         with open('configs/fields_db_names.json', encoding="utf-8") as f:
-            self.fields_db_names = json.load(f)
+            fields_names = json.load(f)
+            self.fields_system_names = fields_names['system_names']
+            self.fields_users_names = fields_names['user_names']
 
         url = URL.create(
             drivername="postgresql",

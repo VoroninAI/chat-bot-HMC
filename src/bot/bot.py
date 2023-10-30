@@ -10,6 +10,7 @@ from libs.config import bot_config, Buttons
 from libs import *
 
 
+
 class Bot:
     def __init__(self):
         @bot_config.bot.message_handler(commands=['start'])
@@ -67,7 +68,7 @@ class Bot:
             message (dict): объект сообщения
         """
         
-        print('message_handeler')
+        # print('message_handeler')
         chat_id = message.chat.id
         user_id = message.from_user.id
         message.text = utils.clear_text(message.text)
@@ -77,26 +78,26 @@ class Bot:
         # находим состояние, в котором находился диалог ранее
         cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
 
-        print(f'{cur_node=}')
+        # print(f'{cur_node=}')
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
 
         parent_node = bot_config.graph.get_node_by_id(last_button_id)
         
-        print(f'{parent_node=}')
+        # print(f'{parent_node=}')
         # ввод текстового ответа
         if cur_node is None:
-            print('ok1')
+            # print('ok1')
             # ввод текста вне сценария по кнопкам
             if parent_node is None:
-                print('ok2')
+                # print('ok2')
                 self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
                 return
             else:
                 cur_node = bot_config.graph.get_child_node(parent_node.id)
-                print('ok3')
-                if not cur_node is None:
-                    print(f'{cur_node.class_name=}')
+                # print('ok3')
+                # if not cur_node is None:
+                    # print(f'{cur_node.class_name=}')
 
             # если вопрос из списка
             if message.text in parent_node.buttons:
@@ -124,7 +125,7 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        print('text_handler')
+        # print('text_handler')
         chat_id = message.chat.id
         user_id = message.from_user.id
         message_text = message.text
@@ -172,7 +173,7 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        print('button_handler')
+        # print('button_handler')
         tbl_messages.add(bot_config.session, 
                             id_chat = id_chat, 
                             tg_id_message = message_id, 
@@ -184,7 +185,7 @@ class Bot:
             # TODO: запись в заявку данных 
             # tbl_requests.set_field(bot_config.session, cur_node.db_field_name, message_text)
 
-        print(cur_node)
+        # print(cur_node)
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
@@ -274,7 +275,7 @@ class Bot:
 
 
     def check_fields(self, class_, chat_id) -> None:
-        print('check_fields')
+        # print('check_fields')
         ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
         class_fields =  self.req_fields[str(class_)]
         all_filds_exists = True
@@ -304,7 +305,7 @@ class Bot:
 
 
     def fill_empty_fields(self, _class, message):
-        print('fill_empty_fields')
+        # print('fill_empty_fields')
         empty_fields = self.get_empty_fields(_class, message.chat.id)
         
         if empty_fields is None or len(empty_fields) == 0:
@@ -352,7 +353,7 @@ class Bot:
 
 
     def add_adress(self, chat_id):
-        print('add_adress')
+        # print('add_adress')
         request_fields = tbl_requests.get_request_by_id_chat(bot_config.session, chat_id)
         user_id = tbl_chats.get_user_by_chat_id(chat_id)
         
@@ -373,7 +374,7 @@ class Bot:
         Args:
             user_id (int): id пользователя
         """
-        print('addresses_verification_form')
+        # print('addresses_verification_form')
         list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, user_id)
 
         if len(list_of_address_for_user) < 1:
@@ -412,7 +413,7 @@ class Bot:
 
 
     def address_verification_answer(self, call):
-        print('address_verification_answer')
+        # print('address_verification_answer')
         if not hasattr(call, 'data'):
             if call.text == '/start':
                 # TODO: start вызывается не от call

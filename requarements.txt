@@ -7,3 +7,4 @@ yargy
 sshtunnel
 pika
 python-decouple
+python-dotenv

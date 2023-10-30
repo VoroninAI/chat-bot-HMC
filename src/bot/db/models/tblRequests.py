@@ -14,7 +14,8 @@ class tblRequests(DeclarativeBase):
     _class         = Column('_class', Integer, nullable=True)
     subclass       = Column('subclass', TEXT, nullable=True)
     fields         = Column('fields', JSONB, nullable=True)
-    request_uuid   = Column('request_uuid', UUID, nullable=True)
+    id_appeal   = Column('id_appeal', Integer, nullable=True)
+    appeal_number   = Column('appeal_number', TEXT, nullable=True)
     message_hist   = Column('message_hist', TEXT, nullable=True)
 
 

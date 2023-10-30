@@ -17,7 +17,7 @@ class CRUD_tblCounterdata:
                 counter_dict = {
                     'counter_id': counter.id_counterdata,
                     'type': counter.counter_type,
-                    'place': counter.counter_place
+                    'place': counter.location
                 }
                 counter_list.append(counter_dict)
             return counter_list
