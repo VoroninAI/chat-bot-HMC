@@ -1,3 +1,9 @@
 models/
 .env
-.cache/
+lib
+*__pycache__
+.venv
+.vs*
+.log
+log
+.cache

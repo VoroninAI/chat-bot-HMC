@@ -5,11 +5,11 @@
 
 lib
 *__pycache__
-src/neuro_module/models/
 .venv
 .vs*
-models/
-.env
+models
+.log
+log
 .cache
 
 # sphinx work dirs
