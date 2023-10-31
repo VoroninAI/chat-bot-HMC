@@ -203,16 +203,7 @@ class Bot:
                 
                 self.get_addresses_by_ID(user_id, message, cur_node)
                 return
-            
-                # если результат None, значит у пользователя нет ни одного адреса в базе и его нужно отправить на сценарий заполнения адреса
-                # if not result:
-                #     pass
-                # print("Закончили упражнение")
-                
-                
-                
-
-
+        #стоит поставить это до вывода адресов наверно:) до строки (if cur_node.class_name == 'Передача показаний':)
         if not cur_node.class_number is None:
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
         
@@ -226,7 +217,6 @@ class Bot:
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, user_id,
                                 message_text, message_id, message_time, id_chat, message)
             
-
             return
         
         # выводим следующий уровень классификации
@@ -332,11 +322,26 @@ class Bot:
                 tbl_requests.set_ner(bot_config.session, id_chat, cur_req)
                 self.counter_message(call, cur_req['home_id'])
         elif call.data =='del_addr':
-            print('собираемся удалять адрес')
+            # print('собираемся удалять адрес')
             self.del_addr_message(call)
+        
         elif call.data == 'other_addr':
-            # заглушка
-            pass
+            # Если нажата кнопка "другой"
+            node = bot_config.graph.get_node_by_name('улица')
+            print(node)
+            tbl_messages.add(bot_config.session,
+                id_chat = call.message.chat.id,
+                tg_id_message = call.message.message_id, 
+                message_text = node.text, 
+                last_button_id = node.id,
+                time = utils.message_datatime(call.message))
+    
+            buttons = utils.make_buttons(node)
+
+            utils.send_message(bot_config.bot, call.from_user.id, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+            # node = bot_config.graph.get_node_by_name('personal_data')
+            
         
 
     def counter_message(self, call, home_id):
