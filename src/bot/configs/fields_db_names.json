@@ -1,0 +1,38 @@
+{
+    "user_names":{
+        "counter_type" : "Тип счетчика",
+        "counter_place" : "Расположение счетчика",
+        "count" : "Показания",
+        "street" : "Улица",
+        "building" : "Номер дома",
+        "apartment" : "Номер квартиры",
+        "entrance" : "Подъезд",
+        "floor" : "Этаж",
+        "last_name" : "Фамилия",
+        "first_name" : "Имя",
+        "surname" : "Отчество",
+        "phone_number" : "Номер телефона",
+        "_class" : "Класс проблемы",
+        "subclass" : "Краткое описание"
+    },
+    "system_names":{
+        "counter_type" : "",
+        "counter_place" : "",
+        "count" : "Передача показаний",
+        "street" : "улица",
+        "building" : "дом",
+        "apartment" : "кавартира",
+        "entrance" : "подъезд",
+        "floor" : "этаж",
+        "last_name" : "фамилия",
+        "first_name" : "имя",
+        "surname" : "отчество",
+        "phone_number" : "телефон",
+        "_class" : "start",
+        "subclass" : "start"
+    }
+<<<<<<< HEAD
+}
+=======
+}
+>>>>>>> bot

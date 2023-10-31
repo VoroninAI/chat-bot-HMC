@@ -1,0 +1,71 @@
+{   
+    "personal_data":{
+        "text" : "Получение личных данных",
+        "node_type" : "SKIP",
+        "buttons":{
+            "телефон" : {
+                "text" : "Укажите ваш номер телефона:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "phone_number",
+                "db_field_name":"phone_number"
+            },
+            "фамилия" : {
+                "text" : "Укажите вашу фамилию",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "name",
+                "db_field_name":"last_name"
+            },
+            "имя" : {
+                "text" : "Укажите ваше имя",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "name",
+                "db_field_name":"first_name"
+            },
+            "отчество" : {
+                "text" : "Укажите ваше отчество",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "name",
+                "db_field_name":"surname"
+            },
+            "улица" : {
+                "text" : "Укажите навание вашей улицы:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "street",
+                "db_field_name":"street"
+            },
+            "дом" : {
+                "text" : "Укажите номер вашего дома:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "building",
+                "db_field_name":"building"
+            },
+            "кавартира" : {
+                "text" : "Укажите номер вашей квартиры:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "apartment",
+                "db_field_name":"apartment"
+            },
+            "подъезд" : {
+                "text" : "Укажите номер подъезда:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "entrance",
+                "db_field_name":"entrance"
+            },
+            "этаж" : {
+                "text" : "Укажите номер этажа:",
+                "buttons" : [],
+                "node_type" : "END",
+                "input_type" : "floor",
+                "db_field_name":"floor"
+            }
+        }
+    }
+}

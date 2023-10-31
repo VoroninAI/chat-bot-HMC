@@ -1,7 +1,32 @@
-# version: '3'
-# services:
-#   hcsbot_nnmodule:
-#     image: hcsbot_nnmodule
+version: '3.5'
+
+services:
+  db:
+    container_name: db
+    user: postgres
+    ports:
+      - 5433:5432
+    environment:
+      POSTGRES_PASSWORD: postgres
+    image: postgres
+
+
+  bot:
+    container_name: bot
+    image: bot
+    build: 
+      context: ./src/bot
+      dockerfile: ./Dockerfile
+    depends_on:
+      - db
+    ports:
+      - 80:5000
+    volumes:
+      - ./src/bot/:/app
+    command: bash /app/create_db.sh
+
+#   nnmodule:
+#     image: nnmodule
 #     restart: always
 #     container_name: hcsbot_nn
 #     ports:
@@ -30,3 +55,4 @@
 #               count: all
 #               capabilities: [gpu]
 #     command: bash -i /nnmodule/entrypoint.sh
+
