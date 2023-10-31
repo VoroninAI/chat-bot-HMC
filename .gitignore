@@ -5,6 +5,7 @@
 
 models/
 .env
+.cache
 
 # sphinx work dirs
 _build/
