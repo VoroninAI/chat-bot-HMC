@@ -1,6 +1,6 @@
 from .utils import utils
 from .config import bot_config
-from db.crud import tbl_messages, tbl_requests
+from db.crud import tbl_messages, tbl_requests, tbl_users
 from telebot import types
 
 
@@ -28,7 +28,11 @@ def command_start(message : dict) -> None:
     chat_id = message.chat.id
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
-    
+    # TODO: записать данные о пользователе в заявку
+
+    user_data = tbl_users.get_user_data(bot_config.session, id_user)
+    tbl_requests.update_fields(bot_config.session, id_user, user_data)
+
     # chat_stage - 0 - номер сценария в графе
     utils.add_new_user(id_user, chat_id, 0)
 

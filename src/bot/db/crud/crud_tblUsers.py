@@ -50,6 +50,26 @@ class CRUD_tblUsers:
                                      middle_name=middle_name, 
                                      phone_number=phone_number)
                 db.add(new_row)
+    
+    def get_user_data(self, 
+            session: Session, 
+            id_user: int) -> None:
+
+        user_exists = self.exists(session, id_user)
+        
+        if not user_exists:
+            with session.begin() as db:
+                q = db.query(self.model.id_user) \
+                      .filter_by(id_user=id_user) \
+                      .first()
+                
+                if q is None:
+                    return None
+                user_data = {'last_name' : q.last_name, 
+                             'first_name' : q.first_name,
+                             'middle_name' : q.middle_name,
+                             'phone_number' : q.phone_number}
+                return user_data
 
 
     def update_field(self, session: Session, id_user: int, field_name: str, content: str) -> None:

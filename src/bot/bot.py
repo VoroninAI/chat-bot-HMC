@@ -174,7 +174,7 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        # print('button_handler')
+        print('button_handler')
         tbl_messages.add(bot_config.session, 
                             id_chat = id_chat, 
                             tg_id_message = message_id, 
@@ -194,40 +194,15 @@ class Bot:
                                 message_text = message_text, 
                                 last_button_id = cur_node.id,
                                 time = message_time)
-            # добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
+            # TODO: добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
+        
         if cur_node.class_name == 'Передача показаний':
             print('Передача показаний')
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
             answer = tbl_users.exists(bot_config.session, id_user)
             if answer:
                 addresses_verification_form(id_user, message, cur_node)
-                # cur_req = tbl_requests.get_request_by_id_chat_not_json(utils.session, id_chat)
-                # #получение 
-                # if cur_req:
-                #     print(cur_req)
-                #     if "горячая" == cur_req['type']:
-                #         print('горячая')
-                #         start_node = utils.get_cur_node_by_text('Введите показания:',id_chat)
-                #     if "холодная" == cur_req['type']:
-                #         print('холодная')
-                #         start_node = utils.get_cur_node_by_text('Введите показания:',id_chat)
-                #     if "электро" == cur_req['type']:
-                #         print('электро')
-                #         start_node = utils.get_cur_node_by_text('Введите показания:',id_chat)
-                #     buttons = utils.make_buttons(start_node)  
-                # else:
-                #     buttons = []
-                # print(start_node)
-                # utils.send_message(self.bot, message.from_user.id, 'Введите показания: ', buttons, utils.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
                 return
-            
-
-                # print(stat)
-                # self.get_counter_by_ID(id_user, message)
-                # если результат None, значит у пользователя нет ни одного адреса в базе и его нужно отправить на сценарий заполнения адреса
-                # if not result:
-                #     pass
-                # print("Закончили упражнение")
                 
 
         if not cur_node.class_number is None:
