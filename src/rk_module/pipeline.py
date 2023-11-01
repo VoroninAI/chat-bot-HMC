@@ -104,16 +104,7 @@ class RK_Pipeline(LoggingHandler):
 
     from uuid import UUID
 
-    def is_valid_uuid(self, uuid_to_test, version=4) -> bool:
-        """__summary__
-
-        Args:
-            uuid_to_test (_type_): _description_
-            version (int, optional): _description_. Defaults to 4.
-
-        Returns:
-            bool: _description_
-        """
+    def is_valid_uuid(self, uuid_to_test: str, version=4) -> bool:
     
         try:
             uuid_obj = UUID(uuid_to_test, version=version)
@@ -122,14 +113,6 @@ class RK_Pipeline(LoggingHandler):
         return str(uuid_obj) == uuid_to_test
 
     def validate_request(self, data: str) -> bool:
-        """_summary_
-
-        Args:
-            data (str): _description_
-
-        Returns:
-            bool: _description_
-        """
         
         #
         try:
@@ -168,14 +151,6 @@ class RK_Pipeline(LoggingHandler):
         return True, "", form_data
 
     def load_request(self, request: dict) -> Union[int, str, object]:
-        """_summary_
-
-        Args:
-            request (dict): _description_
-
-        Returns:
-            Union[int, str, object]: _description_
-        """
         
         status_code, msg, request_data = 0, "", None
         try:
