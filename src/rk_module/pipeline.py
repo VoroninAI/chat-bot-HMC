@@ -1,14 +1,6 @@
-# dev only
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.joinpath('bot')))
-
 import pika
 import time
 import json
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import create_engine
-from sqlalchemy.engine.url import URL
 from typing import Union
 from pydantic import ValidationError
 from uuid import UUID
@@ -19,7 +11,7 @@ from request_data.add_declarant import AddDeclarant
 from request_data.add_appeal import AddAppeal
 from request_data.add_MD_record import AddMDRecord
 
-from utils.config import settings
+from utils.status import Status
 from utils.rabbitmq import RabbitMQ
 from utils.logger import LoggingHandler
 from utils.sender import Sender
@@ -30,20 +22,6 @@ class RK_Pipeline(LoggingHandler):
     def __init__(self) -> None:
         LoggingHandler.__init__(self)
         
-        # !!! UNCOMMENT START !!!
-        # db connection
-        #url = URL.create(
-        #    drivername="postgresql",
-        #    username="postgres",
-        #    password='postgres',
-        #    port='5433',
-        #    host="localhost",
-        #    database="postgres"
-        #)
-        #engine = create_engine(url)
-        #self.session = sessionmaker(bind=engine)
-        # !!! UNCOMMENT START !!!
-
         self.request_types = [
             item.PREFIX for item in (
                 GetDeclarant,
@@ -102,10 +80,7 @@ class RK_Pipeline(LoggingHandler):
                 self.call_timeout()
                 continue
 
-    from uuid import UUID
-
     def is_valid_uuid(self, uuid_to_test: str, version=4) -> bool:
-    
         try:
             uuid_obj = UUID(uuid_to_test, version=version)
         except ValueError:
@@ -113,7 +88,6 @@ class RK_Pipeline(LoggingHandler):
         return str(uuid_obj) == uuid_to_test
 
     def validate_request(self, data: str) -> bool:
-        
         #
         try:
             form_data = json.loads(data)
@@ -151,7 +125,6 @@ class RK_Pipeline(LoggingHandler):
         return True, "", form_data
 
     def load_request(self, request: dict) -> Union[int, str, object]:
-        
         status_code, msg, request_data = 0, "", None
         try:
             request_data = self.load_data(data=request['request_data'], 
@@ -205,7 +178,7 @@ class RK_Pipeline(LoggingHandler):
 
         Args:
             ch (pika.adapters.blocking_connection.BlockingChannel): Связанный канал запроса.
-            method (pika.spec.Basic.Deliver): Мата-данные соединения с RabbitMQ.
+            method (pika.spec.Basic.Deliver): Мета-данные соединения с RabbitMQ.
             properties (pika.spec.BasicProperties): Параметры запроса.
             body (bytes): Тело запроса.
 
@@ -224,7 +197,7 @@ class RK_Pipeline(LoggingHandler):
         #
         valid_flag, msg, form_request = self.validate_request(decoded_request)
         if not valid_flag:
-            self.log.warning("Структура запроса не валидна: {msg}")
+            self.log.warning(f"Структура запроса не валидна: {msg}")
             self.rabbitmq.acknowledge(ch, method, 'nack', {'multiple': False, 'requeue': False})
             return
 
@@ -239,40 +212,37 @@ class RK_Pipeline(LoggingHandler):
         #
         status_code, msg, loaded_data = self.load_request(form_request)
         if status_code < 0:
-            self.log.warning("Отправленная структура данных в запросе не валидна: {msg}")
-            response['ret_status'] = -1
+            self.log.warning(f"Отправленная структура данных в запросе не валидна: {msg}")
+            response['ret_status'] = Status.INPUT_ERROR.value
             response['msg'] = msg
-
         #
         else:
             self.log.info('Запрос валиден.')
         
             # Отправка запроса через API
-            status_code, body = self.sender.send(loaded_data)
+            status_code, output_body, msg = self.sender.send(loaded_data)
 
-            # !!! TODO START !!!
             # ! тело запроса в Rabbitmq
-            # тип запроса: enum('getDeclarant', 'checkAddress', 'addDeclarant', 'addAppeal', 'addMeteringDevicesRecord')
-            # тело запроса: в соответсвии с request_data.<тип запроса>.Input
-            # ...
             match status_code:
                 # internal error
-                case -1:
+                case Status.INTERNAL_ERROR:
                     ...
                 # ok
-                case 200:
+                case Status.OK:
                     ...
                 # data error
-                case 400:
+                case Status.VALIDATION_ERROR:
                     ...
                 # api-key error
-                case 403:
+                case Status.API_KEY_ERROR:
                     ...
                 # api error
-                case 500:
+                case Status.HCS_ERROR:
                     ...
-            # !!! TODO END !!!
-        
+
+            response['msg'] = msg
+            response['ret_status'] = status_code.value
+
         # Отправка результата обработки 
         # запроса в очередь
         ret_value, msg = self.rabbitmq.set_result(json.dumps(response))
