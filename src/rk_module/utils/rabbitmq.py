@@ -18,9 +18,9 @@ class RabbitMQ:
         self.TLS_DIR = str(Path(*Path(__file__).resolve().parent.parts, settings.TLS_DIR))
         
         # 
-        self.TASKS_Q_NAME = settings.RMQ_NNDRIVER_Q
+        self.TASKS_Q_NAME = settings.RMQ_RKDRIVER_Q
         self.TASKS_E_NAME = settings.RMQ_DRIVERS_E
-        self.TASKS_K_NAME = settings.RMQ_NNDRIVER_K
+        self.TASKS_K_NAME = settings.RMQ_RKDRIVER_K
 
         #
         self.RESULTS_Q_NAME = settings.RMQ_CONTROLLER_Q

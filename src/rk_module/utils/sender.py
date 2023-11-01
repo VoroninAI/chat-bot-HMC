@@ -5,7 +5,7 @@ from utils.config import settings
 
 class Sender:
     def __init__(self) -> None:
-        self.url = settings.URL
+        self.url = settings.API_URL
         self.api_key = settings.API_KEY
         self.headers = {
             "X-Api-Key": self.api_key,

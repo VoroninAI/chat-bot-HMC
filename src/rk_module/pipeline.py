@@ -11,6 +11,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 from typing import Union
 from pydantic import ValidationError
+from uuid import UUID
 
 from request_data.get_declarant import GetDeclarant
 from request_data.check_address import CheckAddress
@@ -29,19 +30,20 @@ class RK_Pipeline(LoggingHandler):
     def __init__(self) -> None:
         LoggingHandler.__init__(self)
         
+        # !!! UNCOMMENT START !!!
         # db connection
-        url = URL.create(
-            drivername="postgresql",
-            username="postgres",
-            password='postgres',
-            port='5433',
-            host="localhost",
-            database="postgres"
-        )
-        engine = create_engine(url)
-        self.session = sessionmaker(bind=engine)
+        #url = URL.create(
+        #    drivername="postgresql",
+        #    username="postgres",
+        #    password='postgres',
+        #    port='5433',
+        #    host="localhost",
+        #    database="postgres"
+        #)
+        #engine = create_engine(url)
+        #self.session = sessionmaker(bind=engine)
+        # !!! UNCOMMENT START !!!
 
-        self.link = settings.LINK
         self.request_types = [
             item.PREFIX for item in (
                 GetDeclarant,
@@ -54,8 +56,7 @@ class RK_Pipeline(LoggingHandler):
 
         self.sender = Sender()
 
-        # ! stub
-        #self.rabbitmq = RabbitMQ()
+        self.rabbitmq = RabbitMQ()
 
     def call_timeout(self, secnds=None) -> None:
         """Функция для установки задержки.
@@ -69,7 +70,7 @@ class RK_Pipeline(LoggingHandler):
         self.log.info(f'Таймаут до следующей обработки: {wait_time} секунд')
         time.sleep(wait_time)
 
-    def try_to_establish_rabbitmq_connect(self):
+    def try_to_establish_rabbitmq_connect(self) -> None:
         """Функция для предпринятия множественных попыток 
         установления соединения с сервисом RabbitMQ."""
 
@@ -101,34 +102,89 @@ class RK_Pipeline(LoggingHandler):
                 self.call_timeout()
                 continue
 
-    def validate_and_load_request(self, data: str) -> Union[AnyInput, None]:         
-        # Валидация и прогрузка типа запроса
-        request_type = None
+    from uuid import UUID
+
+    def is_valid_uuid(self, uuid_to_test, version=4) -> bool:
+        """__summary__
+
+        Args:
+            uuid_to_test (_type_): _description_
+            version (int, optional): _description_. Defaults to 4.
+
+        Returns:
+            bool: _description_
+        """
+    
         try:
-            if data['request_type'] in self.request_types:
-                request_type = data['request_type']
-            else:
-                raise ValueError
+            uuid_obj = UUID(uuid_to_test, version=version)
         except ValueError:
-            self.log.error('Неверный тип запроса')
-        except:
-            self.log.error('Неизвестная ошибка при обработке типа запроса')
+            return False
+        return str(uuid_obj) == uuid_to_test
 
-        if request_type is None: return None
+    def validate_request(self, data: str) -> bool:
+        """_summary_
+
+        Args:
+            data (str): _description_
+
+        Returns:
+            bool: _description_
+        """
         
-        # Валидация и прогрузка тела запроса
-        request_body = None
+        #
         try:
-            request_body = self.load_data(
-                data=data['request_body'], load_type=request_type)
+            form_data = json.loads(data)
+        except json.decoder.JSONDecodeError as e:
+            msg = "Не удалось привести структуру запроса к формату словаря."
+            return False, msg, None
+
+        #
+        required_fields = set(['ticket_id', 'request_type', 'request_data'])
+        if required_fields.difference(form_data.keys()) > 0:
+            msg = "Отсутсвуют обязательные поля."
+            return False, msg, None
+        
+        #
+        if not self.is_valid_uuid(form_data['ticket_id']):
+            msg = "Плохое значение идентификатора запроса"
+            return -1, msg, None
+        
+        #
+        if type(form_data['request_type']) is not str:
+            msg = "Неверный тип поля 'request_type' в запросе."
+            return False, msg, None
+
+        #
+        if form_data['request_type'] not in self.request_types:
+            msg = "Несуществующий типа запроса."
+            return False, msg, None
+
+        #
+        if type(form_data['request_data']) is not dict:
+            msg = "Неверный тип поля 'request_data' в запросе."
+            return False, msg, None
+
+        #
+        return True, "", form_data
+
+    def load_request(self, request: dict) -> Union[int, str, object]:
+        """_summary_
+
+        Args:
+            request (dict): _description_
+
+        Returns:
+            Union[int, str, object]: _description_
+        """
+        
+        status_code, msg, request_data = 0, "", None
+        try:
+            request_data = self.load_data(data=request['request_data'], 
+                                          load_type=request['request_type'])
         except ValidationError:
-            self.log.error('Ошибка в формате тела запроса')
-        except:
-            self.log.error('Неизвестная ошибка при обработке тела запроса')
+            status_code, msg = -1, 'Ошибка в формате тела запроса'
 
-        if request_body is None: return None
-
-        return request_body
+        return status_code, msg, request_data
 
     def load_data(self, data: str, load_type: str) -> Union[GetDeclarant.Input, None]:
         match load_type:
@@ -165,7 +221,7 @@ class RK_Pipeline(LoggingHandler):
             # case AddMDRecord.PREFIX:
             #     ...
 
-        return request_input   
+        return request_input
         
     def request_callback(self, ch: pika.adapters.blocking_connection.BlockingChannel,
         method: pika.spec.Basic.Deliver, properties: pika.spec.BasicProperties, 
@@ -184,58 +240,64 @@ class RK_Pipeline(LoggingHandler):
 
         self.log.info('Получен новый запрос из очереди.')
 
-        # ! тело запроса в Rabbitmq
-        # тип запроса: enum('getDeclarant', 'checkAddress', 'addDeclarant', 'addAppeal', 'addMeteringDevicesRecord')
-        # тело запроса: в соответсвии с request_data.<тип запроса>.Input
-        # ...
+        # 
+        try:
+            decoded_request = body.decode('utf-8')
+        except AttributeError as e:
+            decoded_request = body
 
-        # Если поля невалидны, то прекращаем исполнение данного запроса
-        decoded_body = body.decode('utf-8')
-        loaded_data = self.validate_and_load_request(decoded_body)
-        if loaded_data is None:
-            self.log.warning("Невалидная структура запроса в очереди")
-            self.rabbitmq.acknowledge(ch, method, 'nack', {'multiple':False, 'requeue':False})
+        #
+        valid_flag, msg, form_request = self.validate_request(decoded_request)
+        if not valid_flag:
+            self.log.warning("Структура запроса не валидна: {msg}")
+            self.rabbitmq.acknowledge(ch, method, 'nack', {'multiple': False, 'requeue': False})
             return
-        
-        self.log.info('Структура запроса валидна.')
-        
-        # Отправка запроса через API
-        status_code, body = self.sender.send(loaded_data)
 
-        match status_code:
-            # internal error
-            case -1:
-                ...
-            # ok
-            case 200:
-                ...
-            # data error
-            case 400:
-                ...
-            # api-key error
-            case 403:
-                ...
-            # api error
-            case 500:
-                ...
-        
-        # response = {
-        #     'ticket_id': decoded_body['ticket_id'],
-        #     'service': 'rk',
-        #     'cmd': decoded_body['cmd'],
-        #     'params': {'exit_code': 0, 'msg': ''}
-        # }
+        #
+        response = {
+            'ticket_id': form_request['ticket_id'],
+            'output': None,
+            'ret_status': 0,
+            'msg': ""
+        }
 
-        # Формирование структуры
-        # с результатми обработки запроса
-        if ret_value < 0:
-            self.log.error('Произошла ошибка: ', msg)
-            response['params']['exit_code'] = -1
-            response['params']['msg'] = msg
+        #
+        status_code, msg, loaded_data = self.load_request(form_request)
+        if status_code < 0:
+            self.log.warning("Отправленная структура данных в запросе не валидна: {msg}")
+            response['ret_status'] = -1
+            response['msg'] = msg
+
+        #
         else:
-            self.log.info('Команда исполнена успещно.')
-            response['params'][result_field] = result
-                
+            self.log.info('Запрос валиден.')
+        
+            # Отправка запроса через API
+            status_code, body = self.sender.send(loaded_data)
+
+            # !!! TODO START !!!
+            # ! тело запроса в Rabbitmq
+            # тип запроса: enum('getDeclarant', 'checkAddress', 'addDeclarant', 'addAppeal', 'addMeteringDevicesRecord')
+            # тело запроса: в соответсвии с request_data.<тип запроса>.Input
+            # ...
+            match status_code:
+                # internal error
+                case -1:
+                    ...
+                # ok
+                case 200:
+                    ...
+                # data error
+                case 400:
+                    ...
+                # api-key error
+                case 403:
+                    ...
+                # api error
+                case 500:
+                    ...
+            # !!! TODO END !!!
+        
         # Отправка результата обработки 
         # запроса в очередь
         ret_value, msg = self.rabbitmq.set_result(json.dumps(response))
@@ -243,7 +305,8 @@ class RK_Pipeline(LoggingHandler):
             self.log.error('Не удалось записать результат в RabbitMQ-очередь: ', msg)
             raise ConnectionError
     
-        #
+        # Отправка подтверждения 
+        # успешной обраотки запроса в RabbitMQ
         ret_value, msg = self.rabbitmq.acknowledge(ch, method, 'ack')
         if ret_value < 0:
             self.log.error('Не удалось отправить ack в RabbitMQ-очередь: ', msg)
@@ -252,23 +315,18 @@ class RK_Pipeline(LoggingHandler):
     def run(self):
         while True:
             self.log.info(f'Попытки установления соединения с RabbitMQ.')
-            #self.try_to_establish_rabbitmq_connect()
+            self.try_to_establish_rabbitmq_connect()
             self.log.info(f'Соединение с RabbitMQ успешно установлено.')
 
             self.log.info(f'Ожидание запросов на обработку')
 
             try:
-                #self.rabbitmq.channel.start_consuming()
-                # ! stub
-                break
+                self.rabbitmq.channel.start_consuming()
             except ConnectionError as e:
                 self.log.error(str(e))
                 self.log.info('Закрытие соединения с RabbitMQ')
                 self.rabbitmq.disconnect()
                 self.call_timeout()
-
-
-        
 
 if __name__ == "__main__":
     pipeline = RK_Pipeline()
