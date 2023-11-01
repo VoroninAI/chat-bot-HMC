@@ -275,4 +275,5 @@ class RK_Pipeline(LoggingHandler):
 
 if __name__ == "__main__":
     pipeline = RK_Pipeline()
+    time.sleep(1000)
     pipeline.run()

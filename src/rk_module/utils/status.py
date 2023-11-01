@@ -7,6 +7,4 @@ class Status(IntEnum):
     API_KEY_ERROR = 403
     VALIDATION_ERROR = 400
     HCS_ERROR = 500
-
-print(Status.OK.value)
     
