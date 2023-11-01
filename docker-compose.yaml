@@ -24,3 +24,35 @@ services:
     volumes:
       - ./src/bot/:/app
     command: bash /app/create_db.sh
+
+#   nnmodule:
+#     image: nnmodule
+#     restart: always
+#     container_name: hcsbot_nn
+#     ports:
+#       - 5672:5672
+#       - 5671:5671
+#     environment:
+#       RMQ_HOST: 172.21.192.2
+#       RMQ_VHOST: /
+#       RMQ_USER: developer
+#       RMQ_PWD: 55919de757a4
+#       RMQ_TCP_PORT: 5672
+#       TLS_SECURE: 0 
+#       TLS_CN: rk23.hcs.chatbot
+#       RMQ_TLS_PORT: 5671 
+#       HB_TIMEOUT: 0
+#       BC_TIMEOUT: 300
+#     volumes:
+#       - ../nn_models:/nnmodule/nn_models
+#     stdin_open: true # docker run -i
+#     tty: true        # docker run -t
+#     deploy:
+#       resources:
+#         reservations:
+#           devices:
+#             - driver: nvidia
+#               count: all
+#               capabilities: [gpu]
+#     command: bash -i /nnmodule/entrypoint.sh
+
