@@ -44,7 +44,7 @@ def upgrade() -> None:
     op.create_table('tblHomedata',
     sa.Column('id_homedata', sa.Integer(), nullable=False),
     sa.Column('is_active', sa.Boolean(), nullable=False),
-    sa.Column('tag', sa.VARCHAR(length=128), nullable=False),
+    sa.Column('tag', sa.VARCHAR(length=128), nullable=True),
     sa.Column('id_house', sa.Integer(), nullable=True),
     sa.Column('id_premise', sa.Integer(), nullable=True),
     sa.Column('is_residential', sa.Boolean(), nullable=True),

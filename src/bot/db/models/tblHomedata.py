@@ -9,7 +9,7 @@ class tblHomedata(DeclarativeBase):
 
     id_homedata  = Column('id_homedata', Integer, primary_key=True)
     is_active    = Column('is_active', Boolean, nullable = False)
-    tag          = Column('tag', VARCHAR(length=128), nullable=False)
+    tag          = Column('tag', VARCHAR(length=128), nullable=True)
     id_house     = Column('id_house', Integer, nullable=True)
     id_premise   = Column('id_premise', Integer, nullable=True)
     is_residential= Column('is_residential', Boolean, nullable = True)

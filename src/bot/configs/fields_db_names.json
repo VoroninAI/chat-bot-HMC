@@ -3,6 +3,7 @@
         "counter_type" : "Тип счетчика",
         "counter_place" : "Расположение счетчика",
         "count" : "Показания",
+        "city" : "Город",
         "street" : "Улица",
         "building" : "Номер дома",
         "apartment" : "Номер квартиры",
@@ -10,7 +11,7 @@
         "floor" : "Этаж",
         "last_name" : "Фамилия",
         "first_name" : "Имя",
-        "surname" : "Отчество",
+        "middle_name" : "Отчество",
         "phone_number" : "Номер телефона",
         "_class" : "Класс проблемы",
         "subclass" : "Краткое описание"
@@ -26,13 +27,9 @@
         "floor" : "этаж",
         "last_name" : "фамилия",
         "first_name" : "имя",
-        "surname" : "отчество",
+        "middle_name" : "отчество",
         "phone_number" : "телефон",
         "_class" : "start",
         "subclass" : "start"
     }
-<<<<<<< HEAD
 }
-=======
-}
->>>>>>> bot

@@ -8,6 +8,13 @@ class CRUD_tblHomedata:
         self.model = model
 
 
+    def exists(self, session: Session, id_user: int) -> bool:
+        with session.begin() as db:
+            q = db.query(self.model.id_user) \
+                  .filter_by(id_user=id_user) \
+                  .first()
+        return q is not None
+
     def add(self, 
             session: Session,
             tag: str,
@@ -47,10 +54,26 @@ class CRUD_tblHomedata:
                 address_list.append(address_dict)
             return address_list
 
+
     def deactivate_addr_by_id(self, session: Session, id_addr: int) -> None:
         with session.begin() as db:
             address = db.query(tblHomedata).get(id_addr)
             if address:
                 address.is_active = False
-                
+
+
+    def update_field(self, session: Session, id_user: int, field_name: str, content: str) -> None:
+        is_homedata_exists = self.exists(session, id_user)
+
+        if not is_homedata_exists:
+            with session.begin() as db:
+                new_row = self.model(id_user=id_user, is_active=True)
+                db.add(new_row)
+        
+        with session.begin() as db:
+                db.query(self.model) \
+                .filter(tblHomedata.id_user==id_user) \
+                .update({field_name: content})
+
+
 tbl_homedata = CRUD_tblHomedata(tblHomedata)

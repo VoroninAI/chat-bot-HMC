@@ -53,10 +53,17 @@ class CRUD_tblUsers:
 
 
     def update_field(self, session: Session, id_user: int, field_name: str, content: str) -> None:
+        is_user_exists = self.exists(session, id_user)
+        
+        if not is_user_exists:
+            with session.begin() as db:
+                new_row = self.model(id_user=id_user)
+                db.add(new_row)
+
         with session.begin() as db:
-                db.query(self.model) \
-                .filter(tblUsers.id_chat==id_user) \
-                .update({field_name: content})
+            db.query(self.model) \
+            .filter(tblUsers.id_user==id_user) \
+            .update({field_name: content})
 
 
 tbl_users = CRUD_tblUsers(tblUsers)

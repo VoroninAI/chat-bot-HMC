@@ -8,6 +8,7 @@ from telebot import types
 from db.crud import tbl_users, tbl_messages, tbl_chats, tbl_requests, tbl_homedata, tbl_counterdata
 from .config import bot_config
 from .utils import utils
+from .send_request import send_request_to_RK_module
 
 
 def class_verification_form(message: dict, node: Node) -> None:
@@ -194,8 +195,10 @@ def address_verification_answer(call):
         utils.send_message(id_chat, message_text, [])
         
         choosen_address = address[int(addres_number)]
+        print(f'{choosen_address=}')
 
         for field in choosen_address:
+            print(f'{field=}')
             tbl_requests.set_fields(bot_config.session, 
                                     id_chat, 
                                     id_user,

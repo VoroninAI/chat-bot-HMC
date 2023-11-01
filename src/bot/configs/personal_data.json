@@ -29,7 +29,7 @@
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "name",
-                "db_field_name":"surname"
+                "db_field_name":"middle_name"
             },
             "улица" : {
                 "text" : "Укажите навание вашей улицы:",

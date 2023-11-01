@@ -52,12 +52,17 @@ class CRUD_tblRequests:
                 db.add(new_row)
         else:
             fields = self.get_request_fields(session, id_chat, id_user)
-            fields[field_name] = content
+            
+            if fields is None:
+                fields = {field_name: content}
+            else:
+                fields[field_name] = content
+            
             with session.begin() as db:
-                q = db.query(self.model) \
-                    .filter(tblRequests.id_chat==id_chat) \
-                    .filter(tblRequests.status=='DEFINING') \
-                    .update({'fields': fields})
+                db.query(self.model) \
+                  .filter(tblRequests.id_chat==id_chat) \
+                  .filter(tblRequests.status=='DEFINING') \
+                  .update({'fields': fields})
 
 
     def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
@@ -141,7 +146,7 @@ class CRUD_tblRequests:
         
             if request is None or request.fields is None:
                 return None
-                
+
             return request.fields
         
 
@@ -157,7 +162,7 @@ class CRUD_tblRequests:
             
             return request.fields
 
-    
+
     def close_requests(self, session: Session, id_chat: int) -> None:
         with session.begin() as db:
             q = db.query(self.model) \

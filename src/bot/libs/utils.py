@@ -279,7 +279,7 @@ class Utils:
         tbl_chats.add(bot_config.session, chat_id, id_user, 'IDLE', stage)
 
 
-    def get_all_request_fields(chat_id) -> dict:
+    def get_all_request_fields(self, chat_id) -> dict:
         print('get_all_request_fields')
         request_fields = tbl_requests.get_request_by_id_chat(
             bot_config.session, chat_id)
