@@ -75,7 +75,7 @@ class Bot:
 
         cur_cnt_buttons_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
         # находим состояние, в котором находился диалог ранее
-        cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
+        node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
 
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
@@ -86,26 +86,30 @@ class Bot:
             tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
 
         # ввод текстового ответа
-        if cur_node is None:
+        if node is None:
             # ввод текста вне сценария по кнопкам
             if parent_node is None:
                 self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
                 return
             else:
-                cur_node = bot_config.graph.get_child_node(parent_node.id)
+                node = bot_config.graph.get_child_node(parent_node.id)
 
             # если вопрос из списка
             if message.text in parent_node.buttons:
                 tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
-                cur_node = bot_config.graph.get_child_node(last_button_id)
+                node = bot_config.graph.get_child_node(last_button_id)
 
             # пройден последний вопрос в сценарии, переход к следующему
             if parent_node.node_type == Buttons.end_button.value:
                 utils.next_sheme(message, parent_node.id)
                 return
         
+        print(f'{node.class_name}')
+        if node.class_name == 'улица':
+            choose_address_verification_form(id_user, message, node)
+
         message_time = utils.message_datatime(message)
-        self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
+        self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
@@ -225,6 +229,11 @@ class Bot:
                                     message_text, message_id, message_time, id_chat, message)
                 return
 
+            print(f'{cur_node.class_name}')
+            if cur_node.class_name == 'улица':
+                choose_address_verification_form(id_user, message, cur_node)
+                return
+
         # выводим следующий уровень классификации
         buttons = utils.make_buttons(cur_node)
 
@@ -239,11 +248,6 @@ class Bot:
             add_return_button = False
 
         utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
-
-
-
-
-
 
 
     def check_fields(self, class_, chat_id) -> None:
@@ -322,21 +326,6 @@ class Bot:
 
         self.button_handler(self, cur_node, cur_cnt_buttons_on_kb, message.from_user.id, 
                             message.text, message.id, message_time, message.chat.id)
-
-
-    def add_adress(self, chat_id):
-        # print('add_adress')
-        request_fields = tbl_requests.get_request_by_id_chat(bot_config.session, chat_id)
-        id_user = tbl_chats.get_user_by_chat_id(chat_id)
-        
-        tbl_homedata.add(bot_config.session,
-                         request_fields['tag'],
-                         id_user,
-                         request_fields['street'],
-                         request_fields['building'],
-                         request_fields['apartment'],
-                         request_fields['entrance'],
-                         request_fields['floor'])
 
 
 bot = Bot()

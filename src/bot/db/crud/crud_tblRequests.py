@@ -202,24 +202,19 @@ class CRUD_tblRequests:
 
 
     def update_fields(self, session: Session, id_chat: int, fields: dict):
-        if fields is None:
-            return
-
         request_fields = self.get_request_by_id_chat(session, id_chat)
         
         if request_fields is None:
             request_fields = fields
         else:
             for key, value in fields.items():
-                if key in request_fields.keys():
-                    request_fields[key] = value
+                request_fields[key] = value
 
         with session.begin() as db:
                 db.query(self.model) \
                   .filter(tblRequests.id_chat==id_chat) \
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'fields': request_fields})
-                
                 
 
 tbl_requests = CRUD_tblRequests(tblRequests)

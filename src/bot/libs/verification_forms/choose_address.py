@@ -11,12 +11,13 @@ def choose_address_verification_form(id_user, message, node):
     Args:
         id_user (int): id пользователя
     """
-    print('addresses_verification_form')
+    print('choose_address_verification_form')
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
+    message_time = utils.message_datatime(message)
 
     if len(list_of_address_for_user) < 1:
-        # TODO: добавление адреса
-        return None
+        add_adress(id_user, message.chat.id, message.message_id, message_time)
+        return
 
     dict_addresses = {}
     addr_number = len(list_of_address_for_user)
@@ -43,17 +44,18 @@ def choose_address_verification_form(id_user, message, node):
                     tg_id_message = message.message_id, 
                     message_text = message_text,
                     last_button_id = node.id,
-                    time = utils.message_datatime(message))
+                    time = message_time)
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 
 
 def choose_address_verification_answer(call):
-    print('address_verification_answer')
+    print('choose_address_verification_answer')
     id_chat = call.message.chat.id
     id_user = call.from_user.id
     address = tbl_homedata.get_addresses_for_user(
                                 bot_config.session, id_chat)
+    message_time = utils.message_datatime(call.message)
 
     if call.data.startswith('do_choice_'):
         addres_number = call.data.split('_')[2]
@@ -70,7 +72,7 @@ def choose_address_verification_answer(call):
                             tg_id_message = call.message.message_id, 
                             message_text = message_text,
                             last_button_id = node.id,
-                            time = utils.message_datatime(call.message))
+                            time = message_time)
         
         utils.send_message(id_chat, message_text, [])
         choosen_address = address[int(addres_number)]
@@ -83,25 +85,24 @@ def choose_address_verification_answer(call):
                                     choosen_address[field])
 
         counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
-        
-    elif call.data == 'other_addr':
-        # TODO: добавление нового адреса
-        pass
-
 
     elif call.data =='del_addr':
         delete_address_verification_form(call)
 
     elif call.data == 'other_addr':
-        # добавление нового адреса
-        node = bot_config.graph.get_node_by_name('улица')
+        add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
-        tbl_messages.add(bot_config.session,
-            id_chat = call.message.chat.id,
-            tg_id_message = call.message.message_id, 
-            message_text = node.text, 
-            last_button_id = node.id,
-            time = utils.message_datatime(call.message))
 
-        buttons = utils.make_buttons(node)
-        utils.send_message(bot_config.bot, call.from_user.id, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+def add_adress(id_user, id_chat, id_message, time):
+    node = bot_config.graph.get_node_by_name('улица')
+    
+    tbl_messages.add(bot_config.session,
+        id_chat = id_chat,
+        tg_id_message = id_message, 
+        message_text = node.text, 
+        last_button_id = node.id,
+        time = time)
+
+    buttons = utils.make_buttons(node)
+
+    utils.send_message(id_user, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)

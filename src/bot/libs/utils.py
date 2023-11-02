@@ -168,7 +168,7 @@ class Utils:
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            from .verification_forms._class import check_request_verification_form
+            from .verification_forms.check_request import check_request_verification_form
             check_request_verification_form(id_user, id_chat)
             # TODO: chat.stage = 0 in db
             return

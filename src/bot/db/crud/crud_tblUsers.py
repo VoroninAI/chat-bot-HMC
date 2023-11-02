@@ -19,10 +19,10 @@ class CRUD_tblUsers:
             False иначе
         """
         with session.begin() as db:
-            q = db.query(self.model.id_user) \
-                  .filter_by(id_user=id_user) \
-                  .first()
-        return q is not None
+            request = db.query(self.model.id_user) \
+                        .filter_by(id_user=id_user) \
+                        .first()
+        return request is not None
 
 
     def add(self, 
@@ -58,18 +58,22 @@ class CRUD_tblUsers:
         user_exists = self.exists(session, id_user)
         
         if not user_exists:
-            with session.begin() as db:
-                q = db.query(self.model.id_user) \
-                      .filter_by(id_user=id_user) \
-                      .first()
-                
-                if q is None:
-                    return None
-                user_data = {'last_name' : q.last_name, 
-                             'first_name' : q.first_name,
-                             'middle_name' : q.middle_name,
-                             'phone_number' : q.phone_number}
-                return user_data
+            return {}
+        
+        with session.begin() as db:
+            request = db.query(self.model.last_name, self.model.first_name, 
+                               self.model.middle_name, self.model.phone_number) \
+                        .filter_by(id_user=id_user) \
+                        .first()
+            
+            if request is None:
+                return {}
+
+            user_data = {'last_name' : request.last_name, 
+                        'first_name' : request.first_name,
+                        'middle_name' : request.middle_name,
+                        'phone_number' : request.phone_number}
+            return user_data
 
 
     def update_field(self, session: Session, id_user: int, field_name: str, content: str) -> None:
