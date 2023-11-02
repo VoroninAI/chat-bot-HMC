@@ -1,6 +1,6 @@
 import enum
 import json
-
+from db.crud import tbl_users, tbl_chats
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
@@ -36,8 +36,6 @@ class BotConfig():
         self.graph = Graph()
         self.graph.make_graph_by_configs(["configs/classifier.json", 
                                           "configs/personal_data.json"])
-        
-        #pprint.pprint(self.graph.lst_nodes)
 
         with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)

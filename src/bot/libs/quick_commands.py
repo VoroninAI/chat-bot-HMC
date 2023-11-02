@@ -113,4 +113,3 @@ def cancel_verification_answer(call):
         text = 'продолжается заполнение заявки. ' + cur_node.text
         utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
         return
-

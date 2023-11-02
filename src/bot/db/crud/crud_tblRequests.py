@@ -137,6 +137,19 @@ class CRUD_tblRequests:
             return q._class
 
          
+    # def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
+    #     with session.begin() as db:
+    #         request = db.query(tblRequests) \
+    #                     .filter_by(id_chat=id_chat) \
+    #                     .filter_by(status='DEFINING') \
+    #                     .first()
+            
+    #         if request is None or request.fields is None:
+    #             return None
+    #         # if fields is None:
+
+    #         return json.loads(request.fields)
+        
     def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
             request = db.query(tblRequests) \
@@ -146,9 +159,14 @@ class CRUD_tblRequests:
         
             if request is None or request.fields is None:
                 return None
+<<<<<<< HEAD
 
             return request.fields
         
+=======
+                
+            return request.fields
+>>>>>>> voronin_bot
 
     def get_request_by_id_chat_not_json(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
@@ -157,9 +175,13 @@ class CRUD_tblRequests:
                         .filter_by(status='DEFINING') \
                         .first()
             
-            if request is None or request.fields is None:
+
+            if request is None:
+            
                 return None
             
+            if request.fields is None:
+                return {}
             return request.fields
 
 
