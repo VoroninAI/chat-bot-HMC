@@ -11,14 +11,17 @@ class Sender(LoggingHandler):
         self.url = settings.API_URL
         self.api_key = settings.API_KEY
         self.headers = {
-            "X-Api-Key": self.api_key,
+            "X-Api-Key": '8EBF24CC-2B92-4F33-A21C-ACA13EA2928E',
             "Content-Type": "application/json"
         }
 
-    def send(self, data: dict) -> tuple[Status, dict, str]:
+    def send(self, data: dict, prefix: str) -> tuple[Status, dict, str]:
+        msg = ''
         try:
-            response = requests.post(self.url, headers=self.headers, data=json.dumps(data)).json()
+            response = requests.post('https://beta-ads-dispatch-web.roskvartal.ru/publicApi/petrsu/chatbot/'+prefix, headers=self.headers, data=json.dumps(data))
+            print(response)
             status_code = Status(response.status_code)
+            response = response.json()
         except Exception as e:
             status_code = Status.INTERNAL_ERROR
             msg = 'Внутренняя ошибка при отправке запроса в Росквартал'
@@ -27,3 +30,7 @@ class Sender(LoggingHandler):
             self.log.error(str(e))
             
         return status_code, response, msg
+
+# a = Sender()
+# print(a.send(data={'Address': 'г. Курск, ул Дейнеки, д. 9, кв. 22'}, prefix='checkAddress'))
+# print(a.send(data={'PhoneNumber': '89006000606'}, prefix='getDeclarant'))

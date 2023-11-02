@@ -124,27 +124,30 @@ class RK_Pipeline(LoggingHandler):
         #
         return True, "", form_data
 
-    def load_request(self, request: dict) -> Union[int, str, object]:
-        status_code, msg, request_data = 0, "", None
+    def load_request(self, request: dict) -> tuple[int, str, object, object]:
+        status_code, msg, request_data, cls = 0, "", None, None
         try:
-            request_data = self.load_data(data=request['request_data'], 
+            request_data, cls = self.load_data(data=request['request_data'], 
                                           load_type=request['request_type'])
         except ValidationError:
             status_code, msg = -1, 'Ошибка в формате тела запроса'
 
-        return status_code, msg, request_data
+        return status_code, msg, request_data, cls
 
-    def load_data(self, data: str, load_type: str) -> Union[GetDeclarant.Input, None]:
+    def load_data(self, data: str, load_type: str) -> tuple[Union[GetDeclarant.Input, None], object]:
         match load_type:
             case GetDeclarant.PREFIX:
+                cls = GetDeclarant
                 request_input = GetDeclarant.Input(
                     PhoneNumber=data['PhoneNumber']
                 )
             case CheckAddress.PREFIX:
+                cls = CheckAddress
                 request_input = CheckAddress.Input(
                     Address=data['Address']
                 )
             case AddDeclarant.PREFIX:
+                cls = AddDeclarant
                 request_input = AddDeclarant.Input(
                     HouseId=data['HouseId'],
                     PremiseId=data['PremiseId'],
@@ -155,6 +158,7 @@ class RK_Pipeline(LoggingHandler):
                     PhoneNumber=data['PhoneNumber']
                 )
             case AddAppeal.PREFIX:
+                cls = AddAppeal
                 request_input = AddAppeal.Input(
                     HouseId=data['HouseId'],
                     PremiseId=data['PremiseId'],
@@ -169,7 +173,7 @@ class RK_Pipeline(LoggingHandler):
             # case AddMDRecord.PREFIX:
             #     ...
 
-        return request_input
+        return request_input, cls
         
     def request_callback(self, ch: pika.adapters.blocking_connection.BlockingChannel,
         method: pika.spec.Basic.Deliver, properties: pika.spec.BasicProperties, 
@@ -210,7 +214,7 @@ class RK_Pipeline(LoggingHandler):
         }
 
         #
-        status_code, msg, loaded_data = self.load_request(form_request)
+        status_code, msg, loaded_data, parent = self.load_request(form_request)
         if status_code < 0:
             self.log.warning(f"Отправленная структура данных в запросе не валидна: {msg}")
             response['ret_status'] = Status.INPUT_ERROR.value
@@ -220,7 +224,7 @@ class RK_Pipeline(LoggingHandler):
             self.log.info('Запрос валиден.')
         
             # Отправка запроса через API
-            status_code, output_body, msg = self.sender.send(loaded_data)
+            status_code, output_body, msg = self.sender.send(loaded_data, loaded_data['request_type'])
 
             # ! тело запроса в Rabbitmq
             match status_code:
@@ -229,7 +233,7 @@ class RK_Pipeline(LoggingHandler):
                     ...
                 # ok
                 case Status.OK:
-                    ...
+                    ser_output = parent.Output(**output_body)
                 # data error
                 case Status.VALIDATION_ERROR:
                     ...
@@ -274,6 +278,44 @@ class RK_Pipeline(LoggingHandler):
                 self.call_timeout()
 
 if __name__ == "__main__":
-    pipeline = RK_Pipeline()
-    time.sleep(1000)
-    pipeline.run()
+    sender = Sender()
+    # pipeline = RK_Pipeline()
+    # pipeline.run()
+    parent = CheckAddress
+    data = {'Address': 'г. Курск, ул Дейнеки, д. 9, кв. 22'}
+    prefix = 'checkAddress'
+
+    # Отправка запроса через API
+    status_code, output_body, msg = sender.send(data, prefix)
+    
+    ser_output = ''
+    # ! тело запроса в Rabbitmq
+    match status_code:
+        # internal error
+        case Status.INTERNAL_ERROR:
+            # ! log error
+            ...
+        # ok
+        case Status.OK:
+            ser_output = parent.Output(**output_body).model_dump()
+        # data error
+        case Status.VALIDATION_ERROR:
+            ...
+        # api-key error
+        case Status.API_KEY_ERROR:
+            ...
+        # api error
+        case Status.HCS_ERROR:
+            ...
+
+    response = {
+        'ticket_id': '1',
+        'output': ser_output,
+        'ret_status': 0,
+        'msg': ""
+    }
+
+    response['msg'] = msg
+    response['ret_status'] = status_code.value
+
+    print(response)
