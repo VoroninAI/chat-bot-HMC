@@ -1,6 +1,6 @@
 import json
 from libs.config import bot_config
-from .verification_forms import class_verification_form
+from .verification_forms._class import class_verification_form
 from db.crud import tbl_requests
 
 

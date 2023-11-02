@@ -159,14 +159,9 @@ class CRUD_tblRequests:
         
             if request is None or request.fields is None:
                 return None
-<<<<<<< HEAD
 
             return request.fields
         
-=======
-                
-            return request.fields
->>>>>>> voronin_bot
 
     def get_request_by_id_chat_not_json(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
@@ -207,11 +202,17 @@ class CRUD_tblRequests:
 
 
     def update_fields(self, session: Session, id_chat: int, fields: dict):
-        request_fields = self.get_request_by_id_chat(session, id_chat)
+        if fields is None:
+            return
 
-        for key, value in fields.items():
-            if key in request_fields.keys():
-                request_fields[key] = value
+        request_fields = self.get_request_by_id_chat(session, id_chat)
+        
+        if request_fields is None:
+            request_fields = fields
+        else:
+            for key, value in fields.items():
+                if key in request_fields.keys():
+                    request_fields[key] = value
 
         with session.begin() as db:
                 db.query(self.model) \

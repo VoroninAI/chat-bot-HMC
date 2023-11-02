@@ -2,12 +2,9 @@ import sys
 from datetime import datetime
 import re
 from telebot import types
-
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
-
 from libs.config import Buttons, bot_config
 from graph import Node
-from db.crud import tbl_messages, tbl_chats, tbl_requests, tbl_users
+from db.crud import *
 from .number_extractor.extractor import number_extractor
 
 
@@ -171,7 +168,7 @@ class Utils:
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            from .verification_forms import check_request_verification_form
+            from .verification_forms._class import check_request_verification_form
             check_request_verification_form(id_user, id_chat)
             # TODO: chat.stage = 0 in db
             return

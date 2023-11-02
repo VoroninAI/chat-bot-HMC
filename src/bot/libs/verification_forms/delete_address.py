@@ -1,0 +1,70 @@
+from db.crud import *
+from libs import bot_config, utils
+from telebot import types
+
+
+def delete_address_verification_form(call):
+    """
+    Отправка пользователю сообщения с кнопками об удалении адреса
+    Нажатие на соответствующую копку будет обработано декаратором
+    """
+    id_user = call.from_user.id
+    node = bot_config.graph.get_node_by_class_number(5)
+    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
+
+    if len(list_of_address_for_user) < 1:
+        return None
+
+    dict_addresses = {}
+    addr_number = len(list_of_address_for_user)
+
+    for index, addr_dict in enumerate(list_of_address_for_user):
+        dict_addresses[index] = 'Адрес: улица ' + str(addr_dict['street']) + \
+                                ', дом '        + str(addr_dict['building']) + \
+                                ', квартира '   + str(addr_dict['apartment'])
+    
+    message_text = 'Выберите какой адрес удалить: '
+
+    for key, _ in enumerate(dict_addresses):
+        message_text+= f'\n {key+1}) {dict_addresses[key]}.'
+
+    markup = types.InlineKeyboardMarkup()
+
+    for i in range(addr_number):
+        markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+
+    markup.add(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
+
+    tbl_messages.add(bot_config.session,
+                    id_chat = call.message.chat.id,
+                    tg_id_message = call.message.message_id, 
+                    message_text = message_text,
+                    last_button_id = node.id,
+                    time = utils.message_datatime(call.message))
+    
+    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+    bot_config.bot.register_callback_query_handler(call.message, self.del_address_func)
+
+
+def delete_address_verification_answer(call):
+    """
+    Делает адрес неактивым для пользователя (disable)
+    Определяется по кнопке, какой адрес хочет удалить пользователь
+    Получается id выбранного адреса, и по id в таблице homedata деактивируется адрес
+    """
+    id_chat = call.message.chat.id
+    node = bot_config.graph.get_node_by_class_number(5)
+    
+    if call.data.startswith('do_del_'):
+        choice = call.data.split('_')[2]
+        
+        if choice:
+            tbl_messages.add(bot_config.session,
+                id_chat=call.message.chat.id,
+                tg_id_message=call.message.message_id,
+                message_text=node.text,
+                last_button_id=node.id,
+                time=utils.message_datatime(call.message))
+            utils.send_message(bot_config.bot, id_chat, node.text, [])
+    
+    delete_address_verification_form(call.message)
