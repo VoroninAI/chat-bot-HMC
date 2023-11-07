@@ -38,6 +38,13 @@
                 "input_type" : "street",
                 "db_field_name":"street"
             },
+            "город" : {
+                "text" : "Укажите навание вашего города:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "сity",
+                "db_field_name":"сity"
+            },
             "дом" : {
                 "text" : "Укажите номер вашего дома:",
                 "buttons" : [],
