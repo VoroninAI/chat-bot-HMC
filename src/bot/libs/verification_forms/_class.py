@@ -76,3 +76,17 @@ def start_after_verification(call, text):
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)        
     utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+def start_after_verification_message_object(message, text):
+    print('start_after_verification_message_object')
+    # переход в начальное состояние (/start)
+    tbl_messages.add(bot_config.session,
+                        id_chat = message.chat.id,
+                        tg_id_message = message.message_id, 
+                        message_text = '/start', 
+                        last_button_id = bot_config.start_node_id,
+                        time = utils.message_datatime(message))
+        
+    start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
+    buttons = utils.make_buttons(start_node)        
+    utils.send_message(message.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)

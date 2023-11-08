@@ -1,5 +1,6 @@
 from libs import bot_config, utils
 from telebot import types
+from db.crud import tbl_requests
 from .send_request import send_request_verification_form
 from ..send_request import send_request_to_RK_module
 from .edit_request import edit_request_field_verification_form
@@ -12,13 +13,17 @@ def request_confirm_verification_answer(call):
     Args:
         call (object): telegram-response body
     """
-    print('request_confirm_verification_answer')
+    # print('request_confirm_verification_answer')
     id_user, chat_id = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
     # то отправляем заявку
     # в Росквартал
     if call.data == 'confirm_yes':
+            
+        # tbl_requests.close_requests(bot_config.session, chat_id)
+
+       
         send_request_to_RK_module(id_user , chat_id)
 
     # Если ответ  "Нет", 
