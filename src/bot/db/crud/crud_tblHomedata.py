@@ -39,7 +39,7 @@ class CRUD_tblHomedata:
     def get_addresses_for_user(self, session: Session, id_user: int) -> list:
         with session.begin() as db:
             addresses = db.query(tblHomedata) \
-                .filter_by(id_user=id_user) \
+                .filter_by(id_user=id_user, is_active=True) \
                 .all()
             address_list = []
             for address in addresses:
@@ -53,6 +53,8 @@ class CRUD_tblHomedata:
                 }
                 address_list.append(address_dict)
             return address_list
+        
+
     def delete_address_by_id(self, session: Session, id_homedata: int) -> bool:
         with session.begin() as db:
             address = db.query(tblHomedata).filter_by(id_homedata=id_homedata).first()

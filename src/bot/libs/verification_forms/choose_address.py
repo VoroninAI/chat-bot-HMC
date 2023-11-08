@@ -1,8 +1,7 @@
 from db.crud import *
-from libs import bot_config, utils
+from libs import *
 from telebot import types
 from .counters import counters_verification_form
-
 
 def choose_address_verification_form(id_user, message, node):
     """Получение адреса по id пользователя. 
@@ -11,13 +10,18 @@ def choose_address_verification_form(id_user, message, node):
     Args:
         id_user (int): id пользователя
     """
-    print('choose_address_verification_form')
+    
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
+
     message_time = utils.message_datatime(message)
+
 
     if len(list_of_address_for_user) < 1:
         add_adress(id_user, message.chat.id, message.message_id, message_time)
         return
+    
+    if len(list_of_address_for_user) > 5:
+        list_of_address_for_user = list_of_address_for_user[:5] 
 
     dict_addresses = {}
     addr_number = len(list_of_address_for_user)
@@ -36,7 +40,7 @@ def choose_address_verification_form(id_user, message, node):
     
     for i in range(addr_number):
         markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
-    
+    markup.add(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
     markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
     
     tbl_messages.add(bot_config.session,
@@ -47,50 +51,6 @@ def choose_address_verification_form(id_user, message, node):
                     time = message_time)
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
-
-
-def choose_address_verification_answer(call):
-    print('choose_address_verification_answer')
-    id_chat = call.message.chat.id
-    id_user = call.from_user.id
-    address = tbl_homedata.get_addresses_for_user(
-                                bot_config.session, id_chat)
-    message_time = utils.message_datatime(call.message)
-
-    if call.data.startswith('do_choice_'):
-        addres_number = call.data.split('_')[2]
-
-        if not addres_number:
-            # TODO: как может возникнуть такой вариант?
-            return
-        
-        message_text = f'вы выбрали адрес {int(addres_number) + 1}'
-        node = bot_config.graph.get_node_by_class_number(5)
-        
-        tbl_messages.add(bot_config.session,
-                            id_chat = call.message.chat.id,
-                            tg_id_message = call.message.message_id, 
-                            message_text = message_text,
-                            last_button_id = node.id,
-                            time = message_time)
-        
-        utils.send_message(id_chat, message_text, [])
-        choosen_address = address[int(addres_number)]
-
-        for field in choosen_address:
-            tbl_requests.set_fields(bot_config.session, 
-                                    id_chat, 
-                                    id_user,
-                                    field, 
-                                    choosen_address[field])
-
-        counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
-
-    elif call.data =='del_addr':
-        delete_address_verification_form(call)
-
-    elif call.data == 'other_addr':
-        add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 
 def add_adress(id_user, id_chat, id_message, time):
