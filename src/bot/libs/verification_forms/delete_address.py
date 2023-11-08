@@ -1,6 +1,5 @@
 from db.crud import *
 from libs import *
-from libs import bot_config, utils
 from telebot import types
 
 
@@ -44,7 +43,6 @@ def delete_address_verification_form(call):
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
     bot_config.bot.register_callback_query_handler(call.message, delete_address_verification_answer)
-    return
 
 
 def delete_address_verification_answer(call):

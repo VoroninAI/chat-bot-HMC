@@ -25,7 +25,7 @@ def command_start(message : dict) -> None:
     Args:
         message (dict): объект сообщения, полученный из телеграмма
     """
-    # print('command_start')
+    print('command_start')
     chat_id = message.chat.id
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)

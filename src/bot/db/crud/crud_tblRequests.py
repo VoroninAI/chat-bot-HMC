@@ -39,7 +39,6 @@ class CRUD_tblRequests:
 
     
     def set_fields(self, session: Session, id_chat: int, id_user: int, field_name: str, content: str) -> None:
-        # print('set_fields')
         # TODO: заполнение полей заявки
         request_exists = self.exists(session, id_chat, 'DEFINING')
 

@@ -1,6 +1,5 @@
 from db.crud import *
-from libs import bot_config, utils
-from libs.verification_forms.delete_address import delete_address_verification_form
+from libs import *
 from telebot import types
 from .counters import counters_verification_form
 

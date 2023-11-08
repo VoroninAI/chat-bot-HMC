@@ -13,17 +13,13 @@ def request_confirm_verification_answer(call):
     Args:
         call (object): telegram-response body
     """
-    # print('request_confirm_verification_answer')
+    print('request_confirm_verification_answer')
     id_user, chat_id = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
     # то отправляем заявку
     # в Росквартал
     if call.data == 'confirm_yes':
-            
-        # tbl_requests.close_requests(bot_config.session, chat_id)
-
-       
         send_request_to_RK_module(id_user , chat_id)
 
     # Если ответ  "Нет", 

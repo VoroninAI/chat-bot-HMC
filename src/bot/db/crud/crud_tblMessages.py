@@ -34,6 +34,7 @@ class CRUD_tblMessages:
                                 id_chat=id_chat)
             db.add(new_row)
 
+
     def is_recent_message(self, session: Session, id_chat: int) -> bool:
         """Проверяет, было ли добавлено последнее сообщение более 20 минут назад.
 
@@ -42,7 +43,7 @@ class CRUD_tblMessages:
             id_chat (int): идентификатор чата в телеграмме
 
         Returns:
-            bool: True, если последнее сообщение было добавлено менее 20 минут назад, False в противном случае
+            bool: True, если последнее сообщение было добавлено менее 20 минут  назад, False в противном случае
         """
         with session.begin() as db:
             last_message = db.query(tblMessages) \
@@ -60,6 +61,7 @@ class CRUD_tblMessages:
                 return True
             else:
                 return False
+
 
     def get_last_button_id(self,
                            session: Session,
