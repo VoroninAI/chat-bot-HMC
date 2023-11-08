@@ -83,6 +83,7 @@ class Bot:
         parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
         if not parent_node is None and not parent_node.db_field_name is None:
+            print('Запись в БД ', parent_node.db_field_name)
             tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
 
         # ввод текстового ответа
@@ -104,9 +105,9 @@ class Bot:
                 utils.next_sheme(message, parent_node.id)
                 return
         
-        print(f'{node.class_name}')
         if node.class_name == 'улица':
             choose_address_verification_form(id_user, message, node)
+            return
 
         message_time = utils.message_datatime(message)
         self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)

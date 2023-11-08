@@ -2,6 +2,8 @@ from db.crud import *
 from libs import bot_config, utils
 from telebot import types
 from .counters import counters_verification_form
+from .delete_address import delete_address_verification_form
+from .check_request import check_request_verification_form
 
 
 def choose_address_verification_form(id_user, message, node):
@@ -23,7 +25,8 @@ def choose_address_verification_form(id_user, message, node):
     addr_number = len(list_of_address_for_user)
     
     for index, addr_dict in enumerate(list_of_address_for_user):
-        dict_addresses[index] = 'Адрес: улица ' + str(addr_dict['street']) + \
+        dict_addresses[index] = 'Адрес: город ' + str(addr_dict['city']) + \
+                                ', улица ' + str(addr_dict['street']) + \
                                 ', дом '        + str(addr_dict['building']) + \
                                 ', квартира '   + str(addr_dict['apartment'])
 
@@ -84,7 +87,12 @@ def choose_address_verification_answer(call):
                                     field, 
                                     choosen_address[field])
 
-        counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
+        _class = tbl_requests.get_request_class(bot_config.session, id_chat)
+        
+        if _class == 5:
+            counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
+        else:
+            check_request_verification_form(id_user, id_chat)
 
     elif call.data =='del_addr':
         delete_address_verification_form(call)

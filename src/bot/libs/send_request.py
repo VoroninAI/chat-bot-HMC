@@ -21,6 +21,8 @@ def send_request_to_RK_module(id_user , chat_id):
             tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
     
     # TODO: собрать dict со всеми полями заявки
+    request_fields = utils.get_all_request_fields(chat_id)
+    # message_history = utils.get_messages(chat_id)
 
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])

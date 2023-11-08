@@ -42,8 +42,8 @@
                 "text" : "Укажите навание вашего города:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
-                "input_type" : "сity",
-                "db_field_name":"сity"
+                "input_type" : "city",
+                "db_field_name":"city"
             },
             "дом" : {
                 "text" : "Укажите номер вашего дома:",

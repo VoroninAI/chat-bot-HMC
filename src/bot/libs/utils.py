@@ -290,6 +290,10 @@ class Utils:
         request_fields['subclass'] = subclass
 
         return request_fields
+    
+    def get_messages(self, chat_id) -> dict:
+        print('get_messages')
+        ...
 
 
 utils = Utils()
