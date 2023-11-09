@@ -5,6 +5,10 @@ from utils.logger import LoggingHandler
 from utils.status import Status
 from utils.config import settings
 
+# from logger import LoggingHandler
+# from status import Status
+# from config import settings
+
 class Sender(LoggingHandler):
     def __init__(self) -> None:
         LoggingHandler.__init__(self)
@@ -19,7 +23,6 @@ class Sender(LoggingHandler):
         msg = ''
         try:
             response = requests.post('https://beta-ads-dispatch-web.roskvartal.ru/publicApi/petrsu/chatbot/'+prefix, headers=self.headers, data=json.dumps(data))
-            print(response)
             status_code = Status(response.status_code)
             response = response.json()
         except Exception as e:
@@ -30,7 +33,3 @@ class Sender(LoggingHandler):
             self.log.error(str(e))
             
         return status_code, response, msg
-
-# a = Sender()
-# print(a.send(data={'Address': 'г. Курск, ул Дейнеки, д. 9, кв. 22'}, prefix='checkAddress'))
-# print(a.send(data={'PhoneNumber': '89006000606'}, prefix='getDeclarant'))

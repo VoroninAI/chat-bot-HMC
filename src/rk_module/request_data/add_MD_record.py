@@ -13,6 +13,5 @@ class AddMDRecord:
         DeclarantId: int
         Meters: MetersInfo
 
-    # TODO: уточнить у Кирилла
     class Output(BaseModel):
         ...

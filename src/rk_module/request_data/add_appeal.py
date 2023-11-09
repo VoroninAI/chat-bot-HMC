@@ -12,10 +12,10 @@ class AddAppeal:
         DeclarantId: int
         PhoneNumber: str
         Description: Union[str, None] = None
-        AiDescription: str
+        AiDescription: Union[str, None] = None
         AppealWorkGroupName: str
         AppealWorkName: str
 
     class Output(BaseModel):
-        AppealId: int
-        AppealNumber: str
+        appealId: int
+        appealNumber: str

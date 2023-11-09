@@ -1,4 +1,4 @@
-from typing import Union, Final
+from typing import Final
 from pydantic import BaseModel
 from request_data.meters import MetersInfo
 
@@ -17,9 +17,9 @@ class AddDeclarant:
         PhoneNumber: str
 
     class Output(BaseModel):
-        DeclarantId: int
-        DeclarantFullName: str
-        HouseId: int
-        PremiseId: int
-        IsResidential: bool
-        Meters: Union[MetersInfo, None] = None
+        declarantId: int
+        declarantFullName: str
+        houseId: int
+        premiseId: int
+        isResidential: bool
+        meters: list[MetersInfo] = []

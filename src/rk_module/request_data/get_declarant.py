@@ -3,13 +3,27 @@ from pydantic import BaseModel
 from request_data.meters import MetersInfo
 
 class AddressInfo(BaseModel):
-    Address: str
-    DeclarantId: Union[int, None] = None
-    DeclarantFullName: Union[str, None] = None
-    HouseId: Union[int, None] = None
-    PremiseId: Union[int, None] = None
-    IsResidential: bool
-    Meters: Union[MetersInfo, None] = None
+    declarantId: Union[int, None] = None
+    declarantLastName: Union[str, None] = None
+    declarantFirstName: Union[str, None] = None
+    declarantMiddleName: Union[str, None] = None
+
+    houseId: Union[int, None] = None
+    premiseId: Union[int, None] = None
+    isResidential: bool
+
+    region: Union[str, None] = None
+    city: Union[str, None] = None
+    locality: Union[str, None] = None
+    street: Union[str, None] = None
+    houseNumber: str
+    premiseNumber: str
+    entranceNumber: Union[str, None] = None
+    floorNumber: Union[str, None] = None
+    
+    declarantFullName: Union[str, None] = None
+    isResidential: bool
+    meters: list[MetersInfo] = []
 
 # Данные для получения информации о жильце
 class GetDeclarant:
@@ -19,5 +33,5 @@ class GetDeclarant:
         PhoneNumber: str
 
     class Output(BaseModel):
-        Exists: bool
-        Addresses: list[AddressInfo] = []
+        exists: bool
+        addresses: list[AddressInfo] = []

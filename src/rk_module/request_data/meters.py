@@ -1,30 +1,17 @@
-import enum
 from typing import Union
 from pydantic import BaseModel
 
-# данные по типам тарифов ПУ
-class enumTarrifType(enum.Enum):
-    NONE = 0
-    SINGLE = 1
-    DOUBLE = 2
-    MULTIPLE = 3
-
 # данные по значениям ПУ
 class MetersValues(BaseModel):
-    TariffType: enumTarrifType = enumTarrifType.NONE
-    PreviousValue: float = 0.0
-    CurrentValue: float = 0.0
-
-# данные по типам счетчиков
-# TODO: уточнить у Кирилла
-class enumMeterType(enum.Enum):
-    NONE = 1
+    tariffType: int = 1
+    previousValue: float = 0.0
+    currentValue: Union[float, None] = None
 
 # полные данные по ПУ
 class MetersInfo(BaseModel):
-    MeterId: int
-    Type: enumMeterType = enumMeterType.NONE
-    TypeDescription: str
-    Name: str
-    Location: Union[str, None] = None
-    Values: list[MetersValues] = []
+    meterId: Union[int, None]
+    type: int
+    typeDescription: str
+    name: Union[str, None]
+    location: Union[str, None] = None
+    values: list[MetersValues] = []

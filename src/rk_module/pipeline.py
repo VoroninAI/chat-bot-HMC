@@ -16,12 +16,25 @@ from utils.rabbitmq import RabbitMQ
 from utils.logger import LoggingHandler
 from utils.sender import Sender
 
-AnyInput = Union[GetDeclarant.Input, CheckAddress.Input, AddDeclarant.Input, AddAppeal.Input, AddMDRecord.Input]
+AnyInput = Union[
+    GetDeclarant.Input, 
+    CheckAddress.Input, 
+    AddDeclarant.Input, 
+    AddAppeal.Input, 
+    AddMDRecord.Input
+]
 
-class RK_Pipeline(LoggingHandler):
-    def __init__(self) -> None:
-        LoggingHandler.__init__(self)
-        
+AnyType = Union[
+    GetDeclarant,
+    CheckAddress,
+    AddDeclarant,
+    AddAppeal,
+    AddMDRecord
+]
+
+class RK_Pipeline:
+    def __init__(self, logging_handler: LoggingHandler) -> None:
+        self.log = logging_handler.log
         self.request_types = [
             item.PREFIX for item in (
                 GetDeclarant,
@@ -124,7 +137,7 @@ class RK_Pipeline(LoggingHandler):
         #
         return True, "", form_data
 
-    def load_request(self, request: dict) -> tuple[int, str, object, object]:
+    def load_request(self, request: dict) -> tuple[int, str, AnyInput, AnyType]:
         status_code, msg, request_data, cls = 0, "", None, None
         try:
             request_data, cls = self.load_data(data=request['request_data'], 
@@ -134,44 +147,23 @@ class RK_Pipeline(LoggingHandler):
 
         return status_code, msg, request_data, cls
 
-    def load_data(self, data: str, load_type: str) -> tuple[Union[GetDeclarant.Input, None], object]:
+    def load_data(self, data: dict, load_type: str) -> tuple[AnyInput, AnyType]:
         match load_type:
             case GetDeclarant.PREFIX:
                 cls = GetDeclarant
-                request_input = GetDeclarant.Input(
-                    PhoneNumber=data['PhoneNumber']
-                )
+                request_input = GetDeclarant.Input(**data)
             case CheckAddress.PREFIX:
                 cls = CheckAddress
-                request_input = CheckAddress.Input(
-                    Address=data['Address']
-                )
+                request_input = CheckAddress.Input(**data)
             case AddDeclarant.PREFIX:
                 cls = AddDeclarant
-                request_input = AddDeclarant.Input(
-                    HouseId=data['HouseId'],
-                    PremiseId=data['PremiseId'],
-                    IsResidential=data['IsResidential'],
-                    LastName=data['LastName'],
-                    FirstName=data['FirstName'],
-                    MiddleName=data['MiddleName'],
-                    PhoneNumber=data['PhoneNumber']
-                )
+                request_input = AddDeclarant.Input(**data)
             case AddAppeal.PREFIX:
                 cls = AddAppeal
-                request_input = AddAppeal.Input(
-                    HouseId=data['HouseId'],
-                    PremiseId=data['PremiseId'],
-                    IsResidential=data['IsResidential'],
-                    DeclarantId=data['DeclarantId'],
-                    PhoneNumber=data['PhoneNumber'],
-                    Description=data['Description'],
-                    AiDescription=data['AiDescription'],
-                    AppealWorkGroupName=data['AppealWorkGroupName'],
-                    AppealWorkName=data['AppealWorkName']
-                )
-            # case AddMDRecord.PREFIX:
-            #     ...
+                request_input = AddAppeal.Input(**data)
+            case AddMDRecord.PREFIX:
+                cls = AddMDRecord
+                request_input = AddMDRecord.Input(**data)
 
         return request_input, cls
         
@@ -230,19 +222,28 @@ class RK_Pipeline(LoggingHandler):
             match status_code:
                 # internal error
                 case Status.INTERNAL_ERROR:
-                    ...
+                    msg = 'Возникла внутренняя ошибка модуля РК'
+                    self.log.error(msg)
                 # ok
                 case Status.OK:
-                    ser_output = parent.Output(**output_body)
+                    try:
+                        response['output'] = parent.Output(**output_body).model_dump_json()
+                    except ValidationError as e:
+                        msg = 'Ответ от Росквартала некорректен'
+                        self.log.error(msg)
+                        self.log.error(str(e))
                 # data error
                 case Status.VALIDATION_ERROR:
-                    ...
+                    msg = 'Переданные входные данные не прошли валидацию Росквартала'
+                    self.log.error(msg)
                 # api-key error
                 case Status.API_KEY_ERROR:
-                    ...
+                    msg = 'Произошла ошибка при использовании API-KEY для соединения с Роскварталом'
+                    self.log.error(msg)
                 # api error
                 case Status.HCS_ERROR:
-                    ...
+                    msg = 'Произошла ошибка на стороне Росквартала'
+                    self.log.error(str(e))
 
             response['msg'] = msg
             response['ret_status'] = status_code.value
@@ -278,44 +279,11 @@ class RK_Pipeline(LoggingHandler):
                 self.call_timeout()
 
 if __name__ == "__main__":
-    sender = Sender()
-    # pipeline = RK_Pipeline()
-    # pipeline.run()
-    parent = CheckAddress
-    data = {'Address': 'г. Курск, ул Дейнеки, д. 9, кв. 22'}
-    prefix = 'checkAddress'
+    handler = LoggingHandler(level=10, stdout=True)
 
-    # Отправка запроса через API
-    status_code, output_body, msg = sender.send(data, prefix)
-    
-    ser_output = ''
-    # ! тело запроса в Rabbitmq
-    match status_code:
-        # internal error
-        case Status.INTERNAL_ERROR:
-            # ! log error
-            ...
-        # ok
-        case Status.OK:
-            ser_output = parent.Output(**output_body).model_dump()
-        # data error
-        case Status.VALIDATION_ERROR:
-            ...
-        # api-key error
-        case Status.API_KEY_ERROR:
-            ...
-        # api error
-        case Status.HCS_ERROR:
-            ...
-
-    response = {
-        'ticket_id': '1',
-        'output': ser_output,
-        'ret_status': 0,
-        'msg': ""
-    }
-
-    response['msg'] = msg
-    response['ret_status'] = status_code.value
-
-    print(response)
+    try:
+        pipeline = RK_Pipeline(handler)
+        pipeline.run()
+    except Exception as e:
+        handler.log.critical('Критическая ошибка при работе модуля РК')
+        handler.log.critical(str(e))
