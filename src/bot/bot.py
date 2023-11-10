@@ -1,5 +1,6 @@
 from db.crud import *
 from libs import *
+import time
 
 
 class Bot:
@@ -10,14 +11,28 @@ class Bot:
         
         @bot_config.bot.message_handler(commands=['about_company'])
         def command_about_company_handle(message: dict) -> None:
+            if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+                tbl_requests.close_requests_with_status(bot_config.session, message.chat.id, 'TIMEOUT')
+                start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+                return
             command_about_company(message)
 
         @bot_config.bot.message_handler(commands=['help'])
         def command_help_handle(message: dict) -> None:
+
+            if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+                tbl_requests.close_requests_with_status(bot_config.session, message.chat.id, 'TIMEOUT')
+                start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+                return
             command_help(message)
         
         @bot_config.bot.message_handler(content_types=['text'])
         def text_message_handeler(message: dict) -> None:
+
+            if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+                tbl_requests.close_requests_with_status(bot_config.session, message.chat.id, 'TIMEOUT')
+                start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+                return
             self.message_handeler(message)
 
         @bot_config.bot.message_handler(commands=['cancel'])
@@ -27,7 +42,7 @@ class Bot:
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('do_choice_') \
                                                or call.data == 'other_addr' or call.data == 'del_addr')
         def choose_address_verification_answer_handler(call)-> None:
-            choose_address_verification_answer(call)
+            self.choose_address_verification_answer(call)
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('do_del_'))
         def delete_address_verification_answer_handler(call)-> None:
@@ -56,7 +71,7 @@ class Bot:
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('edit_field_'))
         def edit_request_field_verification_answer_handler(call)-> None:
             edit_request_field_verification_answer(call)
-        
+
         bot_config.bot.polling(none_stop=True, interval=0)
 
 
@@ -66,8 +81,7 @@ class Bot:
         Args:
             message (dict): объект сообщения
         """
-        
-        # print('message_handeler')
+        print('message_handeler')
         chat_id = message.chat.id
         id_user = message.from_user.id
         message.text = utils.clear_text(message.text)
@@ -201,7 +215,7 @@ class Bot:
             # TODO: добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
         
         if cur_node.class_name == 'Передача показаний':
-            print('Передача показаний')
+            # print('Передача показаний')
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
             answer = tbl_users.exists(bot_config.session, id_user)
             if answer:
@@ -331,6 +345,57 @@ class Bot:
 
         self.button_handler(self, cur_node, cur_cnt_buttons_on_kb, message.from_user.id, 
                             message.text, message.id, message_time, message.chat.id)
+
+
+
+
+    def choose_address_verification_answer(self, call):
+        if not hasattr(call, 'data'):
+            self.message_handeler(call)
+
+        id_chat = call.message.chat.id
+        id_user = call.from_user.id
+        message_time = utils.message_datatime(call.message)
+        
+        address = tbl_homedata.get_addresses_for_user(
+                                    bot_config.session, id_chat)
+        
+        node = bot_config.graph.get_node_by_class_number(5)
+        if call.data.startswith('do_choice_'):
+            addres_number = call.data.split('_')[2]
+
+            if not addres_number:
+                # TODO: как может возникнуть такой вариант?  
+                # ХD
+                return
+            
+            message_text = f'вы выбрали адрес {int(addres_number) + 1}'
+            
+            
+            tbl_messages.add(bot_config.session,
+                                id_chat = call.message.chat.id,
+                                tg_id_message = call.message.message_id, 
+                                message_text = message_text,
+                                last_button_id = node.id,
+                                time = message_time)
+            
+            utils.send_message(id_chat, message_text, [])
+            choosen_address = address[int(addres_number)]
+
+            for field in choosen_address:
+                tbl_requests.set_fields(bot_config.session, 
+                                        id_chat, 
+                                        id_user,
+                                        field, 
+                                        choosen_address[field])
+
+            counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
+
+        elif call.data =='del_addr':
+            delete_address_verification_form(call)
+
+        elif call.data == 'other_addr':
+            add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 
 bot = Bot()

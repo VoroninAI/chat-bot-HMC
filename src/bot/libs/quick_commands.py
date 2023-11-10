@@ -44,7 +44,11 @@ def command_start(message : dict) -> None:
                         message_text = message.text, 
                         last_button_id = bot_config.start_node_id,
                         time = message_dt)
+    
+    tbl_requests.close_requests(bot_config.session, chat_id)
 
+    #TODO поменять на TIMEOUT после обновления миграции
+    # tbl_requests.change_status(bot_config.session, chat_id, 'ACCEPTED')
     # получаем классы (кнопки) первого уровня
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)

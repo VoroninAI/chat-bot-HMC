@@ -1,5 +1,5 @@
 from db.crud import *
-from libs import bot_config, utils
+from libs import *
 from telebot import types
 from .counters import counters_verification_form
 from .delete_address import delete_address_verification_form
@@ -13,13 +13,18 @@ def choose_address_verification_form(id_user, message, node):
     Args:
         id_user (int): id пользователя
     """
-    print('choose_address_verification_form')
+    
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
+
     message_time = utils.message_datatime(message)
+
 
     if len(list_of_address_for_user) < 1:
         add_adress(id_user, message.chat.id, message.message_id, message_time)
         return
+    
+    if len(list_of_address_for_user) > 5:
+        list_of_address_for_user = list_of_address_for_user[:5] 
 
     dict_addresses = {}
     addr_number = len(list_of_address_for_user)
@@ -39,7 +44,7 @@ def choose_address_verification_form(id_user, message, node):
     
     for i in range(addr_number):
         markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
-    
+    markup.add(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
     markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
     
     tbl_messages.add(bot_config.session,

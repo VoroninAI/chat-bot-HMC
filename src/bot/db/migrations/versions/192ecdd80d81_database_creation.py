@@ -93,7 +93,7 @@ def upgrade() -> None:
     op.create_table('tblRequests',
     sa.Column('id_request', sa.Integer(), nullable=False),
     sa.Column('id_chat', sa.Integer(), nullable=False),
-    sa.Column('status', postgresql.ENUM('DEFINING', 'IN_PROGRESS_1', 'CONFIRMED', 'IN_PROGRESS_2', 'ACCEPTED', name='enumReqStatus'), nullable=True),
+    sa.Column('status', postgresql.ENUM('DEFINING', 'IN_PROGRESS_1', 'CONFIRMED', 'IN_PROGRESS_2', 'ACCEPTED', 'ERROR', 'TIMEOUT', name='enumReqStatus'), nullable=True),
     sa.Column('_class', sa.Integer(), nullable=True),
     sa.Column('subclass', sa.TEXT(), nullable=True),
     sa.Column('fields', postgresql.JSONB(astext_type=sa.Text()), nullable=True),

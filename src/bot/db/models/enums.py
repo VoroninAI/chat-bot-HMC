@@ -19,7 +19,9 @@ enumReqStatus = ENUM(
     'IN_PROGRESS_1', 
     'CONFIRMED', 
     'IN_PROGRESS_2', 
-    'ACCEPTED', name='enumReqStatus')
+    'ACCEPTED',
+    'ERROR',
+    'TIMEOUT', name='enumReqStatus')
 
 enumPtrName = ENUM(
     'HELP', 
