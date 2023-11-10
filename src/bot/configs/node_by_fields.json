@@ -1,0 +1,13 @@
+{
+    "_class":"start",
+    "building":"дом",
+    "street":"улица",
+    "entrance":"подъезд",
+    "apartment":"кавартира",
+    "phone_number":"телефон",
+    "floor":"этаж",
+    "fullname":"ФИО",
+    "counter_type":"Передача показаний",
+    "counter_place":"",
+    "count":""
+}

@@ -1,7 +1,7 @@
 import json
 import pprint
-
-CONFIG_PATH = "configs/classifier.json"
+import sys
+from typing import List
 
 class Node:
     def __init__(
@@ -14,14 +14,16 @@ class Node:
         class_name=None,
         class_number=None,
         parent_id=None,
+        db_field_name=None
     ):
         self.id = id
         self.text = text
         self.buttons = buttons
-        self.inpyt_tupe = input_type
+        self.input_type = input_type
         self.node_type = node_type
         self.class_name = class_name
         self.class_number = class_number
+        self.db_field_name = db_field_name
 
         if not parent_id is None:
             self.parent_id = parent_id
@@ -32,7 +34,8 @@ class Node:
         id = str(self.id) if not self.id is None else 'None'
         class_name = str(self.class_name) if not self.class_name is None else 'None'
         buttons = str(self.buttons) if not self.buttons is None else 'None'
-        return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + ')'
+        db_field_name = str(self.db_field_name) if not self.db_field_name is None else 'None'
+        return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + ' db_field_name=' + db_field_name + ')'
 
 
 class Graph:
@@ -43,16 +46,13 @@ class Graph:
         self.last_id = 0
         self.parent_id_for_start = -1
         # позиция текущего сценария в списке сценариев графа
-        self.cur_sheme_in_graph = 0
 
     
-    def next_sheme(self):
-        self.cur_sheme_in_graph += 1
-
-        if self.cur_sheme_in_graph >= len(self.starts_nodes_id):
+    def next_sheme(self, cur_sheme_in_graph):
+        if cur_sheme_in_graph >= len(self.starts_nodes_id):
             return None
-        
-        new_start_node_id = self.starts_nodes_id[self.cur_sheme_in_graph]
+
+        new_start_node_id = self.starts_nodes_id[cur_sheme_in_graph]
         new_start_node = self.get_node_by_id(new_start_node_id)
         return new_start_node
 
@@ -69,6 +69,11 @@ class Graph:
                 node.class_number == class_number:
                 return node
 
+    def get_node_by_name(self, class_name) -> Node:
+        for _, node in self.lst_nodes.items():
+            if not node.class_name is None and \
+                node.class_name == class_name:
+                return node
 
     def get_child_node(self, id: int) -> Node:
         if id not in self.graph.keys():
@@ -79,6 +84,21 @@ class Graph:
 
         child_id = self.graph[id][0]
         return self.get_node_by_id(child_id)
+
+
+    def get_parent_path(self, id: int) -> list[Node]:
+        if id not in self.lst_nodes.keys():
+            return None
+        
+        parent_path = []
+        child_node = self.get_node_by_id(id)
+
+        while child_node.parent_id != self.parent_id_for_start:
+            parent_path.append(child_node)
+            child_node = self.get_node_by_id(child_node.parent_id)
+
+        parent_path.append(child_node)
+        return parent_path
 
 
     def add_node(self, node, start_node=False):
@@ -109,44 +129,46 @@ class Graph:
 
 
     def create_node(self, text: str, parent_id: int, name: str, 
-                    node_type: str, buttons: list[str] = None, 
-                    input_type: str = None, class_number: int = None):
+                    node_type: str, buttons: List[str] = None, 
+                    input_type: str = None, class_number: int = None, 
+                    db_field_name: str = None):
         
         node = Node(self.last_id, text, buttons, input_type, node_type,
-                        name, class_number, parent_id)
+                        name, class_number, parent_id, db_field_name)
         
         self.last_id += 1
         return node
 
 
     def skip_node_handler(self, node, content):
-        # print('SKIP node')
         parent_id = node.id
 
         for q_class_name, q_content in content.items():
-            # print(f'{q_class_name=}, {parent_id=}')
-            if 'buttons' in q_content:
-                buttons = self.make_buttons(q_content['buttons'])
-            else:
+            db_field_name = self.get_content_by_key(q_content, 'db_field_name')
+            buttons = self.get_content_by_key(q_content, 'buttons')
+            if buttons is None:
                 buttons = []
-            cur_node = self.create_node(q_content['text'], parent_id, q_class_name, q_content['node_type'], buttons)
+            
+            cur_node = self.create_node(q_content['text'], parent_id, q_class_name, 
+                                        q_content['node_type'], buttons, 
+                                        db_field_name = db_field_name)
             self.add_node(cur_node, False)
             parent_id = cur_node.id
 
 
-    def dfs(self, node, buttons_content):
-        # print('\nstart dfs', f'{node.class_name=}', f'{node.id=}, {node.node_type=}\n')
-        # pprint.pprint(graph)
+    def get_content_by_key(self, content, key):
+        if key not in content.keys():
+            return None
+        return content[key]
 
+
+    def dfs(self, node, buttons_content):
         if node.node_type == 'SKIP':
             self.skip_node_handler(node, buttons_content)
             return
         
         # обходим все кнопки в текущем уровне
-        for name, content in buttons_content.items():
-            # print('dfs buttons names ', name)
-            # print('dfs buttons context', content)
-            
+        for name, content in buttons_content.items():           
             # если текущая вершина объединяет 
             # несколько вопросов одного уровня
             if content['node_type'] == 'SKIP':
@@ -156,15 +178,14 @@ class Graph:
                 continue
                 # self.skip_node_handler(node, buttons_content)
             else:
-                if 'class_number' not in content.keys():
-                    class_number = None
-                else:
-                    class_number = content['class_number']
-                
+                class_number = self.get_content_by_key(content, 'class_number')
+                db_field_name = self.get_content_by_key(content, 'db_field_name')
+
                 buttons = self.make_buttons(content['buttons'])
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'],
-                                            buttons, content['input_type'], class_number) 
-            
+                                            buttons, content['input_type'], class_number, 
+                                            db_field_name = db_field_name) 
+
             # добавляем вершину в граф
             self.add_node(cur_node, False)
 
@@ -183,7 +204,6 @@ class Graph:
 
 
     def make_graph(self, config_path):
-
         with open(config_path, encoding="utf-8") as f:
             sheme = json.load(f)
 
@@ -196,24 +216,21 @@ class Graph:
         else:
             buttons = None
 
-        if 'text' in json_dct.keys():
-            button_text = json_dct['text']
-        else:
-            button_text = None
-
-        if 'input_type' in json_dct.keys():
-            button_input_type = json_dct['input_type']
-        else:
-            button_input_type = None
+        button_text = self.get_content_by_key(json_dct, 'text')
+        button_input_type = self.get_content_by_key(json_dct, 'input_type')
+        db_field_name = self.get_content_by_key(json_dct, 'db_field_name')
 
         # создаем стартовую вершину для сценария
-        node = self.create_node(button_text, self.parent_id_for_start, start_key, json_dct['node_type'], buttons, button_input_type)
+        node = self.create_node(button_text, self.parent_id_for_start, 
+                                start_key, json_dct['node_type'], buttons, 
+                                button_input_type, db_field_name = 
+                                db_field_name)
 
         self.add_node(node, True)
         self.dfs(node, json_dct['buttons'])
         
 
-    def make_graph_by_configs(self, configs_paths: list[str]):  
+    def make_graph_by_configs(self, configs_paths: List[str]):  
         # для каждого сценария строим граф      
         for path in configs_paths:
             self.make_graph(path)
@@ -225,3 +242,5 @@ class Graph:
 
 # pprint.pprint(graph.graph)
 # pprint.pprint(graph.lst_nodes)
+
+# pprint.pprint(graph.get_parent_path(66))

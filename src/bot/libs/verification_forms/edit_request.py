@@ -1,0 +1,56 @@
+from libs import bot_config, utils
+from telebot import types
+from db.crud import *
+
+
+def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
+    """Формирование и отправка сообщения в чат для пользователя 
+    с кнопками для выбора конкретного поля текущей заявки на редактирование.
+
+    Args:
+        id_user (int): Идентификатор пользователя, с которым идёт 
+                            взаимодействие через telegram-чат.
+        chat_id (int): Идентификатор чата.
+        call (object): telegram-response body
+    """
+    print('select_request_field_display')
+    
+    markup = types.InlineKeyboardMarkup()
+    request_fields = utils.get_all_request_fields(chat_id)
+
+    for field in request_fields:
+        if field in bot_config.fields_users_names.keys() and \
+            not request_fields[field] is None:
+
+            markup.add(
+                types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                            callback_data = 'edit_field_' + field))
+    
+    reply_message = "Выберите поле для редактирования:"
+    bot_config.bot.send_message(id_user, reply_message, reply_markup=markup) 
+
+
+def edit_request_field_verification_answer(call) -> None:
+    print('edit_request_field_verification_answer')
+    if not call.data.startswith('edit_field_'):
+        return None
+    
+    field = call.data.split('_')[2]
+
+    if field in ['counter_type', 'counter_place']:
+        # TODO: выбор счетчика
+        return
+
+    node_name = bot_config.fields_system_names[field]
+    node = bot_config.graph.get_node_by_name(node_name)
+
+    tbl_messages.add(bot_config.session,
+                    id_chat = call.message.chat.id,
+                    tg_id_message = call.message.message_id, 
+                    message_text = node_name, 
+                    last_button_id = node.id,
+                    time = utils.message_datatime(call.message))
+    
+    buttons = utils.make_buttons(node)
+
+    utils.send_message(call.from_user.id, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)

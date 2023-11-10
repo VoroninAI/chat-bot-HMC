@@ -1,0 +1,35 @@
+{
+    "user_names":{
+        "counter_type" : "Тип счетчика",
+        "counter_place" : "Расположение счетчика",
+        "count" : "Показания",
+        "city" : "Город",
+        "street" : "Улица",
+        "building" : "Номер дома",
+        "apartment" : "Номер квартиры",
+        "entrance" : "Подъезд",
+        "floor" : "Этаж",
+        "last_name" : "Фамилия",
+        "first_name" : "Имя",
+        "middle_name" : "Отчество",
+        "phone_number" : "Номер телефона",
+        "_class" : "Класс проблемы",
+        "subclass" : "Краткое описание"
+    },
+    "system_names":{
+        "counter_type" : "",
+        "counter_place" : "",
+        "count" : "Передача показаний",
+        "street" : "улица",
+        "building" : "дом",
+        "apartment" : "кавартира",
+        "entrance" : "подъезд",
+        "floor" : "этаж",
+        "last_name" : "фамилия",
+        "first_name" : "имя",
+        "middle_name" : "отчество",
+        "phone_number" : "телефон",
+        "_class" : "start",
+        "subclass" : "start"
+    }
+}

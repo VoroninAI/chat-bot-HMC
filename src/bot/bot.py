@@ -1,206 +1,130 @@
-import sys
-sys.path.insert(0, 'C:\\Users\\Professional\\Documents\\code\\chatbot\\src')
-
-
-from telebot import types, TeleBot
-from datetime import datetime
-from make_graph import Graph, Node
-import enum
-
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import create_engine
-from sqlalchemy.engine.url import URL
-from db.crud import tbl_users, tbl_messages, tbl_chats
-from db.models.enums import enumChatStatus
-
-
-class Buttons(enum.Enum):
-    return_button = 'Назад'
-    full_list_button = 'Полный список'
-    end_button = 'END'
-    send_text_to_nn = 'Текст будет отправлен на обработку'
-    output_full_list = 'Выведен полный список классов'
+from db.crud import *
+from libs import *
+import time
 
 
 class Bot:
     def __init__(self):
-        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY')        
-        self.graph = Graph()
-        self.graph.make_graph_by_configs(["configs/classifier.json", 
-                                          "configs/personal_data.json"]) 
-        self.INF = 1000
-        self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
-        self.start_node_id = 0
-        self.verification_started = False
-
-        url = URL.create(
-            drivername="postgresql",
-            username="postgres",
-            password='postgres',
-            port='5433',
-            host="localhost",
-            database="postgres"
-        )
-        engine = create_engine(url)
-        self.session = sessionmaker(bind=engine)
-
-
-        @self.bot.message_handler(commands=['start'])
-        def start_handle(message: dict) -> None:
-            self.start(message)
+        @bot_config.bot.message_handler(commands=['start'])
+        def command_start_handle(message: dict) -> None:
+            command_start(message)
         
-        @self.bot.message_handler(commands=['about_company'])
-        def about_company_handle(message: dict) -> None:
-            self.about_company(message)
+        @bot_config.bot.message_handler(commands=['about_company'])
+        def command_about_company_handle(message: dict) -> None:
+            if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+                tbl_requests.close_requests_with_status(bot_config.session, message.chat.id, 'TIMEOUT')
+                start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+                return
+            command_about_company(message)
 
-        @self.bot.message_handler(commands=['help'])
-        def help_handle(message: dict) -> None:
-            self.help(message)
+        @bot_config.bot.message_handler(commands=['help'])
+        def command_help_handle(message: dict) -> None:
+
+            if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+                tbl_requests.close_requests_with_status(bot_config.session, message.chat.id, 'TIMEOUT')
+                start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+                return
+            command_help(message)
         
-        @self.bot.message_handler(commands=['cancel'])
+        @bot_config.bot.message_handler(content_types=['text'])
+        def text_message_handeler(message: dict) -> None:
+
+            if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+                tbl_requests.close_requests_with_status(bot_config.session, message.chat.id, 'TIMEOUT')
+                start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+                return
+            self.message_handeler(message)
+
+        @bot_config.bot.message_handler(commands=['cancel'])
         def cancel_handle(message: dict) -> None:
-            self.cancel(message)
+            self.cancel_verification_form(message)
 
-        @self.bot.message_handler(content_types=['text'])
-        def get_text_messages_handel(message: dict) -> None:
-            self.get_text_messages(message)
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('do_choice_') \
+                                               or call.data == 'other_addr' or call.data == 'del_addr')
+        def choose_address_verification_answer_handler(call)-> None:
+            self.choose_address_verification_answer(call)
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('do_del_'))
+        def delete_address_verification_answer_handler(call)-> None:
+            delete_address_verification_answer(call)
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['cancel_yes','cancel_no'])
+        def cancel_verification_answer_handler(call) -> None:
+            cancel_verification_answer(call)
         
-        @self.bot.callback_query_handler(func=lambda call: True)
-        def text_class_verification_answer(call) -> None:
-            self.text_class_verification_answer_handler(call)
-        
-        self.bot.polling(none_stop=True, interval=0)
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
+        def class_verification_answer_handler(call) -> None:
+            class_verification_answer(call)
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('counters_'))
+        def counter_verification_answer_handler(call)-> None:
+            counters_verification_answer(call)
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['correct_yes','correct_no'])
+        def check_request_verification_answer_handler(call) -> None:
+            check_request_verification_answer(call)
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['confirm_yes','confirm_no'])
+        def request_confirm__verification_answer_handler(call) -> None:
+            request_confirm_verification_answer(call)
+
+        @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('edit_field_'))
+        def edit_request_field_verification_answer_handler(call)-> None:
+            edit_request_field_verification_answer(call)
+
+        bot_config.bot.polling(none_stop=True, interval=0)
 
 
-    def start(self, message : dict) -> None:
-        """Обработка кнопки "start". Выводится приветственное 
-        сообщение и кнопки с первым уровнем классификации.
-
-        Args:
-            message (dict): объект сообщения, полученный из телеграмма
-        """
-        chat_id = message.chat.id
-        user_id = message.from_user.id
-        message_dt = self.message_datatime(message)
-
-        # добавляем пользователя, если еще не добавляли
-        tbl_chats.add(self.session, chat_id, user_id, 'IDLE', 1)
-        tbl_users.add(self.session, user_id)
-
-        # # начинаем новую сессию
-        # session_info.add(self.session, 
-        #                 last_message_time=message_dt,
-        #                 is_end=False,
-        #                 user_id=user_id)
-
-        # запоминаем, последнее сообщение - "start"
-        tbl_messages.add(self.session,
-                         chat_id = chat_id, 
-                         tg_id_message = message.message_id, 
-                         message_text = message.text, 
-                         last_button_id = self.start_node_id,
-                         time = message_dt)
-
-        # получаем классы (кнопки) первого уровня
-        start_node = self.graph.get_node_by_id(self.start_node_id)
-        buttons = self.make_buttons(start_node)
-
-        self.send_message(user_id, start_node.text, buttons, 
-                          self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-
-
-    def about_company(self, message : dict) -> None:
-        """Обработка кнопки "about_company". Выводится информация 
-        о работе управляющей компании.
-
-        Args:
-            message (dict): объект сообщения, полученный из телеграмма
-        """
-
-        user_id = message.from_user.id
-        text = 'время работы УК. \n Место работы УК'
-        self.send_message(user_id, text, [], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-
-
-    def help(self, message : dict) -> None:
-        """Обработка кнопки "help". Выводится иноформация 
-        о доступных командах
-
-        Args:
-            message (dict): объект сообщения, полученный из телеграмма
-        """
-
-        user_id = message.from_user.id
-        text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
-        self.send_message(user_id, text, [], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-
-    
-    def cancel(self, message: dict) -> None:
-        """Обработка кнопки "cancel". Завершение диалога.
-
-        Args:
-            message (dict): объект сообщения, полученный из телеграмма
-        """
-        # подтверждение завершения диалога
-
-        # запись нужного статуса в БД
-
-        user_id = message.from_user.id
-        text = 'Диалог завершен'
-        self.send_message(user_id, text, [], self.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-
-
-    def cancel_verification_form(self, message) -> None:
-        """Вывод формы для подтверждения завершения диалога
-
-        Args:
-            message (dict): объект сообщения, полученный из телеграмма
-        """
-        # TODO: реализовать переход в стартовое состояние
-        self.verification_started = True
-        markup = types.InlineKeyboardMarkup()
-        markup.add(
-            types.InlineKeyboardButton("Да", callback_data='yes'),
-            types.InlineKeyboardButton("Нет", callback_data='no'))
-        
-        self.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
-        self.bot.register_next_step_handler(message, self.text_class_verification_answer_handler)
-
-
-    def cancel_verification_answer_handler(self, call):
-        if call.data == 'yes':
-            # запись нужного статуса диалога в БД
-            ...
-        if call.data == 'no':
-            return
-
-
-    def get_text_messages(self, message: dict) -> None:
-        
+    def message_handeler(self, message: dict) -> None:
         """Обработка сообщений
 
         Args:
             message (dict): объект сообщения
         """
-        
-        cur_cnt_buttons_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
-        message_text = message.text
+        print('message_handeler')
+        chat_id = message.chat.id
+        id_user = message.from_user.id
+        message.text = utils.clear_text(message.text)
+        utils.add_new_user(id_user, chat_id)
+
+        cur_cnt_buttons_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
         
         # находим состояние, в котором находился диалог ранее
-        cur_node, cur_cnt_buttons_on_kb, last_button_id = self.get_cur_node_by_text(message_text, message.chat.id)
-        
-        # если был введен текст, а не выбрана кнопка
-        if cur_node is None:
-            self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-            return 
+        node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
 
-        # если пришли в терминальную вершину,
-        # переходим к следующему сценарию
-        elif cur_node.node_type == Buttons.end_button.value:
-            self.next_sheme(message)
-            return
+        if last_button_id is None:
+            last_button_id = bot_config.start_node_id
+
+        parent_node = bot_config.graph.get_node_by_id(last_button_id)
+
+        if not parent_node is None and not parent_node.db_field_name is None:
+            tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
+
+        # ввод текстового ответа
+        if node is None:
+            # ввод текста вне сценария по кнопкам
+            if parent_node is None:
+                self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+                return
+            else:
+                node = bot_config.graph.get_child_node(parent_node.id)
+
+            # если вопрос из списка
+            if message.text in parent_node.buttons:
+                tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
+                node = bot_config.graph.get_child_node(last_button_id)
+
+            # пройден последний вопрос в сценарии, переход к следующему
+            if parent_node.node_type == Buttons.end_button.value:
+                utils.next_sheme(message, parent_node.id)
+                return
         
-        self.button_handler(message, cur_node, cur_cnt_buttons_on_kb)
+        print(f'{node.class_name}')
+        if node.class_name == 'улица':
+            choose_address_verification_form(id_user, message, node)
+
+        message_time = utils.message_datatime(message)
+        self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
@@ -215,19 +139,19 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
+        # print('text_handler')
         chat_id = message.chat.id
-    
-        tbl_messages.add(self.session, 
-                         chat_id = chat_id, 
+        id_user = message.from_user.id
+        message_text = message.text
+
+        tbl_messages.add(bot_config.session, 
+                         id_chat = chat_id, 
                          tg_id_message = message.message_id, 
                          message_text = message.text, 
                          last_button_id = last_button_id,
-                         time = self.message_datatime(message))
+                         time = utils.message_datatime(message))
 
-        last_node = self.graph.get_node_by_id(last_button_id)
-
-        # self.neural_handler(message.text, last_node.input_type, user_id)
-        self.neural_handler(message)
+        neural_handler(message)
 
         # если было подтверждение класса, переходим в нужное состояние
         if self.verification_started:
@@ -236,20 +160,23 @@ class Bot:
 
         # находим последнее состояние
         # и переходим в следующее
-        child_node = self.graph.get_child_node(last_button_id)
+        child_node = bot_config.graph.get_child_node(last_button_id)
         
         # пришли в терминальную вершину,
         # переход к следующему сценарию
         if child_node is None:
-            self.next_sheme(message)
+            utils.next_sheme(message, last_button_id)
             return
 
         # находимся в середине сценария, 
         # продолжаем сценарий по кнопкам
-        self.button_handler(message, child_node, cur_cnt_buttons_on_kb)
+        message_time = utils.message_datatime(message)
+        self.button_handler(child_node, cur_cnt_buttons_on_kb, id_user, message_text, message.id, message_time, chat_id, message)
 
 
-    def button_handler(self, message, cur_node, cur_cnt_buttons_on_kb) -> None:
+    def button_handler(self, cur_node, cur_cnt_buttons_on_kb, 
+                       id_user, message_text, message_id, 
+                       message_time, id_chat, message = None) -> None:
         """Обработка кнопок. 
         Текстовое сообщение отправляется на нейросетевую обработку.
         После находим последнее состояние, в котором были, продолжаем диалог.
@@ -261,315 +188,210 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        user_id = message.from_user.id
-        message_text = message.text
-        chat_id = message.chat.id
-
-        # запоминаем последнее состояние диалога
-        tbl_messages.add(self.session, 
-                            chat_id = chat_id, 
-                            message_id = message.message_id, 
-                            message_text = message.text, 
+        print('button_handler')
+        tbl_messages.add(bot_config.session, 
+                            id_chat = id_chat, 
+                            tg_id_message = message_id, 
+                            message_text = message_text, 
                             last_button_id = cur_node.id,
-                            time = self.message_datatime(message))
+                            time = message_time)
 
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
+            print('SKIP')
             # пропускаем эту вершину, переходим к списку вопросов
-            cur_node = self.graph.get_child_node(cur_node.id)
-            tbl_messages.add(self.session, 
-                             chat_id = chat_id, 
-                             message_id = message.message_id, 
-                             tg_id_message = message.text, 
-                             last_button_id = cur_node.id,
-                             time = self.message_datatime(message))
+            cur_node = bot_config.graph.get_child_node(cur_node.id)
+            tbl_messages.add(bot_config.session, 
+                                id_chat = id_chat, 
+                                tg_id_message = message_id, 
+                                message_text = message_text, 
+                                last_button_id = cur_node.id,
+                                time = message_time)
+            # TODO: добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
+        
+        if cur_node.class_name == 'Передача показаний':
+            # print('Передача показаний')
+            tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
+            answer = tbl_users.exists(bot_config.session, id_user)
+            if answer:
+                choose_address_verification_form(id_user, message, cur_node)
+                return
+
+        if not cur_node.class_number is None:
+            print('запоминаем вершину')
+            tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
+        
+        # пропускаем вопросы, ответы на которые уже в БД
+        if cur_node.db_field_name in bot_config.fields_system_names.keys():  
+            print('db_node')
+            is_node_changed = False
+            while not cur_node is None and \
+                  cur_node.db_field_name in bot_config.fields_system_names.keys() and\
+                  utils.is_field_in_db(id_chat, cur_node.db_field_name):
+                
+                cur_node = bot_config.graph.get_child_node(cur_node.id)
+                is_node_changed = True
+            
+            if is_node_changed:
+                # прошли все сценарии
+                if cur_node is None:
+                    check_request_verification_form(id_user, id_chat)
+                    # TODO: отправка заявки
+                    return
+                
+                self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user,
+                                    message_text, message_id, message_time, id_chat, message)
+                return
+
+            print(f'{cur_node.class_name}')
+            if cur_node.class_name == 'улица':
+                choose_address_verification_form(id_user, message, cur_node)
+                return
 
         # выводим следующий уровень классификации
-        buttons = self.make_buttons(cur_node)
+        buttons = utils.make_buttons(cur_node)
 
-        if cur_cnt_buttons_on_kb != self.INF:
+        if cur_cnt_buttons_on_kb != bot_config.INF:
             message_text = cur_node.text
         else:
             # вывод полного списка кнопок
             message_text = Buttons.output_full_list.value
         
         add_return_button = True
-        if cur_node.id == self.start_node_id:
+        if cur_node.id == bot_config.start_node_id:
             add_return_button = False
 
-        self.send_message(user_id, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
+        utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
-    def next_sheme(self, message):
-        """Переход к следующему сценарию. 
-        Если все сценарии пройдены, переходим к отправке заявки.
+    def check_fields(self, class_, chat_id) -> None:
+        # print('check_fields')
+        ner_dict = tbl_requests.get_request_by_id_chat(self.session, chat_id)
+        class_fields =  self.req_fields[str(class_)]
+        all_filds_exists = True
+        missing_fields = []
 
-        Args:
-            message (dict): объект сообщения, полученный из телеграмма
-        """
-        cnt_buttoms_on_kb = self.MAX_CNT_BUTTOMS_ON_KEYBOARD
-        user_id = message.from_user.id 
-        chat_id = message.chat.id
-        new_start_node = self.graph.next_sheme()
+        if ner_dict is None:
+            return class_fields
+        
+        if class_ == 5:
+            for i in  class_fields[:-3]:
+                if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                    all_filds_exists = False
+                    missing_fields.append(i)
+            if ner_dict['electricity'] == None  and ner_dict['cold_water'] == None and ner_dict['hot_water'] == None:
+                all_filds_exists = False
+                missing_fields.append('hot_water')
+                missing_fields.append('cold_water')
+                missing_fields.append('electricity')
+            return all_filds_exists, missing_fields
+        
+        for i in class_fields:
+            if len(ner_dict[i]) < 1 or ner_dict[i] == None:
+                all_filds_exists = False
+                missing_fields.append(i)
 
-        # прошли все сценарии, 
-        # отправляем заявку в росквартал
-        if new_start_node is None:
-            cnt_buttoms_on_kb = 0
-            self.send_message(user_id, 'Отправка заявки в росквартал', [], 0, False)
+        return all_filds_exists, missing_fields
+
+
+    def fill_empty_fields(self, _class, message):
+        # print('fill_empty_fields')
+        empty_fields = self.get_empty_fields(_class, message.chat.id)
+        
+        if empty_fields is None or len(empty_fields) == 0:
+            # TODO: отправка заявки
             ...
-            # TODO: отправка заявки в росквартал
-            return
-        
-        tbl_messages.add(self.session, 
-                         chat_id = chat_id, 
-                         tg_id_message = message.message_id, 
-                         message_text = new_start_node.text,
-                         last_button_id = new_start_node.id,
-                         time = self.message_datatime(message))        
 
-        # если находимся в вершине которую нужно пропустить 
-        # (вершина со списком вопросов вместо кнопок),
-        # переходим в следующую вершину
-        if new_start_node.node_type == 'SKIP':
-            new_start_node = self.graph.get_child_node(new_start_node.id)
-            tbl_messages.add(self.session, 
-                             chat_id = chat_id, 
-                             tg_id_message = message.message_id, 
-                             message_text = new_start_node.text,
-                             last_button_id = new_start_node.id,
-                             time = self.message_datatime(message)) 
-
-        buttons = self.make_buttons(new_start_node)
-        message_text = new_start_node.text
-
-        self.send_message(user_id, message_text, buttons, cnt_buttoms_on_kb, True)
-
-
-    def make_buttons(self, node: Node) -> list[str]:
-        """Получение списка названий кнопок (подклассов)
-        для конкретного состояния (вершины графа).
-
-        Args:
-            node (Node): вершина графа для которой 
-
-            получаем кнопки (подклассы)
-
-        Returns:
-            list[str]: список названий кнопок
-        """
-        buttons = []
-        
-        if node.buttons is None:
-            return buttons
-        
-        for button_name in node.buttons:
-            buttons.append(button_name)
-        return buttons
-
-
-    def send_message(self, 
-                     user_id: int, 
-                     message_text: str, 
-                     buttons: list[str],
-                     cur_cnt_buttons_on_kb=3,
-                     add_return_buttun=True) -> None:
-        """Формирование итогового списка кнопок и 
-        отправка его вместе с текстом сообщения.
-
-        Args:
-            user_id (int): идентификатор пользователя, 
-            которому отправляем сообщение
+        if _class == 5:
+            request_fields = tbl_requests.get_request_by_id_chat(bot_config.session, message.chat.id)
             
-            message_text (str): текст сообщения
-
-            buttons (list[str]): полный список кнопок для отправки
-
-            cur_cnt_buttons_on_kb (int, optional): количество кнопок 
-            для вывода без учета "сопутствующих" кнопок. Defaults to 3.
-
-            add_return_buttun (bool, optional): флаг, показывающий добавлять
-            кнопку "Назад" или нет. Defaults to True.
-        """
-        # выводим кнопку "полный список", если она не была нажата 
-        # и количество кнопок больше допустимого
-        if cur_cnt_buttons_on_kb != self.INF and \
-            cur_cnt_buttons_on_kb < len(buttons):
-
-            # выводим только часть кнопок
-            buttons = buttons[:cur_cnt_buttons_on_kb]
-            # добавляем кнопку "полный список"
-            buttons.append(Buttons.full_list_button.value)
-
-        # добавляем кнопку "Назад" при необходимости
-        if add_return_buttun:
-            buttons.append(Buttons.return_button.value)
-        
-        # отправляем сообщение и выводим кнопки
-        markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-        markup.add(*buttons)
-
-        self.bot.send_message(user_id, message_text, reply_markup=markup)
-
-
-    def message_datatime(self, message: dict) -> datetime:
-        """Преобразование даты и времени 
-        сообщения к типу datetime
-
-        Args:
-            message (dict): объект сообщения
-
-        Returns:
-            datetime: дата и время сообщения в типе datetime
-        """
-        dt = datetime.fromtimestamp(message.date)
-        return dt
-
-
-    def get_cur_node_by_text(self, text: str, chat_id: int):
-        """Поиск состояния (вершины графа) по тексту сообщения
-
-        Args:
-            text (str): текст сообщения
-
-            user_id (int): идентификатор пользователя в телеграмме
-
-        Returns:
-            tuple(Node, int, int): вершина графа, 
-            количество кнопок для вывода, id предыдушей кнопки
-        """
-        last_button_id = tbl_messages.get_last_button_id(self.session, chat_id)
-
-        if text == 'Назад':
-            # получаем id предыдущей кнопки
-            parent_node = self.graph.get_node_by_id(last_button_id)
+            if request_fields is None or \
+               'counter_type' not in request_fields or \
+               request_fields['counter_type'] is None or \
+               request_fields['counter_type'] == '':
+                node_name = "Передача показаний"
             
-            # если до этого была выбрана терминальная вершина, 
-            # то надо вернуться на два шага назад
-            if parent_node.node_type == 'END':
-                parent_node = self.graph.get_node_by_id(parent_node.parent_id)
-                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+            else:
+                if request_fields['counter_type'] == 'Электричство':
+                    # TODO: отправка заявки
+                    ...
                 
-            # если дважды нажали кнопку "назад", last_button будет текущей кнопкой, 
-            # надо дважды подняться по предкам
-            if last_button_id == parent_node.id:
-                parent_node = self.graph.get_node_by_id(parent_node.parent_id)
-                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                if request_fields['counter_type'] == 'Холодная вода':
+                    prefix = 'cold'
+                elif request_fields['counter_type'] == 'Горячая вода':
+                    prefix = 'hot'
 
-            # получаем объект предыдущей кнопки, 
-            # если не находимся в кнопке start
-            if parent_node.parent_id != -1:
-                return parent_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+                if request_fields['counter_place'] is None:
+                    node_name = prefix + '_counter_place'
+                elif request_fields['count'] is None:
+                    node_name = prefix + '_count'
+                else:
+                    # TODO: отправка заявки
+                    ...
+              
+                request_fields['counter_type'] 
+                node_name = request_fields['counter_type'] 
+
+
+        # переходим в состояние для заполнения первого поля 
+        node_name = self.node_by_field[empty_fields[0]]
+        cur_node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(node_name, message.chat.id)
+        message_time = utils.message_datatime(message)
+
+        self.button_handler(self, cur_node, cur_cnt_buttons_on_kb, message.from_user.id, 
+                            message.text, message.id, message_time, message.chat.id)
+
+
+
+
+    def choose_address_verification_answer(self, call):
+        if not hasattr(call, 'data'):
+            self.message_handeler(call)
+
+        id_chat = call.message.chat.id
+        id_user = call.from_user.id
+        message_time = utils.message_datatime(call.message)
+        
+        address = tbl_homedata.get_addresses_for_user(
+                                    bot_config.session, id_chat)
+        
+        node = bot_config.graph.get_node_by_class_number(5)
+        if call.data.startswith('do_choice_'):
+            addres_number = call.data.split('_')[2]
+
+            if not addres_number:
+                # TODO: как может возникнуть такой вариант?  
+                # ХD
+                return
             
-            cur_node = self.graph.get_node_by_id(self.start_node_id)
-            return cur_node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-        
-        if text == 'Полный список':
-            # получаем кнопку, которая была выбрана 
-            # на предыдущем шаге
-            return self.graph.get_node_by_id(last_button_id), self.INF, last_button_id
+            message_text = f'вы выбрали адрес {int(addres_number) + 1}'
+            
+            
+            tbl_messages.add(bot_config.session,
+                                id_chat = call.message.chat.id,
+                                tg_id_message = call.message.message_id, 
+                                message_text = message_text,
+                                last_button_id = node.id,
+                                time = message_time)
+            
+            utils.send_message(id_chat, message_text, [])
+            choosen_address = address[int(addres_number)]
 
-        # поиск вершины  в графе
-        for _, node in self.graph.lst_nodes.items():
-            if node.class_name == text:
-                # запоминаем, какую кнопку выбрал пользователь
-                return node, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
-        
-        return None, self.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
+            for field in choosen_address:
+                tbl_requests.set_fields(bot_config.session, 
+                                        id_chat, 
+                                        id_user,
+                                        field, 
+                                        choosen_address[field])
 
+            counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
 
-    def check_request(self):
-        """
-        Вывод всех полей заявки, запрос у пользователя
-        на подтверждение верности заполненых полей 
-        с вариантами ответа “Да”/”Нет”. 
-        Если “Да”, отправка в РосКвартал. 
-        Если “Нет” предложить редактировать поля заявки.
-        """
-        ...
+        elif call.data =='del_addr':
+            delete_address_verification_form(call)
 
-        # TODO: составление текста сообщения с полями заявки
+        elif call.data == 'other_addr':
+            add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
-        # TODO: отправка сообщение с заполнеными полями заявки 
-        # на подтверждение у пользователя???????? 
-        # Вопрос: "Кореектно ли заполнены все поля?"
-        # С вариантами ответа "Да"/"Нет"
-
-        # TODO: Если ответ "Да", return
-
-        # TODO: Если "Нет", предложить кнопки с названиями полей, 
-        # которые надо редактировать??????
-
-
-    def send_request(self):
-        """
-        Отправка заявки в модуль управления данными.
-        Вывод пользователю сообщения, от том что заявка отправлена,
-        вывод номера заявки и предложения начать новый диалог.
-        """
-        ...
-
-        # TODO: check_request
-
-        # TODO: 
- 
-
-    def neural_handler(self, message) -> None:
-        """Интеллектуальная обработка текста.
-        Отправка текста на классификацию и извлечение именнованных сущностей.
-        Валидация именованных сущностей, запись их в БД.
-        Сопоставление класса, полученного от нейросетевого модуля с вершиной графа, запись его в БД.
-        В БД записываем состояние, чтобы потом можно было с него продолжить диалог.
-
-        Args:
-            text (str): текст сообщения для классификации и NER
-        
-        Returns:
-            tuple(int, dict): 
-        """
-
-        class_number = 1
-        node = self.graph.get_node_by_class_number(class_number)
-
-        # TODO: узнаем надо текст классифицировать или нет
-
-        # TODO: отправляем текст на нейросетевую обработку, 
-        # получаем класс и именнованные сущности
-
-        # TODO: проверка совпадают ли теги именнованных сущностей с типом текста, 
-        # если совпадают, то записываем в БД, иначе нет
-        self.text_class_verification_form(message, node)
-
-
-    def text_class_verification_form(self, message: dict, node: Node) -> None:
-        """Вывод формы для подтверждения класса текста
-
-        Args:
-            message (dict): объект сообщения, полученный из телеграмма
-
-            node (Node): вершина для перехода
-        """
-        # записывать в БД класс, который подтверждаем
-        self.verification_started = True
-        markup = types.InlineKeyboardMarkup()
-        markup.add(
-            types.InlineKeyboardButton("Да", callback_data='yes'),
-            types.InlineKeyboardButton("Нет", callback_data='no'))
-        
-        class_name = node.class_name
-
-        self.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {class_name}?', reply_markup=markup)
-        self.bot.register_next_step_handler(message, node, self.text_class_verification_answer_handler)
-
-
-    def text_class_verification_answer_handler(self, call):
-        if call.data == 'yes':
-            # получаем из БД класс для подтверждения 
-            # запись класса в БД, переход в нужное состояние
-            ...
-        if call.data == 'no':
-            # редактирование класса
-            ...
 
 bot = Bot()

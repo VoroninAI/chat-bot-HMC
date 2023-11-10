@@ -1,2 +1,9 @@
-__pycache__
+models/
 .env
+lib
+*__pycache__
+.venv
+.vs*
+.log
+log
+.cache

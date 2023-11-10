@@ -4,7 +4,8 @@ sys.path.insert(0, '/home/dzigen/Desktop/hcs_chatbot/chatbot/src')
 
 from telebot import types, TeleBot
 from datetime import datetime
-from make_graph import Graph, Node
+from make_graph import Graph, my_Node
+from bot.graph import Graph, Node
 import enum
 import pika
 
@@ -272,7 +273,7 @@ class TelegramHandler:
         self.send_message(user_id, message_text, buttons, cnt_buttoms_on_kb, True)
 
 
-    def make_buttons(self, node: Node) -> list[str]:
+    def make_buttons(self, node: my_Node) -> list[str]:
         """Получение списка названий кнопок (подклассов)
         для конкретного состояния (вершины графа).
 
