@@ -1,5 +1,5 @@
 from .utils import utils
-from db.crud import tbl_users, tbl_homedata
+from db.crud import tbl_users, tbl_homedata, tbl_requests
 from .config import bot_config
 
 
@@ -27,3 +27,6 @@ def send_request_to_RK_module(id_user , chat_id):
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
     # TODO: отправка заявки в RK модуль
+
+    #TODO поменять на CONFIRM после обновления миграции
+    tbl_requests.close_requests(bot_config.session, chat_id)

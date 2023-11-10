@@ -39,6 +39,7 @@ class CRUD_tblRequests:
 
     
     def set_fields(self, session: Session, id_chat: int, id_user: int, field_name: str, content: str) -> None:
+        # TODO: заполнение полей заявки
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
@@ -186,6 +187,14 @@ class CRUD_tblRequests:
                   .filter(tblRequests.id_chat==id_chat) \
                   .filter(tblRequests.status=='DEFINING') \
                   .update({'status': 'ACCEPTED'})
+            
+
+    def close_requests_with_status(self, session: Session, id_chat: int, new_status: str) -> None:
+        with session.begin() as db:
+            q = db.query(self.model) \
+                  .filter(tblRequests.id_chat==id_chat) \
+                  .filter(tblRequests.status=='DEFINING') \
+                  .update({'status': new_status})
 
 
     def get_request_fields(self, session: Session, id_user: int, id_chat: int):

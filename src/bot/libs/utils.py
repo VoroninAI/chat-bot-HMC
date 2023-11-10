@@ -63,6 +63,7 @@ class Utils:
             datetime: дата и время сообщения в типе datetime
         """
         print('message_datatime')
+        # dt = datetime.fromtimestamp(message.date)
         dt = datetime.fromtimestamp(message.date)
         return dt
     

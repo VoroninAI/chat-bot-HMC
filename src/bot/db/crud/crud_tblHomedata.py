@@ -60,7 +60,7 @@ class CRUD_tblHomedata:
     def get_addresses_for_user(self, session: Session, id_user: int) -> list:
         with session.begin() as db:
             addresses = db.query(tblHomedata) \
-                .filter_by(id_user=id_user) \
+                .filter_by(id_user=id_user, is_active=True) \
                 .all()
             address_list = []
             for address in addresses:

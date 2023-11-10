@@ -1,5 +1,5 @@
 from db.crud import *
-from libs import bot_config, utils
+from libs import *
 from telebot import types
 
 
@@ -35,7 +35,6 @@ def delete_address_verification_form(call):
         markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
 
     markup.add(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
-
     tbl_messages.add(bot_config.session,
                     id_chat = call.message.chat.id,
                     tg_id_message = call.message.message_id, 
@@ -44,7 +43,7 @@ def delete_address_verification_form(call):
                     time = utils.message_datatime(call.message))
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
-    # bot_config.bot.register_callback_query_handler(call.message, self.del_address_func)
+    bot_config.bot.register_callback_query_handler(call.message, delete_address_verification_answer)
 
 
 def delete_address_verification_answer(call):
@@ -54,18 +53,22 @@ def delete_address_verification_answer(call):
     Получается id выбранного адреса, и по id в таблице homedata деактивируется адрес
     """
     id_chat = call.message.chat.id
+    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session,id_chat)
     node = bot_config.graph.get_node_by_class_number(5)
-    
+    user_id = call.from_user.id
+
     if call.data.startswith('do_del_'):
         choice = call.data.split('_')[2]
         
         if choice:
+            int_choice = int(choice)
+            remove_home_id = list_of_address_for_user[int_choice]['home_id']
+            is_deleted = tbl_homedata.deactivate_addr_by_id(bot_config.session,remove_home_id)
             tbl_messages.add(bot_config.session,
                 id_chat=call.message.chat.id,
                 tg_id_message=call.message.message_id,
                 message_text=node.text,
                 last_button_id=node.id,
                 time=utils.message_datatime(call.message))
-            utils.send_message(bot_config.bot, id_chat, node.text, [])
-    
-    delete_address_verification_form(call.message)
+            utils.send_message(id_chat, node.text, [])
+    # choose_address_verification_form(user_id, call.message, node)
