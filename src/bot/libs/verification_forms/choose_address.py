@@ -5,6 +5,7 @@ from .counters import counters_verification_form
 from .delete_address import delete_address_verification_form
 from .check_request import check_request_verification_form
 
+
 def choose_address_verification_form(id_user, message, node):
     """Получение адреса по id пользователя. 
     ID отправляется в базу, для него извлекаются все адреса проживания.

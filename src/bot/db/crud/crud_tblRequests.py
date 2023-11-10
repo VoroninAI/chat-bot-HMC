@@ -80,13 +80,11 @@ class CRUD_tblRequests:
                 cur_subclass = ''
             
             new_subclass = cur_subclass + '. ' + subclass
-
-            print(f'1 {new_subclass=}')
             new_subclass = new_subclass.split('start. ')
             new_subclass = new_subclass[0]
             new_subclass = re.sub('^\s+', '', new_subclass)
             new_subclass = re.sub('^\.+', '', new_subclass)
-            print(f'2 {new_subclass=}')
+
             with session.begin() as db:
                 db.query(self.model) \
                 .filter(tblRequests.id_chat==id_chat) \

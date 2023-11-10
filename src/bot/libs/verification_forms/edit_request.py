@@ -42,7 +42,6 @@ def edit_request_field_verification_answer(call) -> None:
         # TODO: выбор счетчика
         return
 
-    print(f'{field=}')
     node_name = bot_config.fields_system_names[field]
     node = bot_config.graph.get_node_by_name(node_name)
 
