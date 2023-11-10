@@ -4,7 +4,7 @@ from .verification_forms._class import class_verification_form
 from db.crud import tbl_requests
 
 
-def neural_handler_cur(self, message) -> None:
+def neural_handler(self, message) -> None:
     """Интеллектуальная обработка текста.
     Отправка текста на классификацию и извлечение именнованных сущностей.
     Валидация именованных сущностей, запись их в БД.
@@ -17,6 +17,7 @@ def neural_handler_cur(self, message) -> None:
     Returns:
         tuple(int, dict): 
     """
+    print('neural_handler')
     # Определяем/формируем набор запросов 
     # для нейросетевого модуля
     requests = []
@@ -77,7 +78,8 @@ def neural_handler_cur(self, message) -> None:
         if not len(waiting_tickets):
             self.rmq.channel.stop_consuming()
             break
-
+        
+    print(cur_response)
     # TODO: выполнить необходимые операции
     # над полученными данными из нейросетевого модуля
     for cur_response in responses:
@@ -87,7 +89,7 @@ def neural_handler_cur(self, message) -> None:
             print(cur_request['cmd'])
 
 
-def neural_handler(message):
+def neural_handler_cur(message):
     print(f'neural_handler {message.text}')
     class_ = 3
     node = bot_config.graph.get_node_by_class_number(class_)

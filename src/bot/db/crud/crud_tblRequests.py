@@ -51,12 +51,12 @@ class CRUD_tblRequests:
                 db.add(new_row)
         else:
             fields = self.get_request_fields(session, id_chat, id_user)
-            
+
             if fields is None:
                 fields = {field_name: content}
             else:
                 fields[field_name] = content
-            
+
             with session.begin() as db:
                 db.query(self.model) \
                   .filter(tblRequests.id_chat==id_chat) \
@@ -79,11 +79,11 @@ class CRUD_tblRequests:
             if cur_subclass is None:
                 cur_subclass = ''
             
-            new_subclass = '. ' + subclass + cur_subclass
-
+            new_subclass = cur_subclass + '. ' + subclass
             new_subclass = new_subclass.split('start. ')
             new_subclass = new_subclass[0]
-            new_subclass = re.sub('^[\s\.]+', '', new_subclass)
+            new_subclass = re.sub('^\s+', '', new_subclass)
+            new_subclass = re.sub('^\.+', '', new_subclass)
 
             with session.begin() as db:
                 db.query(self.model) \

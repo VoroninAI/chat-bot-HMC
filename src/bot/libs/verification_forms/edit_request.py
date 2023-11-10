@@ -1,6 +1,7 @@
 from libs import bot_config, utils
 from telebot import types
 from db.crud import *
+import re
 
 
 def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
@@ -35,7 +36,7 @@ def edit_request_field_verification_answer(call) -> None:
     if not call.data.startswith('edit_field_'):
         return None
     
-    field = call.data.split('_')[2]
+    field = re.sub('edit_field_', '', call.data)
 
     if field in ['counter_type', 'counter_place']:
         # TODO: выбор счетчика

@@ -15,10 +15,30 @@ class CRUD_tblHomedata:
                   .first()
         return q is not None
 
+
+    def address_exists(self, 
+                       session: Session, 
+                       city: str,
+                       street: str, 
+                       building: str,
+                       apartment: str,
+                       entrance: str,
+                       floor: str) -> bool:
+
+        with session.begin() as db:
+            q = db.query(self.model.id_user) \
+                  .filter_by(city=city, street=street, 
+                             building=building, apartment=apartment,
+                             entrance=entrance, floor=floor) \
+                  .first()
+        return q is not None
+
+    
     def add(self, 
             session: Session,
             tag: str,
             id_user: int,
+            city: str,
             street: str, 
             building: str, 
             apartment: int,
@@ -28,6 +48,7 @@ class CRUD_tblHomedata:
         with session.begin() as db:
             new_row = self.model(tag = tag, 
                                 id_user = id_user,
+                                city = city,
                                 street = street,
                                 building = building, 
                                 apartment = apartment,
@@ -45,6 +66,7 @@ class CRUD_tblHomedata:
             for address in addresses:
                 address_dict = {
                     'home_id': address.id_homedata,
+                    'city': address.city,
                     'street': address.street,
                     'building': address.building,
                     'apartment': address.apartment,
@@ -53,7 +75,7 @@ class CRUD_tblHomedata:
                 }
                 address_list.append(address_dict)
             return address_list
-        
+
 
     def delete_address_by_id(self, session: Session, id_homedata: int) -> bool:
         with session.begin() as db:

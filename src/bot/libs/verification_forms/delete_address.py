@@ -19,7 +19,8 @@ def delete_address_verification_form(call):
     addr_number = len(list_of_address_for_user)
 
     for index, addr_dict in enumerate(list_of_address_for_user):
-        dict_addresses[index] = 'Адрес: улица ' + str(addr_dict['street']) + \
+        dict_addresses[index] = 'Адрес: город ' + str(addr_dict['city']) + \
+                                ', улица ' + str(addr_dict['street']) + \
                                 ', дом '        + str(addr_dict['building']) + \
                                 ', квартира '   + str(addr_dict['apartment'])
     
