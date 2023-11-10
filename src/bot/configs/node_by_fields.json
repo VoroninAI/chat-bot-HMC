@@ -1,6 +1,7 @@
 {
     "_class":"start",
     "building":"дом",
+    "city":"город",
     "street":"улица",
     "entrance":"подъезд",
     "apartment":"кавартира",

@@ -72,8 +72,8 @@ class Bot:
         id_user = message.from_user.id
         message.text = utils.clear_text(message.text)
         utils.add_new_user(id_user, chat_id)
-
         cur_cnt_buttons_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
+        
         # находим состояние, в котором находился диалог ранее
         node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
 
@@ -91,22 +91,27 @@ class Bot:
             if parent_node is None:
                 self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
                 return
-            else:
-                node = bot_config.graph.get_child_node(parent_node.id)
-
-            # если вопрос из списка
-            if message.text in parent_node.buttons:
+            # else:
+            #     node = bot_config.graph.get_child_node(parent_node.id)
+        
+            # если сообщение - ответ на вопрос из сценария
+            if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
                 tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
-                node = bot_config.graph.get_child_node(last_button_id)
+            
+            node = bot_config.graph.get_child_node(last_button_id)
 
             # пройден последний вопрос в сценарии, переход к следующему
             if parent_node.node_type == Buttons.end_button.value:
                 utils.next_sheme(message, parent_node.id)
                 return
         
-        print(f'{node.class_name}')
+        # если сообщение - ответ на вопрос из сценария
+        if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
+            tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
+        
         if node.class_name == 'улица':
             choose_address_verification_form(id_user, message, node)
+            return
 
         message_time = utils.message_datatime(message)
         self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)

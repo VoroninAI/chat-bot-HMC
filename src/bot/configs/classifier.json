@@ -27,7 +27,7 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Уборка":
                             {
@@ -41,7 +41,7 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
@@ -51,31 +51,31 @@
                         "node_type" : "INTERMEDIAT",
                         "class_number": 3,
                         "buttons":{
-                            "Канализация":
+                            "Засор":
                             {
-                                "text" : "Где обнаружена проблема с канализацией?",
-                                "buttons" : ["в подвале", "в подъезде", "в квартире"],
+                                "text" : "Где обнаружен засор?",
+                                "buttons" : ["в подвале", "в подъезде", "в квартире", "другое"],
                                 "node_type" : "END",
                                 "input_type" : "BUTTOM"
                             }, 
-                            "Нет воды":
+                            "ХВС/ГВС":
                             {
-                                "text" : "Нет горячей или холодной воды?",
-                                "buttons" : ["горячей", "холодной", "никакой"],
+                                "text" : "Выберете тип проблемы",
+                                "buttons" : ["горячая вода", "холодная вода", "другое"],
                                 "node_type" : "END",
                                 "input_type" : "BUTTOM"
                             }, 
-                            "Отопление":
+                            "Отопление. Сантехника":
                             {
                                 "text" : "В какой комнате нет отопления",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Течь":
                             {
                                 "text" : "Где обнаружена течь?",
-                                "buttons" : ["батарея", "стояк", "кран"],
+                                "buttons" : ["батарея", "стояк", "кран", "другое"],
                                 "node_type" : "END",
                                 "input_type" : "BUTTOM"
                             }, 
@@ -84,7 +84,7 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
@@ -94,17 +94,24 @@
                         "node_type" : "INTERMEDIAT",
                         "class_number": 4,
                         "buttons":{
-                            "Демонтаж":
+                            "Демонтаж. Водоснабжение":
                             {
                                 "text" : "Что надо демонтировать?",
                                 "buttons" : ["радиатор", "трубу", "другое"],
                                 "node_type" : "END",
                                 "input_type" : "BUTTOM"
                             }, 
-                            "Замена":
+                            "Замена. Водоснабжение":
                             {
                                 "text" : "Что надо заменить?",
-                                "buttons" : ["счетчик", "смеситель", "сифон", "другое"],
+                                "buttons" : ["радиатор", "смеситель", "унитаз", "другое"],
+                                "node_type" : "END",
+                                "input_type" : "BUTTOM"
+                            },
+                            "Установка. Водоснабжение":
+                            {
+                                "text" : "Что надо установить?",
+                                "buttons" : ["смеситель", "счетчик", "унитаз", "другое"],
                                 "node_type" : "END",
                                 "input_type" : "BUTTOM"
                             }, 
@@ -114,26 +121,19 @@
                                 "buttons" : ["канализацию", "унитаз"],
                                 "node_type" : "END",
                                 "input_type" : "BUTTOM"
-                            }, 
-                            "Установка":
-                            {
-                                "text" : "Что надо установить?",
-                                "buttons" : ["смеситель", "счетчик", "унитаз", "другое"],
-                                "node_type" : "END",
-                                "input_type" : "BUTTOM"
-                            }, 
+                            },
                             "Другое":
                             {
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
                     "Диагеностика неисправностей":{
                         "text" : "Опишите вашу проблему:",
-                        "input_type" : "TEXT",
+                        "input_type" : "SUBCLASS",
                         "node_type" : "END",
                         "class_number": 7,
                         "buttons":[]
@@ -144,14 +144,14 @@
                         "node_type" : "INTERMEDIAT",
                         "class_number": 2,
                         "buttons":{
-                            "Замена":
+                            "Замена. Электрика":
                             {
                                 "text" : "Что надо заменить?",
                                 "buttons" : ["автоматический выключатель", "лампу", "счетчик", "другое"],
                                 "node_type" : "END",
                                 "input_type" : "BUTTOM"
                             }, 
-                            "Демонтаж":
+                            "Демонтаж. Электрика":
                             {
                                 "text" : "Что надо демонтировать?",
                                 "buttons" : ["розетки и выключатели", "распределительного щита", "светильника", "другое"],
@@ -170,7 +170,7 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
@@ -185,9 +185,9 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
-                            "Установка":
+                            "Установка. Элекстроснабжение":
                             {
                                 "text" : "Что нужно установить?",
                                 "buttons" : ["Светильник", "Выключатель", "Розетку", "Электросчетчик", "Другое"],
@@ -206,14 +206,14 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Другое":
                             {
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
@@ -228,21 +228,21 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "ХВС":
                             {
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Отопление":
                             {
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
@@ -254,38 +254,38 @@
                         "buttons":{
                             "Двери":
                             {
-                                "text" : "В каком подъезде надо ремонтировать дверь?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "ENTRANCE"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Стены":
                             {
-                                "text" : "В каком подъезде надо ремонтировать стены?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "ENTRANCE"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Подъезд":
                             {
-                                "text" : "Укажите номер подъезда, который надо ремонтировать:",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "ENTRANCE"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Подвал":
                             {
-                                "text" : "В каком подъезде надо ремонтировать подвал?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "ENTRANCE"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Другое":
                             {
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
@@ -297,31 +297,31 @@
                         "buttons":{
                             "Повреждение водостока":
                             {
-                                "text" : "В каом месте поврежден водосток?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Протечка кровли":
                             {
-                                "text" : "В каком месте протекает кровля?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Ремонт элементов кровли":
                             {
-                                "text" : "В каком месте надо ремонтировать кровлю?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Другое":
                             {
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     },
@@ -336,32 +336,32 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Дератизация":
                             {
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }, 
                             "Домофон":
                             {
-                                "text" : "В каком подъезде проблема с домофоном?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "ENTRANCE"
                             }, 
                             "Завоз материалов":
                             {
-                                "text" : "Какие материалы надо завести?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             },
                             "Лифт":
                             {
-                                "text" : "В каком подъезде проблема с лифтом?",
+                                "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "ENTRANCE"
@@ -371,7 +371,7 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "TEXT"
+                                "input_type" : "SUBCLASS"
                             }
                         }
                     }

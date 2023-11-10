@@ -39,8 +39,6 @@ class CRUD_tblRequests:
 
     
     def set_fields(self, session: Session, id_chat: int, id_user: int, field_name: str, content: str) -> None:
-        print('set_fields')
-        # TODO: заполнение полей заявки
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
@@ -52,12 +50,12 @@ class CRUD_tblRequests:
                 db.add(new_row)
         else:
             fields = self.get_request_fields(session, id_chat, id_user)
-            
+
             if fields is None:
                 fields = {field_name: content}
             else:
                 fields[field_name] = content
-            
+
             with session.begin() as db:
                 db.query(self.model) \
                   .filter(tblRequests.id_chat==id_chat) \
@@ -80,12 +78,14 @@ class CRUD_tblRequests:
             if cur_subclass is None:
                 cur_subclass = ''
             
-            new_subclass = '. ' + subclass + cur_subclass
+            new_subclass = cur_subclass + '. ' + subclass
 
+            print(f'1 {new_subclass=}')
             new_subclass = new_subclass.split('start. ')
             new_subclass = new_subclass[0]
-            new_subclass = re.sub('^[\s\.]+', '', new_subclass)
-
+            new_subclass = re.sub('^\s+', '', new_subclass)
+            new_subclass = re.sub('^\.+', '', new_subclass)
+            print(f'2 {new_subclass=}')
             with session.begin() as db:
                 db.query(self.model) \
                 .filter(tblRequests.id_chat==id_chat) \

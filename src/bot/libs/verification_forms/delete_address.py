@@ -19,7 +19,8 @@ def delete_address_verification_form(call):
     addr_number = len(list_of_address_for_user)
 
     for index, addr_dict in enumerate(list_of_address_for_user):
-        dict_addresses[index] = 'Адрес: улица ' + str(addr_dict['street']) + \
+        dict_addresses[index] = 'Адрес: город ' + str(addr_dict['city']) + \
+                                ', улица ' + str(addr_dict['street']) + \
                                 ', дом '        + str(addr_dict['building']) + \
                                 ', квартира '   + str(addr_dict['apartment'])
     
@@ -43,7 +44,7 @@ def delete_address_verification_form(call):
                     time = utils.message_datatime(call.message))
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
-    bot_config.bot.register_callback_query_handler(call.message, self.del_address_func)
+    # bot_config.bot.register_callback_query_handler(call.message, self.del_address_func)
 
 
 def delete_address_verification_answer(call):

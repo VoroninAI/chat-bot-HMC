@@ -20,6 +20,7 @@
         "counter_type" : "",
         "counter_place" : "",
         "count" : "Передача показаний",
+        "city" : "город",
         "street" : "улица",
         "building" : "дом",
         "apartment" : "кавартира",
