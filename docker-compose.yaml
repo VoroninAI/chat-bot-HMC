@@ -10,49 +10,103 @@ services:
       POSTGRES_PASSWORD: postgres
     image: postgres
 
+  rabbitmq:
+    container_name: rabbitmq
+    image: rabbitmq:v5
+    ports:
+      - 5672:5672
+      - 5671:5671
+      - 15672:15672
 
   bot:
-    container_name: bot
-    image: bot
+    container_name: bot_module
+    restart: always
+    image: bot:v2
     build:
-      context: ./src/bot/docker
-      dockerfile: ./Dockerfile
+      context: ./src/bot/
+      dockerfile: ./docker/Dockerfile
     depends_on:
       - db
+      - rabbitmq
     ports:
       - 80:5000
     volumes:
-      - ./src/bot/:/app
-    command: bash /app/create_db.sh
+      - ./src/bot:/app
+      - ../.tls/:/app/.tls
+      - ../.env/:/app/.env
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    environment:
+      RMQ_HOST: rabbitmq
+      RMQ_VHOST: /
+      RMQ_USER: developer
+      RMQ_PWD: 55919de757a4
+      RMQ_TCP_PORT: 5672
+      TLS_SECURE: 1 
+      TLS_CN: rk23.hcs.chatbot
+      RMQ_TLS_PORT: 5671 
+      HB_TIMEOUT: 0
+      BC_TIMEOUT: 300
+    command: bash -i /app/docker/entrypoint.sh
 
-#   nnmodule:
-#     image: nnmodule
-#     restart: always
-#     container_name: hcsbot_nn
-#     ports:
-#       - 5672:5672
-#       - 5671:5671
-#     environment:
-#       RMQ_HOST: 172.21.192.2
-#       RMQ_VHOST: /
-#       RMQ_USER: developer
-#       RMQ_PWD: 55919de757a4
-#       RMQ_TCP_PORT: 5672
-#       TLS_SECURE: 0 
-#       TLS_CN: rk23.hcs.chatbot
-#       RMQ_TLS_PORT: 5671 
-#       HB_TIMEOUT: 0
-#       BC_TIMEOUT: 300
-#     volumes:
-#       - ../nn_models:/nnmodule/nn_models
-#     stdin_open: true # docker run -i
-#     tty: true        # docker run -t
-#     deploy:
-#       resources:
-#         reservations:
-#           devices:
-#             - driver: nvidia
-#               count: all
-#               capabilities: [gpu]
-#     command: bash -i /nnmodule/entrypoint.sh
+  nn:
+    container_name: nn
+    restart: always
+    image: nn_module:v2
+    build:
+      context: ./src/neuro_module/
+      dockerfile: ./docker/Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      RMQ_HOST: rabbitmq
+      RMQ_VHOST: /
+      RMQ_USER: developer
+      RMQ_PWD: 55919de757a4
+      RMQ_TCP_PORT: 5672
+      TLS_SECURE: 1
+      TLS_CN: rk23.hcs.chatbot
+      RMQ_TLS_PORT: 5671 
+      HB_TIMEOUT: 0
+      BC_TIMEOUT: 300
+    volumes:
+      - ./src/bot:/app
+      - ../neuro_module:/app/nn_models
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    command: bash -i /app/docker/entrypoint.sh
 
+  rk:
+    container_name: rk_module
+    restart: always
+    image: rk:v2
+    build:
+      context: ./src/rk_module/
+      dockerfile: ./docker/Dockerfile
+    depends_on:
+      - rabbitmq
+    volumes:
+      - ./src/rk_module:/app
+      - ../.tls/:/app/utils/.tls
+      - ../.env/:/app/.env
+    stdin_open: true # docker run -i
+    tty: true        # docker run -t
+    environment:
+      RMQ_HOST: rabbitmq
+      RMQ_VHOST: /
+      RMQ_USER: developer
+      RMQ_PWD: 55919de757a4
+      RMQ_TCP_PORT: 5672
+      TLS_SECURE: 1 
+      TLS_CN: rk23.hcs.chatbot
+      RMQ_TLS_PORT: 5671 
+      HB_TIMEOUT: 0
+      BC_TIMEOUT: 300
+    command: bash -i /app/docker/entrypoint.sh

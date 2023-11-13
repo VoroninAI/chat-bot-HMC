@@ -3,3 +3,9 @@ psycopg2==2.9.5
 SQLAlchemy
 telebot
 python-dotenv
+python-decouple
+pika
+sshtunnel
+pathlib
+yargy
+natasha

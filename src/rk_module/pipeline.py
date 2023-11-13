@@ -281,9 +281,9 @@ class RK_Pipeline:
 if __name__ == "__main__":
     handler = LoggingHandler(level=10, stdout=True)
 
-    try:
-        pipeline = RK_Pipeline(handler)
-        pipeline.run()
-    except Exception as e:
-        handler.log.critical('Критическая ошибка при работе модуля РК')
-        handler.log.critical(str(e))
+    #try:
+    pipeline = RK_Pipeline(handler)
+    pipeline.run()
+    #except Exception as e:
+    #    handler.log.critical('Критическая ошибка при работе модуля РК')
+    #    handler.log.critical(str(e))

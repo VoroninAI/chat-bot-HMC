@@ -33,9 +33,10 @@ class RabbitMQ:
             pika.ConnectionParameters: Сформированный набор параметров.
         """
         credentials = pika.PlainCredentials(settings.RMQ_USER, settings.RMQ_PWD)
-        is_secure = bool(settings.TLS_SECURE)
+        is_secure = bool(int(settings.TLS_SECURE))
 
         if is_secure:
+            print(self.TLS_DIR)
             context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
             context.verify_mode = ssl.CERT_REQUIRED
             context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 

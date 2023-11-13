@@ -6,8 +6,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 
 from telebot import TeleBot
-# from rabbitmq import RabbitMQ
-from graph import Graph
+from rabbitmq import RabbitMQ
+from .graph import Graph
 
 
 class Buttons(enum.Enum):
@@ -21,12 +21,12 @@ class Buttons(enum.Enum):
 
 class BotConfig():
     def __init__(self):
-        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
+        #self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
         self.verification_started = False
 
-        # self.rmq = RabbitMQ()
-        # self.rmq.try_to_establish_rabbitmq_connect()
+        self.rmq = RabbitMQ()
+        self.rmq.try_to_establish_rabbitmq_connect()
 
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3

@@ -50,9 +50,9 @@ class RabbitMQ:
             pika.ConnectionParameters: Сформированный набор параметров.
         """
         credentials = pika.PlainCredentials(self.config("RMQ_USER"), self.config("RMQ_PWD"))
-        is_secure = bool(self.config("TLS_SECURE"))
+        is_secure = bool(int(self.config("TLS_SECURE")))
 
-        if is_secure == "True":
+        if is_secure:
             context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
             context.verify_mode = ssl.CERT_REQUIRED
             context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 
@@ -166,9 +166,9 @@ class RabbitMQ:
         #
         ret_status, msg = 0, ""
         ack_type = {
-            'ack': channel.basic_ack,
-            'nack': channel.basic_nack,
-            'reject': channel.basic_reject
+            'ack': self.channel.basic_ack,
+            'nack': self.channel.basic_nack,
+            'reject': self.channel.basic_reject
         }
         
         #
@@ -250,6 +250,8 @@ class RabbitMQ:
         """Функция для предпринятия множественных попыток 
         установления соединения с сервисом RabbitMQ."""
         
+        print("Установка соединения с Кроликом")
+
         ret_value = -1
         while ret_value < 0:
             # Установление соединения с RabbitMQ
