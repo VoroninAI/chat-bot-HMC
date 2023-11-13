@@ -1,5 +1,5 @@
 #!/bin/bash
 
-cd db
+cd /app/db
 alembic downgrade base && alembic upgrade head
-cd ..
+cd /app
