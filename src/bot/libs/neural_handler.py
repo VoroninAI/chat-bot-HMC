@@ -53,20 +53,20 @@ def neural_handler(self, message) -> None:
             if type(formated_body) is not dict:
                 raise TypeError
         except (json.JSONDecodeError, TypeError) as e:
-            self.rmq.channel.acknowledge(method, 'nack', 
+            self.rmq.acknowledge(method, 'nack', 
                                          {'multiple':False, 'requeue':False})
 
         # Валидация 2: в ответе присутствуют 
         # все обязательные поля
         expected_keys = set('ticket_id', 'service', 'cmd', 'params')
         if len(expected_keys.difference(set(formated_body.keys()))) > 0:
-            self.rmq.channel.acknowledge(method, 'nack', 
+            self.rmq.acknowledge(method, 'nack', 
                                          {'multiple':False, 'requeue':False})
         
         # Валидация 3: в ответе указан
         # ожидаемый тикет
         if formated_body['ticket_id'] not in waiting_tickets:
-            self.rmq.channel.acknowledge(method, 'nack', 
+            self.rmq.acknowledge(method, 'nack', 
                                          {'multiple':False, 'requeue':False})
             
         # Сохраняем валидный ответ
