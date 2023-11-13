@@ -5,7 +5,7 @@ from db.crud import tbl_requests
 import random
 import hashlib
 
-def neural_handler(self, message) -> None:
+def neural_handler(message) -> None:
     """Интеллектуальная обработка текста.
     Отправка текста на классификацию и извлечение именнованных сущностей.
     Валидация именованных сущностей, запись их в БД.
@@ -41,15 +41,15 @@ def neural_handler(self, message) -> None:
     # Отправка сформированных запросов 
     # в нейросетевой модуль
     for cur_request in requests:
-        self.rmq.publish_data(self.rmq.REQUEST_E_NAME,
-                              self.rmq.NN_REQUEST_K_NAME,
+        bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
+                              bot_config.rmq.NN_REQUEST_K_NAME,
                               json.dumps(cur_request))
 
     # Получение ответов сформированные запросы
     waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
     responses = []
-    for method, properties, body in self.rmq.channel.consume(
-        self.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
+    for method, properties, body in bot_config.rmq.channel.consume(
+        bot_config.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
 
         # Валидация 1: получен json-ответ
         formated_body = None
@@ -58,30 +58,30 @@ def neural_handler(self, message) -> None:
             if type(formated_body) is not dict:
                 raise TypeError
         except (json.JSONDecodeError, TypeError) as e:
-            self.rmq.acknowledge(method, 'nack', 
+            bot_config.rmq.acknowledge(method, 'nack', 
                                          {'multiple':False, 'requeue':False})
 
         # Валидация 2: в ответе присутствуют 
         # все обязательные поля
-        expected_keys = set('ticket_id', 'service', 'cmd', 'params')
+        expected_keys = set(['ticket_id', 'service', 'cmd', 'params'])
         if len(expected_keys.difference(set(formated_body.keys()))) > 0:
-            self.rmq.acknowledge(method, 'nack', 
+            bot_config.rmq.acknowledge(method, 'nack', 
                                          {'multiple':False, 'requeue':False})
         
         # Валидация 3: в ответе указан
         # ожидаемый тикет
         if formated_body['ticket_id'] not in waiting_tickets:
-            self.rmq.acknowledge(method, 'nack', 
+            bot_config.rmq.acknowledge(method, 'nack', 
                                          {'multiple':False, 'requeue':False})
             
         # Сохраняем валидный ответ
-        self.rmq.channel.acknowledge(method, 'ack')
+        bot_config.rmq.acknowledge(method, 'ack')
         responses.append(formated_body)
         waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
                                       waiting_tickets))
         
         if not len(waiting_tickets):
-            self.rmq.channel.stop_consuming()
+            bot_config.rmq.channel.stop_consuming()
             break
         
     print(cur_response)
