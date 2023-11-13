@@ -73,4 +73,5 @@ def delete_address_verification_answer(call):
                 time=utils.message_datatime(call.message))
             
             utils.send_message(id_chat, node.text, [])
-    # choose_address_verification_form(user_id, call.message, node)
+
+    choose_address_verification_form(user_id, call.message, node)

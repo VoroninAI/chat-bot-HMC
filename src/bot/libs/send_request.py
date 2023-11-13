@@ -1,6 +1,7 @@
 from .utils import utils
 from db.crud import tbl_users, tbl_homedata, tbl_requests
 from .config import bot_config
+from rk_handler import rk_handler
 
 
 def send_request_to_RK_module(id_user , chat_id):
@@ -20,13 +21,17 @@ def send_request_to_RK_module(id_user , chat_id):
         if key in request.keys():
             tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
     
-    # TODO: собрать dict со всеми полями заявки
-    request_fields = utils.get_all_request_fields(chat_id)
+    # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(chat_id)
 
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
-    # TODO: отправка заявки в RK модуль
+
+    request = rk_handler('addAppeal', request)
+
+    if request is None:
+        # TODO: обработка ответа от росквартала
+        ...
 
     #TODO поменять на CONFIRM после обновления миграции
     tbl_requests.close_requests(bot_config.session, chat_id)
