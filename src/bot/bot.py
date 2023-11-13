@@ -102,9 +102,9 @@ class Bot:
         # ввод текстового ответа
         if node is None:
             # ввод текста вне сценария по кнопкам
-            if parent_node is None:
-                self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-                return
+            #if parent_node is None:
+            self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+            return
             # else:
             #     node = bot_config.graph.get_child_node(parent_node.id)
         
