@@ -2,7 +2,8 @@ import json
 from libs.config import bot_config
 from .verification_forms._class import class_verification_form
 from db.crud import tbl_requests
-
+import random
+import hashlib
 
 def neural_handler(self, message) -> None:
     """Интеллектуальная обработка текста.
@@ -22,15 +23,19 @@ def neural_handler(self, message) -> None:
     # для нейросетевого модуля
     requests = []
 
+    # генератор индентификаторов 
+    # для формируемых запросов
+    generate_ticket = lambda: hashlib.md5(str(random.random()).encode()).hexdigest()
+
     is_ner_needed = True
     is_cls_needed = tbl_requests.get_request_class(bot_config.session, message.chat.id) is None
 
     if is_ner_needed:
-        ner_request = {'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}}
+        ner_request = {'ticket_id': generate_ticket(), 'cmd':'ner', 'params': {'text': message.text}}
         requests.append(ner_request)
 
     if is_cls_needed:
-        cls_request = {'ticket_id': '1', 'cmd':'cls', 'params': {'text': message.text}}
+        cls_request = {'ticket_id': generate_ticket(), 'cmd':'cls', 'params': {'text': message.text}}
         requests.append(cls_request)
 
     # Отправка сформированных запросов 
