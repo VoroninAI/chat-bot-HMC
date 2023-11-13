@@ -10,7 +10,6 @@ class AddDeclarant:
         HouseId: int
         PremiseId: int
         IsResidential: bool = True
-        # TODO: single-fullname
         LastName: str
         FirstName: str
         MiddleName: str

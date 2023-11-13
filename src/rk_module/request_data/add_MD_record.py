@@ -11,7 +11,7 @@ class AddMDRecord:
         PremiseId: int
         IsResidential: bool = True
         DeclarantId: int
-        Meters: MetersInfo
+        MetersData: MetersInfo
 
     class Output(BaseModel):
         ...
