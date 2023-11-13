@@ -211,7 +211,7 @@ class Utils:
 
     def is_field_in_db(self, id_chat, field):
         print('is_field_in_db')
-        ner_dict = tbl_requests.get_request_by_id_chat(bot_config.session, id_chat)
+        ner_dict = tbl_requests.get_fields(bot_config.session, id_chat)
 
         if ner_dict is None or \
             field not in ner_dict.keys() or \
@@ -234,7 +234,7 @@ class Utils:
             tuple(bool, list[str]): 
         """
         print('get_empty_fields')
-        ner_dict = tbl_requests.get_request_by_id_chat(bot_config.session, chat_id)
+        ner_dict = tbl_requests.get_fields(bot_config.session, chat_id)
         class_fields =  bot_config.req_fields[str(class_)]
         empty_fields = []
 
@@ -279,10 +279,10 @@ class Utils:
 
     def get_all_request_fields(self, chat_id) -> dict:
         print('get_all_request_fields')
-        request_fields = tbl_requests.get_request_by_id_chat(
+        request_fields = tbl_requests.get_fields(
             bot_config.session, chat_id)
         
-        _class = tbl_requests.get_request_class(bot_config.session, chat_id)
+        _class = tbl_requests.get_class(bot_config.session, chat_id)
 
         node = bot_config.graph.get_node_by_class_number(_class)
         request_fields['_class'] = node.class_name

@@ -2,7 +2,7 @@ from .utils import utils
 from .config import bot_config
 from db.crud import tbl_messages, tbl_requests, tbl_users
 from telebot import types
-import pprint
+from .verification_forms import *
 
 
 def command_help(message : dict) -> None:
@@ -13,6 +13,8 @@ def command_help(message : dict) -> None:
         message (dict): объект сообщения, полученный из телеграмма
     """
     print('command_help')
+    if is_timeout_expired(message):
+        return
     id_user = message.from_user.id
     text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
     utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
@@ -29,11 +31,12 @@ def command_start(message : dict) -> None:
     chat_id = message.chat.id
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
-    # TODO: записать данные о пользователе в заявку
+
+    tbl_requests.close_requests(bot_config.session, chat_id)
 
     user_data = tbl_users.get_user_data(bot_config.session, id_user)
     tbl_requests.update_fields(bot_config.session, id_user, user_data)
-
+    
     # chat_stage - 0 - номер сценария в графе
     utils.add_new_user(id_user, chat_id, 0)
 
@@ -44,12 +47,8 @@ def command_start(message : dict) -> None:
                         message_text = message.text, 
                         last_button_id = bot_config.start_node_id,
                         time = message_dt)
-    
-    tbl_requests.close_requests(bot_config.session, chat_id)
 
     #TODO поменять на TIMEOUT после обновления миграции
-    # tbl_requests.change_status(bot_config.session, chat_id, 'ACCEPTED')
-    # получаем классы (кнопки) первого уровня
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)
 
@@ -65,6 +64,8 @@ def command_about_company(message : dict) -> None:
         message (dict): объект сообщения, полученный из телеграмма
     """
     print('command_about_company')
+    if is_timeout_expired(message):
+        return
     id_user = message.from_user.id
     text = 'время работы УК. \n Место работы УК'
     utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
@@ -97,18 +98,18 @@ def cancel_verification_answer(call):
         call (dict): объект сообщения, полученный из телеграмма
     """
     print('cancel_verification_answer')
-    if not hasattr(call, 'data'):
-        if call.text == '/start':
-            start(call)
-        else:
-            self.message_handeler(call)
-        return
+    # if not hasattr(call, 'data'):
+    #     if call.text == '/start':
+    #         start(call)
+    #     else:
+    #         self.message_handeler(call)
+    #     return
 
     if call.data == 'cancel_yes':
         text = 'Диалог завершен. Начало нового диалога'
         #TODO: добавить завершение заявки
         tbl_requests.close_requests(bot_config.session, call.message.chat.id)
-        self.start_after_verification(call, text)
+        start_after_verification(call, text)
 
 
     if call.data == 'cancel_no':
@@ -118,3 +119,12 @@ def cancel_verification_answer(call):
         text = 'продолжается заполнение заявки. ' + cur_node.text
         utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
         return
+
+
+def is_timeout_expired(message):
+    if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+        tbl_requests.close_requests(bot_config.session, message.chat.id, 'TIMEOUT')
+        start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+        return True
+    
+    return False

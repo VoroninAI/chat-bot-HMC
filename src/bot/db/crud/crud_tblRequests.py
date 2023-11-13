@@ -45,23 +45,24 @@ class CRUD_tblRequests:
         if not request_exists:
             fields = {field_name: content}
             with session.begin() as db:
-                new_row = self.model(id_chat=id_chat, 
-                                     status='DEFINING',
-                                     fields=fields)
+                new_row = self.model(id_chat = id_chat, 
+                                     status = 'DEFINING',
+                                     fields = fields)
                 db.add(new_row)
+            return
+        
+        fields = self.get_fields(session, id_chat)
+
+        if fields is None:
+            fields = {field_name: content}
         else:
-            fields = self.get_request_fields(session, id_chat, id_user)
+            fields[field_name] = content
 
-            if fields is None:
-                fields = {field_name: content}
-            else:
-                fields[field_name] = content
-
-            with session.begin() as db:
-                db.query(self.model) \
-                  .filter(tblRequests.id_chat==id_chat) \
-                  .filter(tblRequests.status=='DEFINING') \
-                  .update({'fields': fields})
+        with session.begin() as db:
+            db.query(self.model) \
+                .filter(tblRequests.id_chat == id_chat) \
+                .filter(tblRequests.status == 'DEFINING') \
+                .update({'fields': fields})
 
 
     def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
@@ -123,7 +124,7 @@ class CRUD_tblRequests:
             return q.subclass
 
 
-    def get_request_class(self, session: Session, chat_id: str):
+    def get_class(self, session: Session, chat_id: str):
         with session.begin() as db:
             q = db.query(self.model) \
                   .filter(tblRequests.id_chat==chat_id) \
@@ -135,21 +136,8 @@ class CRUD_tblRequests:
                 return None
             return q._class
 
-         
-    # def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
-    #     with session.begin() as db:
-    #         request = db.query(tblRequests) \
-    #                     .filter_by(id_chat=id_chat) \
-    #                     .filter_by(status='DEFINING') \
-    #                     .first()
-            
-    #         if request is None or request.fields is None:
-    #             return None
-    #         # if fields is None:
-
-    #         return json.loads(request.fields)
         
-    def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
+    def get_fields(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
             request = db.query(tblRequests) \
                         .filter_by(id_chat=id_chat) \
@@ -160,68 +148,37 @@ class CRUD_tblRequests:
                 return None
 
             return request.fields
-        
 
-    def get_request_by_id_chat_not_json(self, session: Session, id_chat: int) -> tblRequests:
+
+    def close_requests(self, session: Session, id_chat: int, new_status: str = 'ACCEPTED') -> None:
         with session.begin() as db:
-            request = db.query(tblRequests) \
-                        .filter_by(id_chat=id_chat) \
-                        .filter_by(status='DEFINING') \
-                        .first()
-            
-
-            if request is None:
-            
-                return None
-            
-            if request.fields is None:
-                return {}
-            return request.fields
-
-
-    def close_requests(self, session: Session, id_chat: int) -> None:
-        with session.begin() as db:
-            q = db.query(self.model) \
-                  .filter(tblRequests.id_chat==id_chat) \
-                  .filter(tblRequests.status=='DEFINING') \
-                  .update({'status': 'ACCEPTED'})
-            
-
-    def close_requests_with_status(self, session: Session, id_chat: int, new_status: str) -> None:
-        with session.begin() as db:
-            q = db.query(self.model) \
-                  .filter(tblRequests.id_chat==id_chat) \
-                  .filter(tblRequests.status=='DEFINING') \
-                  .update({'status': new_status})
-
-
-    def get_request_fields(self, session: Session, id_user: int, id_chat: int):
-        with session.begin() as db:
-            request = db.query(self.model) \
-                        .filter(tblRequests.id_chat==id_chat) \
-                        .filter(tblRequests.status=='DEFINING') \
-                        .first()
-
-            if request is None or request.fields is None:
-                return None
-
-            return request.fields
+            db.query(self.model) \
+              .filter(tblRequests.id_chat==id_chat) \
+              .filter(tblRequests.status=='DEFINING') \
+              .update({'status': new_status})
 
 
     def update_fields(self, session: Session, id_chat: int, fields: dict):
-        request_fields = self.get_request_by_id_chat(session, id_chat)
+        request_fields = self.get_fields(session, id_chat)
         
         if request_fields is None:
             request_fields = fields
-        else:
-            for key, value in fields.items():
-                request_fields[key] = value
+
+            with session.begin() as db:
+                new_row = self.model(id_chat = id_chat, 
+                                    status  = 'DEFINING',
+                                    fields  = fields)
+                db.add(new_row)
+            return
+        
+        for key, value in fields.items():
+            request_fields[key] = value
 
         with session.begin() as db:
                 db.query(self.model) \
-                  .filter(tblRequests.id_chat==id_chat) \
-                  .filter(tblRequests.status=='DEFINING') \
-                  .update({'fields': request_fields})
+                .filter(tblRequests.id_chat == id_chat) \
+                .filter(tblRequests.status == 'DEFINING') \
+                .update({'fields': request_fields})
                 
 
 tbl_requests = CRUD_tblRequests(tblRequests)

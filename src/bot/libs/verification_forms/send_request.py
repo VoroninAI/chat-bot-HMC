@@ -1,4 +1,4 @@
-from libs import bot_config
+from ..config import bot_config
 from telebot import types
 
 

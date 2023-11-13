@@ -23,7 +23,7 @@ def neural_handler(self, message) -> None:
     requests = []
 
     is_ner_needed = True
-    is_cls_needed = tbl_requests.get_request_class(bot_config.session, message.chat.id) is None
+    is_cls_needed = tbl_requests.get_class(bot_config.session, message.chat.id) is None
 
     if is_ner_needed:
         ner_request = {'ticket_id': '0', 'cmd':'ner', 'params': {'text': message.text}}

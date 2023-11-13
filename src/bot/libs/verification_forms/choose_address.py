@@ -1,5 +1,6 @@
 from db.crud import *
-from libs import *
+from ..config import bot_config
+from ..utils import utils
 from telebot import types
 from .counters import counters_verification_form
 from .delete_address import delete_address_verification_form
@@ -13,7 +14,7 @@ def choose_address_verification_form(id_user, message, node):
     Args:
         id_user (int): id пользователя
     """
-    
+
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
 
     message_time = utils.message_datatime(message)
@@ -92,7 +93,7 @@ def choose_address_verification_answer(call):
                                     field, 
                                     choosen_address[field])
 
-        _class = tbl_requests.get_request_class(bot_config.session, id_chat)
+        _class = tbl_requests.get_class(bot_config.session, id_chat)
         
         if _class == 5:
             counters_verification_form(id_user, choosen_address['home_id'], call.message, node)

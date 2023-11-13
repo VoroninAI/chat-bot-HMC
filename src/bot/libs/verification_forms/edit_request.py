@@ -1,4 +1,5 @@
-from libs import bot_config, utils
+from ..config import bot_config
+from ..utils import utils
 from telebot import types
 from db.crud import *
 import re
