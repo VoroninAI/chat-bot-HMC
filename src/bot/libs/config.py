@@ -7,7 +7,7 @@ from sqlalchemy.engine.url import URL
 import pprint
 
 from telebot import TeleBot
-# from rabbitmq import RabbitMQ
+from rabbitmq import RabbitMQ
 from graph import Graph
 
 
@@ -26,8 +26,8 @@ class BotConfig():
         self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
         self.verification_started = False
 
-        # self.rmq = RabbitMQ()
-        # self.rmq.try_to_establish_rabbitmq_connect()
+        self.rmq = RabbitMQ()
+        self.rmq.try_to_establish_rabbitmq_connect()
 
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
