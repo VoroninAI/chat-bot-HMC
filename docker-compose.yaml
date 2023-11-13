@@ -14,8 +14,8 @@ services:
   bot:
     container_name: bot
     image: bot
-    build: 
-      context: ./src/bot
+    build:
+      context: ./src/bot/docker
       dockerfile: ./Dockerfile
     depends_on:
       - db

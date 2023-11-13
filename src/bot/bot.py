@@ -1,6 +1,5 @@
 from db.crud import *
 from libs import *
-import time
 
 
 class Bot:

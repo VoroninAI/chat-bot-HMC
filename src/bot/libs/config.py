@@ -4,7 +4,6 @@ from db.crud import tbl_users, tbl_chats
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
-import pprint
 
 from telebot import TeleBot
 # from rabbitmq import RabbitMQ
