@@ -3,7 +3,7 @@ from datetime import datetime
 import re
 from telebot import types
 from libs.config import Buttons, bot_config
-from graph import Node
+from .graph import Node
 from db.crud import *
 from .number_extractor.extractor import number_extractor
 

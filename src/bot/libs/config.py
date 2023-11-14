@@ -7,7 +7,7 @@ from sqlalchemy.engine.url import URL
 
 from telebot import TeleBot
 # from rabbitmq import RabbitMQ
-from graph import Graph
+from .graph import Graph
 
 
 class Buttons(enum.Enum):

@@ -23,7 +23,7 @@ services:
       - 80:5000
     volumes:
       - ./src/bot/:/app
-    command: bash /app/create_db.sh
+    command: bash /app/docker/create_db.sh
 
 #   nnmodule:
 #     image: nnmodule
