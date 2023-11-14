@@ -19,6 +19,5 @@ def send_request_verification_form(id_user: int, chat_id: int) -> None:
 
     reply_message = "Вы уверены, что хотите отправить заявку?"
 
-
     bot_config.bot.send_message(id_user, reply_message,
                             reply_markup=markup)

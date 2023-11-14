@@ -29,6 +29,7 @@ def collect_data_for_rk() -> tuple[str, dict[str, Any]]:
 
     return r_type, r_data
 
+
 def rk_handler(message) -> None:
     # уникальный id запроса в rabbitmq
     ticket_uuid = uuid4()
