@@ -162,6 +162,7 @@ class CRUD_tblRequests:
         request_fields = self.get_fields(session, id_chat)
         
         if request_fields is None:
+            print(f'{request_fields=}')
             request_fields = fields
 
             with session.begin() as db:
