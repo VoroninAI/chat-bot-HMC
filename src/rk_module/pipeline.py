@@ -3,6 +3,7 @@ import time
 import json
 from typing import Union
 from pydantic import ValidationError
+from pika.exceptions import AMQPHeartbeatTimeout
 from uuid import UUID
 
 from request_data.get_declarant import GetDeclarant
@@ -273,6 +274,11 @@ class RK_Pipeline:
             try:
                 self.rabbitmq.channel.start_consuming()
             except ConnectionError as e:
+                self.log.error(str(e))
+                self.log.info('Закрытие соединения с RabbitMQ')
+                self.rabbitmq.disconnect()
+                self.call_timeout()
+            except AMQPHeartbeatTimeout as e:
                 self.log.error(str(e))
                 self.log.info('Закрытие соединения с RabbitMQ')
                 self.rabbitmq.disconnect()
