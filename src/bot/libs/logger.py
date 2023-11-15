@@ -5,7 +5,7 @@ import sys
 _logger = None
 
 
-def _init_logger(log_level=logging.INFO, name=None, propagate=True):
+def _init_logger(log_level=logging.DEBUG, name=None, propagate=True):
     logger = logging.getLogger(name)
     logger.setLevel(log_level)
     logger.propagate = propagate

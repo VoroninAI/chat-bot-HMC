@@ -35,12 +35,13 @@ def rk_handler(r_type, r_data) -> None:
     r_type, r_data = collect_data_for_rk()
     # тело запроса для кролика
     request_body = {
-        'ticket_id': uuid4(),
+        'ticket_id': str(uuid4()),
         'request_type': r_type,
         'request_data': r_data
     }
 
     # Отправка сформированных запросов в РК модуль
+    print('отправка запроса')
     logger.debug(f'Отправка запроса (uuid = {ticket_uuid} в модуль РК)')
     bot_config.rmq.publish_data(
         bot_config.rmq.REQUEST_E_NAME,
@@ -52,6 +53,7 @@ def rk_handler(r_type, r_data) -> None:
     timeout = 15
     start = time.time()
 
+    print('ожидание ответа')
     logger.debug(f'Ожидание ответа от модуля РК (uuid = {ticket_uuid})')
     for method, properties, body in bot_config.rmq.channel.consume(
         bot_config.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
@@ -87,6 +89,7 @@ def rk_handler(r_type, r_data) -> None:
             bot_config.rmq.channel.stop_consuming()
             break
     
+    print(response)
     # не удалось получить ответ
     if response is None:
         logger.error(f'Не удалось получить ответ от РК модуля (uuid = {ticket_uuid})')

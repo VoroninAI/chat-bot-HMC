@@ -28,36 +28,36 @@ def send_request_to_RK_module(id_user , chat_id):
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
     
-    request_type = 'addAppeal'
+    # request_type = 'addAppeal'
 
-    if request['_class'] == 5:
-        request_type = 'addMeteringDevicesRecord'
+    # if request['_class'] == 5:
+    #     request_type = 'addMeteringDevicesRecord'
 
-    homedata = tbl_homedata.get_addresses(bot_config.session, request['city'], request['street'],
-                                          request['building'], request['apartment'],
-                                          request['entrance'], request['floor'])
+    # homedata = tbl_homedata.get_addresses(bot_config.session, request['city'], request['street'],
+    #                                       request['building'], request['apartment'],
+    #                                       request['entrance'], request['floor'])
 
-    declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
+    # declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
 
-    rk_request = {
-        'HouseId' : homedata['id_house'],
-        'PremiseId' : homedata['id_premise'],
-        'IsResidental' : homedata['is_residential'],
-        'DeclarantId' : declarant_id,
-        'PhoneNumber' : request['phone_number'],
-        'Description' : '', # TODO: записать историю сообщений.
-        'AiDescription' : '',
-        'AppealWorkGroupName' : request['_class'],
-        'AppealWorkName' : request['subclass'],
-    }
+    # rk_request = {
+    #     'HouseId' : homedata['id_house'],
+    #     'PremiseId' : homedata['id_premise'],
+    #     'IsResidental' : homedata['is_residential'],
+    #     'DeclarantId' : declarant_id,
+    #     'PhoneNumber' : request['phone_number'],
+    #     'Description' : '', # TODO: записать историю сообщений.
+    #     'AiDescription' : '',
+    #     'AppealWorkGroupName' : request['_class'],
+    #     'AppealWorkName' : request['subclass'],
+    # }
 
-    for key, value in rk_request.items():
-        if value is None:
-            # TODO: возвращать на заполнение поля
-            ...
+    # for key, value in rk_request.items():
+    #     if value is None:
+    #         # TODO: возвращать на заполнение поля
+    #         ...
 
-    request = rk_handler(request_type, rk_request)
-    print(request)
+    # request = rk_handler(request_type, rk_request)
+    # print(request)
     # process_RK_request(request)
 
     #TODO поменять на CONFIRM после обновления миграции
