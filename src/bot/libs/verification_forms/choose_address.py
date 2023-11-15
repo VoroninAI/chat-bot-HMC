@@ -3,7 +3,6 @@ from ..config import bot_config
 from ..utils import utils
 from telebot import types
 from .counters import counters_verification_form
-from .delete_address import delete_address_verification_form
 from .check_request import check_request_verification_form
 
 
@@ -59,6 +58,7 @@ def choose_address_verification_form(id_user, message, node):
 
 
 def choose_address_verification_answer(call):
+    from .delete_address import delete_address_verification_form
     print('choose_address_verification_answer')
     id_chat = call.message.chat.id
     id_user = call.from_user.id

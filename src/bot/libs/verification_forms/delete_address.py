@@ -2,7 +2,7 @@ from db.crud import *
 from ..config import bot_config
 from ..utils import utils
 from telebot import types
-
+from .choose_address import choose_address_verification_form
 
 def delete_address_verification_form(call):
     """
@@ -73,4 +73,4 @@ def delete_address_verification_answer(call):
                 time=utils.message_datatime(call.message))
             
             utils.send_message(id_chat, node.text, [])
-    # choose_address_verification_form(user_id, call.message, node)
+    choose_address_verification_form(call.from_user.id, call.message, node)
