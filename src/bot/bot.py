@@ -54,7 +54,7 @@ class Bot:
         
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
         def class_verification_answer_handler(call) -> None:
-            class_verification_answer(call)
+            self.class_verification_answer(call)
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('counters_'))
         def counter_verification_answer_handler(call)-> None:
@@ -98,14 +98,16 @@ class Bot:
 
         if not parent_node is None and not parent_node.db_field_name is None:
             tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
-
         # ввод текстового ответа
         if node is None:
             # ввод текста вне сценария по кнопкам
             #if parent_node is None:
-            print('HERE')
-            self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
             
+            self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+            if bot_config.verification_started:
+                # print(bot_config.verification_started)
+                bot_config.verification_started = False
+                return
             # else:
             
             #     node = bot_config.graph.get_child_node(parent_node.id)
@@ -145,7 +147,7 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        # print('text_handler')
+        print('-------------------text_handler------------------')
         chat_id = message.chat.id
         id_user = message.from_user.id
         message_text = message.text
@@ -160,8 +162,9 @@ class Bot:
         neural_handler(message)
 
         # если было подтверждение класса, переходим в нужное состояние
-        if self.verification_started:
-            self.verification_started = False
+        if bot_config.verification_started:
+            print(bot_config.verification_started)
+            # bot_config.verification_started = False
             return
 
         # находим последнее состояние
@@ -398,6 +401,40 @@ class Bot:
 
         elif call.data == 'other_addr':
             add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
+
+
+
+    def class_verification_answer(self, call):
+        print('class_verification_answer')
+        if not hasattr(call, 'data'):
+            if call.text == '/start':
+                self.command_start(call)
+            else:
+                self.message_handeler(call)
+            return
+
+        id_chat = call.message.chat.id
+
+        if call.data == 'class_yes':
+            # получаем из БД класс для подтверждения
+            node_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
+            tbl_requests.set_class(bot_config.session, id_chat, node_id)
+
+            # переходим в нужное состояние
+            cur_node = bot_config.graph.get_node_by_id(node_id)
+            id_user = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
+            message_time = utils.message_datatime(call.message)
+
+    # def button_handler(self, cur_node, cur_cnt_buttons_on_kb, 
+    #                    id_user, message_text, message_id, 
+    #                    message_time, id_chat, message = None) -> None:
+            self.button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD,
+                                id_user, cur_node.text, call.message.id, message_time, id_chat, call.message)
+
+        if call.data == 'class_no':
+            text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
+            start_after_verification(call, text)
+
 
 
 bot = Bot()

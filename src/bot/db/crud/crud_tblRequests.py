@@ -134,20 +134,7 @@ class CRUD_tblRequests:
             if q is None:
                 return None
             return q._class
-
-         
-    # def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
-    #     with session.begin() as db:
-    #         request = db.query(tblRequests) \
-    #                     .filter_by(id_chat=id_chat) \
-    #                     .filter_by(status='DEFINING') \
-    #                     .first()
-            
-    #         if request is None or request.fields is None:
-    #             return None
-    #         # if fields is None:
-
-    #         return json.loads(request.fields)
+        
         
     def get_request_by_id_chat(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
