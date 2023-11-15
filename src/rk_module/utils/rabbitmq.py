@@ -36,14 +36,13 @@ class RabbitMQ:
         is_secure = bool(int(settings.TLS_SECURE))
 
         if is_secure:
-            print(self.TLS_DIR)
             context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
             context.verify_mode = ssl.CERT_REQUIRED
             context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 
                                     self.TLS_DIR + "/client_chatbot_key.pem")
             
             ssl_options = pika.SSLOptions(context, settings.TLS_CN)
-            
+
             return pika.ConnectionParameters(
                 heartbeat=settings.HB_TIMEOUT,
                 blocked_connection_timeout=settings.BC_TIMEOUT,
@@ -136,9 +135,9 @@ class RabbitMQ:
         #
         ret_status, msg = 0, ""
         ack_type = {
-            'ack': self.channel.basic_ack,
-            'nack': self.channel.basic_nack,
-            'reject': self.channel.basic_reject
+            'ack': channel.basic_ack,
+            'nack': channel.basic_nack,
+            'reject': channel.basic_reject
         }
         
         #

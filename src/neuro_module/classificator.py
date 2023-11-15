@@ -175,5 +175,3 @@ class Classificator:
             pred_label = output.argmax(dim=1).item()
 
         return pred_label
-
-

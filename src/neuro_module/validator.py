@@ -85,7 +85,7 @@ class Entities:
         if 'cold' in c_readings:
             self.data['cold_water'] = c_readings['cold']
 
-class DataValidator:
+class Validator:
     
     def __init__(self):
         self.phone_number_regex = re.compile(r'(?:\+7|8)[\s-]?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}')
@@ -270,8 +270,3 @@ def parse_fio(fio_string):
             result['middle_name'] = normalized
     
     return result
-
-
-# obj = DataValidator()
-# print(obj.extract_all_entities('Меня зовут Ивано Иванович Иванов, я живу на Горького, дом 2, квартира 5'))
-
