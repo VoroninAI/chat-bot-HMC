@@ -1,11 +1,9 @@
 import json
 import time
-import logger
-# from libs import logger
+from libs import logger
 from uuid import uuid4
 from typing import Union, Any
-# from libs.config import bot_config
-from config import bot_config
+from .config import bot_config
 
 # -----
 # типы запросов:
@@ -30,7 +28,7 @@ def collect_data_for_rk() -> tuple[str, dict[str, Any]]:
     return r_type, r_data
 
 
-def rk_handler(message) -> None:
+def rk_handler(r_type, r_data) -> None:
     # уникальный id запроса в rabbitmq
     ticket_uuid = uuid4()
     # тип запроса, тело запроса для модуля РК

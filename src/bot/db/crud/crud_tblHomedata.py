@@ -1,5 +1,4 @@
 from sqlalchemy.orm import Session
-from datetime import datetime
 from ..models.tblHomedata import tblHomedata
 
 
@@ -75,6 +74,30 @@ class CRUD_tblHomedata:
                 }
                 address_list.append(address_dict)
             return address_list
+
+
+    def get_addresses(self, session: Session, city: str, street: str, building: str, 
+                        apartment: str, entrance: str, floor: str) -> list:
+        with session.begin() as db:
+            addresse = db.query(tblHomedata) \
+                         .filter_by(is_active = True,
+                                    city = city,
+                                    street = street,
+                                    building = building,
+                                    apartment = apartment,
+                                    entrance = entrance,
+                                    floor = floor) \
+                         .first()
+
+            if addresse is None:
+                return None
+        
+            addr = {
+                        'id_house' : addresse.id_house,
+                        'id_premise' : addresse.id_premise,
+                        'is_residential' : addresse.is_residential,
+                    }
+            return addr
 
 
     def delete_address_by_id(self, session: Session, id_homedata: int) -> bool:
