@@ -20,101 +20,87 @@ def neural_handler(message) -> None:
     
     Returns:
         tuple(int, dict): 
-    """
-    print('-----------------------neural_handler-----------------------')
-    # Определяем/формируем набор запросов 
-    # для нейросетевого модуля
-    requests = []
-    
+    """  
     # генератор индентификаторов 
     # для формируемых запросов
     generate_ticket = lambda: hashlib.md5(str(random.random()).encode()).hexdigest()
-    is_ner_needed = True
 
-    # if tbl_requests.get_request_class(bot_config.session, message.from_user.id):
-    #     is_ner_needed = False
+    # Определяем/формируем набор запросов 
+    # для нейросетевого модуля
+    requests = []
+    ner_request = {'ticket_id': generate_ticket(), 'cmd':'ner', 'params': {'text': message.text}}
+    requests.append(ner_request)
 
-    is_cls_needed = tbl_requests.get_request_class(bot_config.session, message.chat.id) is None
-
-    if is_ner_needed:
-        ner_request = {'ticket_id': generate_ticket(), 'cmd':'ner', 'params': {'text': message.text}}
-        requests.append(ner_request)
-
-    if is_cls_needed:
-        cls_request = {'ticket_id': generate_ticket(), 'cmd':'cls', 'params': {'text': message.text}}
-        requests.append(cls_request)
+    cls_request = {'ticket_id': generate_ticket(), 'cmd':'cls', 'params': {'text': message.text}}
+    requests.append(cls_request)
 
     # Отправка сформированных запросов 
     # в нейросетевой модуль
     for cur_request in requests:
         bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
-                              bot_config.rmq.NN_REQUEST_K_NAME,
-                              json.dumps(cur_request))
+                            bot_config.rmq.NN_REQUEST_K_NAME,
+                            json.dumps(cur_request))
     
     # Получение ответов сформированные запросы
     waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
     responses = []
 
-    if is_ner_needed:
-        for method, properties, body in bot_config.rmq.channel.consume(
-            bot_config.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
+    for method, properties, body in bot_config.rmq.channel.consume(
+        bot_config.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
 
-            # Валидация 1: получен json-ответ
-            formated_body = None
-            try:
-                formated_body = json.loads(body.decode('utf-8'))
-                if type(formated_body) is not dict:
-                    raise TypeError
-            except (json.JSONDecodeError, TypeError) as e:
-                bot_config.rmq.acknowledge(method, 'nack', 
-                                            {'multiple':False, 'requeue':False})
-                continue
+        # Валидация 1: получен json-ответ
+        formated_body = None
+        try:
+            formated_body = json.loads(body.decode('utf-8'))
+            if type(formated_body) is not dict:
+                raise TypeError
+        except (json.JSONDecodeError, TypeError) as e:
+            bot_config.rmq.acknowledge(method, 'nack', 
+                                        {'multiple':False, 'requeue':False})
+            continue
 
-            # Валидация 2: в ответе присутствуют 
-            # все обязательные поля
-            expected_keys = set(['ticket_id', 'service', 'cmd', 'params'])
-            if len(expected_keys.difference(set(formated_body.keys()))) > 0:
-                bot_config.rmq.acknowledge(method, 'nack', 
-                                            {'multiple':False, 'requeue':False})
-                continue
+        # Валидация 2: в ответе присутствуют 
+        # все обязательные поля
+        expected_keys = set(['ticket_id', 'service', 'cmd', 'params'])
+        if len(expected_keys.difference(set(formated_body.keys()))) > 0:
+            bot_config.rmq.acknowledge(method, 'nack', 
+                                        {'multiple':False, 'requeue':False})
+            continue
 
-            # Валидация 3: в ответе указан
-            # ожидаемый тикет
-            if formated_body['ticket_id'] not in waiting_tickets:
-                bot_config.rmq.acknowledge(method, 'nack', 
-                                            {'multiple':False, 'requeue':False})
-                continue
- 
-            # Сохраняем валидный ответ
-            bot_config.rmq.acknowledge(method, 'ack')
-            responses.append(formated_body)
-            waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
-                                        waiting_tickets))
+        # Валидация 3: в ответе указан
+        # ожидаемый тикет
+        if formated_body['ticket_id'] not in waiting_tickets:
+            bot_config.rmq.acknowledge(method, 'nack', 
+                                        {'multiple':False, 'requeue':False})
+            continue
 
-            if not len(waiting_tickets):
-                bot_config.rmq.channel.stop_consuming()
-                break
+        # Сохраняем валидный ответ
+        bot_config.rmq.acknowledge(method, 'ack')
+        responses.append(formated_body)
+        waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
+                                    waiting_tickets))
 
-        ner_json = {}
+        if not len(waiting_tickets):
+            bot_config.rmq.channel.stop_consuming()
+            break
 
-        for i in responses:
-            if 'params' in i:
-                if 'class' in i['params']:
-                    _class = i['params']['class']
-                if 'features' in i['params']:
-                    ner_json = i['params']['features']
+    ner_json = {}
 
-        entities = from_ner(ner_json)
-        bot_config.verification_started = True
+    for i in responses:
+        if 'params' in i:
+            if 'class' in i['params']:
+                _class = i['params']['class']
+            if 'features' in i['params']:
+                ner_json = i['params']['features']
 
-        tbl_requests.set_ner(bot_config.session, message.chat.id, entities)
+    entities = from_ner(ner_json)
+    bot_config.verification_started = True
 
-        if is_cls_needed:
-            # if _class == 5:
+    for key, value in entities.items():
+        tbl_requests.set_fields(bot_config.session, message.chat.id, message.from_user.id, key, value)
 
-            # else:
-            node = bot_config.graph.get_node_by_class_number(_class)
-            class_verification_form(message, node)
+    node = bot_config.graph.get_node_by_class_number(_class)
+    class_verification_form(message, node)
 
 
 def from_ner(ner: dict):

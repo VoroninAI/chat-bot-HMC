@@ -7,7 +7,7 @@ from sqlalchemy.engine.url import URL
 
 from telebot import TeleBot
 from rabbitmq import RabbitMQ
-from graph import Graph
+from .graph import Graph
 
 
 class Buttons(enum.Enum):
@@ -21,8 +21,8 @@ class Buttons(enum.Enum):
 
 class BotConfig():
     def __init__(self):
-        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
+        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
         self.verification_started = False
 
         self.rmq = RabbitMQ()

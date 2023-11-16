@@ -146,8 +146,11 @@ class Bot:
                          message_text = message.text, 
                          last_button_id = last_button_id,
                          time = utils.message_datatime(message))
+        
+        is_cls_needed = tbl_requests.get_class(bot_config.session, message.chat.id) is None
 
-        neural_handler(message)
+        if is_cls_needed:
+            neural_handler(message)
 
         # если было подтверждение класса, переходим в нужное состояние
         if bot_config.verification_started:
