@@ -31,19 +31,19 @@
                 "input_type" : "name",
                 "db_field_name":"middle_name"
             },
-            "улица" : {
-                "text" : "Укажите навание вашей улицы:",
-                "buttons" : [],
-                "node_type" : "INTERMEDIAT",
-                "input_type" : "street",
-                "db_field_name":"street"
-            },
             "город" : {
                 "text" : "Укажите навание вашего города:",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "city",
                 "db_field_name":"city"
+            },
+            "улица" : {
+                "text" : "Укажите навание вашей улицы:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "street",
+                "db_field_name":"street"
             },
             "дом" : {
                 "text" : "Укажите номер вашего дома:",
