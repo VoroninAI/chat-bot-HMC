@@ -1,10 +1,11 @@
 from ..config import bot_config
 from ..utils import utils
+from db.crud import *
 from telebot import types
 from .send_request import send_request_verification_form
 from ..send_request import send_request_to_RK_module
 from .edit_request import edit_request_field_verification_form
-
+from .counters import counters_verification_form
 
 def request_confirm_verification_answer(call):
     """Получение ответа от пользователя 
@@ -29,7 +30,7 @@ def request_confirm_verification_answer(call):
         check_request_verification_form(id_user , chat_id)
 
 
-def check_request_verification_form(id_user, chat_id) -> None:
+def check_request_verification_form(id_user, chat_id, message) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
@@ -38,6 +39,28 @@ def check_request_verification_form(id_user, chat_id) -> None:
     Если “Нет” предложить редактировать поля заявки.
     """
     print('check_request_verification_form')
+
+    class_cur = tbl_requests.get_class(bot_config.session, chat_id)
+    cur_dict_ner = tbl_requests.get_fields(bot_config.session, chat_id)
+
+    if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
+        #идем выбирать счетчики
+        node = bot_config.graph.get_node_by_class_number(5)
+        counters_verification_form(id_user, cur_dict_ner['id_homedata'], node)
+        return
+
+    if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
+        #идем за показаниями
+        node = bot_config.graph.get_node_by_name(node.class_name)
+        tbl_messages.add(bot_config.session,
+                id_chat=message.chat.id,
+                tg_id_message=message.message_id,
+                message_text=node.text,
+                last_button_id=node.id,
+                time=utils.message_datatime(message))
+
+        utils.send_message(id_chat, node.text, [])
+        return
     request_text = ''
     
     request_fields = utils.get_all_request_fields(chat_id)

@@ -160,35 +160,12 @@ class Utils:
         cur_sheme_in_graph += 1
         new_start_node = bot_config.graph.next_sheme(cur_sheme_in_graph)
         tbl_chats.set_stage(bot_config.session, id_chat, cur_sheme_in_graph)
-        
-
-        class_cur = tbl_requests.get_class(bot_config.session, id_chat)
-        cur_dict_ner = tbl_requests.get_fields(bot_config.session, id_chat)
-
-        if class_cur == 5 and 'counter_type' not in cur_dict_ner:
-            from .verification_forms import counters_verification_form
-            #идем выбирать счетчики
-            counters_verification_form(id_user, cur_dict_ner['home_id'], cur_node)
-            return
-
-        if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
-            #идем за показаниями
-            node = bot_config.graph.get_node_by_name(node.class_name)
-            tbl_messages.add(bot_config.session,
-                    id_chat=message.chat.id,
-                    tg_id_message=message.message_id,
-                    message_text=node.text,
-                    last_button_id=node.id,
-                    time=utils.message_datatime(message))
-
-            utils.send_message(id_chat, node.text, [])
-            return
 
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
             from .verification_forms.check_request import check_request_verification_form
-            check_request_verification_form(id_user, id_chat)
+            check_request_verification_form(id_user, id_chat, message)
             # TODO: chat.stage = 0 in db
             return
 
@@ -295,21 +272,7 @@ class Utils:
 
         if ner_dict is None:
             return class_fields
-        
-        # if class_ == 5:
-        #     for i in  class_fields[:-3]:
-        #         if len(ner_dict[i]) < 1 or ner_dict[i] == None:
-        #             empty_fields.append(i)
 
-        #     if ner_dict['hot_water'] == None and \
-        #        ner_dict['cold_water'] == None and \
-        #        ner_dict['electricity'] == None:
-        #         empty_fields.append('hot_water')
-        #         empty_fields.append('cold_water')
-        #         empty_fields.append('electricity')
-            
-        #     return empty_fields
-        
         for i in class_fields:
             if len(ner_dict[i]) < 1 or ner_dict[i] == None:
                 empty_fields.append(i)
