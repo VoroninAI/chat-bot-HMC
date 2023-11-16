@@ -108,7 +108,7 @@ def choose_address_verification_answer(call):
 
 
 def add_adress(id_user, id_chat, id_message, time):
-    node = bot_config.graph.get_node_by_name('улица')
+    node = bot_config.graph.get_node_by_name('город')
     
     tbl_messages.add(bot_config.session,
         id_chat = id_chat,

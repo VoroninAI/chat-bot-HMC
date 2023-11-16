@@ -1,4 +1,3 @@
-import sys
 from datetime import datetime
 import re
 from telebot import types
@@ -170,6 +169,21 @@ class Utils:
             # TODO: chat.stage = 0 in db
             return
 
+        print(f'{new_start_node.class_name=}')
+        # пропускаем вопросы, ответы на которые уже в БД
+        new_start_node, is_node_changed = self.skip_non_empty_fields(new_start_node, id_chat)
+            
+        if is_node_changed:
+            # прошли все сценарии
+            if new_start_node is None:
+                check_request_verification_form(id_user, id_chat)
+                return
+
+        if new_start_node.class_name == 'город':
+            from .verification_forms.choose_address import choose_address_verification_form
+            choose_address_verification_form(id_user, message, new_start_node)
+            return
+
         tbl_messages.add(bot_config.session,
                          id_chat = id_chat,
                          tg_id_message = message.message_id,
@@ -192,6 +206,28 @@ class Utils:
         message_text = new_start_node.text
 
         self.send_message(id_user, message_text, buttons, cnt_buttoms_on_kb, True)
+
+
+    def skip_non_empty_fields(self, node, id_chat):
+        print('skip_non_empty_fields')
+        print(node)
+        if node is None:
+            return node, False
+
+        is_node_changed = False
+
+        if node.db_field_name in bot_config.fields_system_names.keys() or \
+           node.node_type == 'SKIP':  
+            
+            non_empty_field = not node is None and \
+                              node.db_field_name in bot_config.fields_system_names.keys() and\
+                              utils.is_field_in_db(id_chat, node.db_field_name)
+
+            while node.node_type == 'SKIP' or non_empty_field:                
+                node = bot_config.graph.get_child_node(node.id)
+                is_node_changed = True
+
+        return node, is_node_changed
 
 
     def remember_subclass(self, node_id, id_chat):
