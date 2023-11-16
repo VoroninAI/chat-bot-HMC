@@ -194,6 +194,7 @@ class Bot:
         if cur_node.node_type == 'SKIP':
             # пропускаем эту вершину, переходим к списку вопросов
             cur_node = bot_config.graph.get_child_node(cur_node.id)
+            
             tbl_messages.add(bot_config.session, 
                                 id_chat = id_chat, 
                                 tg_id_message = message_id, 
@@ -205,6 +206,7 @@ class Bot:
         if cur_node.class_name == 'Передача показаний':
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
             answer = tbl_users.exists(bot_config.session, id_user)
+            
             if answer:
                 choose_address_verification_form(id_user, message, cur_node)
                 return

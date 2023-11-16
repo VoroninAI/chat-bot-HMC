@@ -15,9 +15,9 @@ class CRUD_tblCounterdata:
             counter_list = []
             for counter in counters:
                 counter_dict = {
-                    'counter_id': counter.id_counterdata,
-                    'type': counter.counter_type,
-                    'place': counter.location
+                    'id_counterdata': counter.id_counterdata,
+                    'counter_type': counter.counter_type,
+                    'location': counter.location
                 }
                 counter_list.append(counter_dict)
             return counter_list

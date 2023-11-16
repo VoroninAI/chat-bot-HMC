@@ -1,16 +1,18 @@
 from db.crud import *
 from ..config import bot_config
 from ..utils import utils
-from telebot import types
+from telebot import types 
 
 
 def counters_verification_form(id_user, id_home, message, node):
     counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
-
+    if len(counters_list) < 1 :
+        #TODO вызываем \start и выводим сообщение, что у пользователя нет счетчика
+        pass
     counters = {}
     for index, count_dict in enumerate(counters_list):
-        counters[index] = 'Расположение: ' + str(count_dict['place']) + \
-                          ', тип : ' +       str(count_dict['type'])
+        counters[index] = 'Расположение: ' + str(count_dict['location']) + \
+                          ', тип : ' +       str(count_dict['counter_type'])
     
     # TODO: если нет ни одного счетчика, говорить, что нет счетчиков, выводить на старт
     message_text = 'Выберите один из существующих счетчиков: '
@@ -36,7 +38,8 @@ def counters_verification_form(id_user, id_home, message, node):
 def counters_verification_answer(call):
     print('counters_verification_answer')
     id_chat = call.message.chat.id
-    
+    cur_req = tbl_requests.get_fields(bot_config.session,id_chat)
+    list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(bot_config.session, cur_req['home_id'])
     if not call.data.startswith('counters_'):
         # TODO: сообщение об ошибке, возврат к предыдущему вопросу
         return None
@@ -56,8 +59,17 @@ def counters_verification_answer(call):
 
         # TODO: сохранение выбранного счетчика 
         utils.send_message(id_chat, f'вы выбрали {choosen_count} счетчик', [])
+        dict_y = list_of_counters_for_home_id[int(choice)]
+        print(dict_y)
+        cur_req = tbl_requests.get_fields(bot_config.session, id_chat)
+        part_counter = ['id_counterdata','counter_type','location']
+        for key in part_counter:
+            cur_req[key] = dict_y[key]
 
         node = bot_config.graph.get_node_by_name(node.class_name)
+
+        for key, value in cur_req.items():
+            tbl_requests.set_fields(bot_config.session, id_chat, call.message.from_user.id, key, value)
 
         tbl_messages.add(bot_config.session,
                         id_chat=call.message.chat.id,
