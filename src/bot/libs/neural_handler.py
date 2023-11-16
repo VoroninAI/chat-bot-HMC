@@ -96,8 +96,7 @@ def neural_handler(message) -> None:
     entities = from_ner(ner_json)
     bot_config.verification_started = True
 
-    for key, value in entities.items():
-        tbl_requests.set_fields(bot_config.session, message.chat.id, message.from_user.id, key, value)
+    tbl_requests.update_fields(bot_config.session, message.chat.id, entities)
 
     node = bot_config.graph.get_node_by_class_number(_class)
     class_verification_form(message, node)

@@ -55,7 +55,7 @@ class CRUD_tblRequests:
 
         if fields is None:
             fields = {field_name: content}
-        else:
+        elif content != '' and not content is None:
             fields[field_name] = content
 
         with session.begin() as db:
@@ -162,9 +162,7 @@ class CRUD_tblRequests:
         request_fields = self.get_fields(session, id_chat)
         
         if request_fields is None:
-            print(f'{request_fields=}')
             request_fields = fields
-
             with session.begin() as db:
                 new_row = self.model(id_chat = id_chat, 
                                     status  = 'DEFINING',
@@ -173,6 +171,8 @@ class CRUD_tblRequests:
             return
         
         for key, value in fields.items():
+            if value == '' or value is None:
+                continue
             request_fields[key] = value
 
         with session.begin() as db:

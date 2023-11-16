@@ -156,10 +156,6 @@ class Utils:
         id_user = message.from_user.id
         id_chat = message.chat.id
         cur_sheme_in_graph = tbl_chats.get_stage(bot_config.session, id_chat)
-        
-        # если сценарий классификации завершен
-        # if cur_sheme_in_graph == 0:
-        #     self.remember_subclass(node_id, id_chat)
 
         # переход к следующему сценарию
         cur_sheme_in_graph += 1

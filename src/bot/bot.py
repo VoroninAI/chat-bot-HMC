@@ -86,23 +86,19 @@ class Bot:
 
         if not parent_node is None and not parent_node.db_field_name is None:
             tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
+
         # ввод текстового ответа
         if node is None:
             # ввод текста вне сценария по кнопкам
-            #if parent_node is None:
             
             self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-            if bot_config.verification_started:
-                # print(bot_config.verification_started)
-                bot_config.verification_started = False
-                return
-            # else:
-            
-            #     node = bot_config.graph.get_child_node(parent_node.id)
-        
+            bot_config.verification_started = False
+
             # если сообщение - ответ на вопрос из сценария
             if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
                 tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
+
+            return
             
             node = bot_config.graph.get_child_node(last_button_id)
 
@@ -154,8 +150,6 @@ class Bot:
 
         # если было подтверждение класса, переходим в нужное состояние
         if bot_config.verification_started:
-            print(bot_config.verification_started)
-            # bot_config.verification_started = False
             return
 
         # находим последнее состояние
@@ -384,7 +378,6 @@ class Bot:
 
         elif call.data == 'other_addr':
             add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
-
 
 
     def class_verification_answer(self, call):

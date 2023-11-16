@@ -28,8 +28,6 @@ def class_verification_form(message: dict, node: Node) -> None:
                     time = utils.message_datatime(message))
 
     bot_config.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
-    # return bot_config.bot.register_next_step_handler(message, start_after_verification)
-
 
 
 def start_after_verification(call, text):
