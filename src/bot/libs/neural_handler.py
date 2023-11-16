@@ -102,4 +102,4 @@ def neural_handler(message) -> None:
         tbl_requests.set_fields(bot_config.session, message.chat.id, message.from_user.id, key, value)
 
     node = bot_config.graph.get_node_by_class_number(_class)
-    class_verification_form(message, node) 
+    class_verification_form(message, node)  
