@@ -160,16 +160,15 @@ class Utils:
         cur_sheme_in_graph += 1
         new_start_node = bot_config.graph.next_sheme(cur_sheme_in_graph)
         tbl_chats.set_stage(bot_config.session, id_chat, cur_sheme_in_graph)
+        from .verification_forms.check_request import check_request_verification_form
 
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            from .verification_forms.check_request import check_request_verification_form
             check_request_verification_form(id_user, id_chat, message)
             # TODO: chat.stage = 0 in db
             return
 
-        print(f'{new_start_node.class_name=}')
         # пропускаем вопросы, ответы на которые уже в БД
         new_start_node, is_node_changed = self.skip_non_empty_fields(new_start_node, id_chat)
             
@@ -219,10 +218,10 @@ class Utils:
         if node.db_field_name in bot_config.fields_system_names.keys() or \
            node.node_type == 'SKIP':  
 
-            while (not node is None and \
-                 node.db_field_name in bot_config.fields_system_names.keys() and\
+            while not node is None and \
+                 ((node.db_field_name in bot_config.fields_system_names.keys() and\
                  utils.is_field_in_db(id_chat, node.db_field_name)) or \
-                 node.node_type == 'SKIP':            
+                 node.node_type == 'SKIP'):            
                 
                 node = bot_config.graph.get_child_node(node.id)
                 is_node_changed = True
@@ -250,7 +249,7 @@ class Utils:
             ner_dict[field] is None or \
             ner_dict[field] == '':
             return False
-        
+
         return True
 
 

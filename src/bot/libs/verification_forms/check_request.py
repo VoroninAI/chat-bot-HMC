@@ -59,12 +59,13 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
                 last_button_id=node.id,
                 time=utils.message_datatime(message))
 
-        utils.send_message(id_chat, node.text, [])
+        utils.send_message(message.chat.id, node.text, [])
         return
     request_text = ''
     
     request_fields = utils.get_all_request_fields(chat_id)
     
+    fields = ['', '']
     for field in request_fields.keys():
         if field in bot_config.fields_users_names.keys() and \
             not request_fields[field] is None:
