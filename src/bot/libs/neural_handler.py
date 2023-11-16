@@ -85,96 +85,21 @@ def neural_handler(message) -> None:
             break
 
     ner_json = {}
-
+    # print(responses)
     for i in responses:
         if 'params' in i:
             if 'class' in i['params']:
                 _class = i['params']['class']
             if 'features' in i['params']:
                 ner_json = i['params']['features']
-
-    entities = from_ner(ner_json)
+   
+    if 'phone_number' in ner_json:
+        if ner_json['phone_number'] != '':
+            ner_json['phone_number'] = ner_json['phone_number'][0]
     bot_config.verification_started = True
 
-    for key, value in entities.items():
+    for key, value in ner_json.items():
         tbl_requests.set_fields(bot_config.session, message.chat.id, message.from_user.id, key, value)
 
     node = bot_config.graph.get_node_by_class_number(_class)
-    class_verification_form(message, node)
-
-
-def from_ner(ner: dict):
-        correspondance: dict = {
-            'B-APT': 'apartment',
-            'B-PER': 'fullname',
-            'B-W': 'keywords',
-            'B-HSE': 'building',
-            'B-STR': 'street',
-            'B-ENT': 'entrance',
-            'B-TEL': 'phone_number',
-            'B-LVL': 'floor'
-        }
-        data: dict = {
-            'apartment': '',
-            'building': '',
-            'street': '',
-            'entrance': '',
-            'phone_number': '',
-            'floor': '',
-            'fullname': '',
-            'first_name': '',
-            'last_name': '',
-            'middle_name': '',
-            'keywords': '',
-            'hot_water': '',
-            'cold_water': '',
-            'electricity': ''
-        }
-        for key in ner:
-            if key == 'B-PER':
-                split_name = parse_fio(' '.join(ner['B-PER']))
-
-                if 'first_name' in split_name and split_name['first_name'] != '' :
-                    data['first_name'] = split_name['first_name'].normal_form
-
-                if 'last_name' in split_name and split_name['last_name'] != '':
-                    data['last_name'] = split_name['last_name'].normal_form
-
-                if 'middle_name' in split_name and split_name['middle_name'] != '':
-                    data['middle_name'] = split_name['middle_name'].normal_form
-
-                data[correspondance[key]]
-
-            data[correspondance[key]] = ' '.join(ner[key])
-
-        return data    
-
-
-def parse_fio(fio_string):
-    # Создаем экземпляр морфологического анализатора
-    morph = MorphAnalyzer()
-    
-    # Разбиваем строку на отдельные части ФИО
-    fio_parts = fio_string.split()
-    
-    # Инициализируем словарь для хранения результатов
-    result = {
-        'first_name': '',
-        'last_name': '',
-        'middle_name': ''
-    }
-    
-    # Проходим по каждой части ФИО и анализируем ее
-    for part in fio_parts:
-        # Получаем нормализованную форму слова
-        normalized = morph.parse(part)[0]
-        # normalized = morph.parse(part)[0].normal_form
-        # Определяем категорию слова
-        if 'Name' in normalized.tag:
-            result['first_name'] = normalized
-        elif 'Surn' in normalized.tag:
-            result['last_name'] = normalized
-        elif 'Patr' in normalized.tag:
-            result['middle_name'] = normalized
-    
-    return result
+    class_verification_form(message, node) 

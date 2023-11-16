@@ -201,6 +201,7 @@ class Bot:
         if cur_node.node_type == 'SKIP':
             # пропускаем эту вершину, переходим к списку вопросов
             cur_node = bot_config.graph.get_child_node(cur_node.id)
+            
             tbl_messages.add(bot_config.session, 
                                 id_chat = id_chat, 
                                 tg_id_message = message_id, 
@@ -212,6 +213,7 @@ class Bot:
         if cur_node.class_name == 'Передача показаний':
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
             answer = tbl_users.exists(bot_config.session, id_user)
+            
             if answer:
                 choose_address_verification_form(id_user, message, cur_node)
                 return
@@ -229,12 +231,32 @@ class Bot:
                 cur_node = bot_config.graph.get_child_node(cur_node.id)
                 is_node_changed = True
             
+            class_cur = tbl_requests.get_class(bot_config.session, id_chat)
+            cur_dict_ner = tbl_requests.get_fields(bot_config.session, id_chat)
+            if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
+                #идем выбирать счетчики
+                counters_verification_form(id_user, cur_dict_ner['home_id'], cur_node)
+                return
+            if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
+                #идем за показаниями
+                node = bot_config.graph.get_node_by_name(node.class_name)
+                tbl_messages.add(bot_config.session,
+                        id_chat=message.chat.id,
+                        tg_id_message=message.message_id,
+                        message_text=node.text,
+                        last_button_id=node.id,
+                        time=utils.message_datatime(message))
+
+                utils.send_message(id_chat, node.text, [])
+                return
+
             if is_node_changed:
+                
                 # прошли все сценарии
                 if cur_node is None:
                     check_request_verification_form(id_user, id_chat)
                     # TODO: отправка заявки
-                    return
+                    return 
                 
                 self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user,
                                     message_text, message_id, message_time, id_chat, message)
