@@ -164,10 +164,13 @@ class Utils:
 
         class_cur = tbl_requests.get_class(bot_config.session, id_chat)
         cur_dict_ner = tbl_requests.get_fields(bot_config.session, id_chat)
-        if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
+
+        if class_cur == 5 and 'counter_type' not in cur_dict_ner:
+            from .verification_forms import counters_verification_form
             #идем выбирать счетчики
             counters_verification_form(id_user, cur_dict_ner['home_id'], cur_node)
             return
+
         if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
             #идем за показаниями
             node = bot_config.graph.get_node_by_name(node.class_name)
@@ -180,6 +183,7 @@ class Utils:
 
             utils.send_message(id_chat, node.text, [])
             return
+
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
@@ -237,12 +241,12 @@ class Utils:
 
         if node.db_field_name in bot_config.fields_system_names.keys() or \
            node.node_type == 'SKIP':  
-            
-            non_empty_field = not node is None and \
-                              node.db_field_name in bot_config.fields_system_names.keys() and\
-                              utils.is_field_in_db(id_chat, node.db_field_name)
 
-            while node.node_type == 'SKIP' or non_empty_field:                
+            while (not node is None and \
+                 node.db_field_name in bot_config.fields_system_names.keys() and\
+                 utils.is_field_in_db(id_chat, node.db_field_name)) or \
+                 node.node_type == 'SKIP':            
+                
                 node = bot_config.graph.get_child_node(node.id)
                 is_node_changed = True
 

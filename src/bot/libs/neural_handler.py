@@ -85,7 +85,7 @@ def neural_handler(message) -> None:
             break
 
     ner_json = {}
-    # print(responses)
+
     for i in responses:
         if 'params' in i:
             if 'class' in i['params']:
@@ -96,9 +96,10 @@ def neural_handler(message) -> None:
     if 'phone_number' in ner_json:
         if ner_json['phone_number'] != '':
             ner_json['phone_number'] = ner_json['phone_number'][0]
+
     bot_config.verification_started = True
 
-    tbl_requests.update_fields(bot_config.session, message.chat.id, entities)
+    tbl_requests.update_fields(bot_config.session, message.chat.id, ner_json)
 
     node = bot_config.graph.get_node_by_class_number(_class)
     class_verification_form(message, node)  
