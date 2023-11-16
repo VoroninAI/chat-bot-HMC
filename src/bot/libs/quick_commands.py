@@ -55,6 +55,7 @@ def command_start(message : dict) -> None:
                         bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
+
 def command_about_company(message : dict) -> None:
     """Обработка кнопки "about_company". Выводится информация 
     о работе управляющей компании.

@@ -28,38 +28,8 @@ def class_verification_form(message: dict, node: Node) -> None:
                     time = utils.message_datatime(message))
 
     bot_config.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
-    # return bot_config.bot.register_next_step_handler(message, class_verification_answer)
+    # return bot_config.bot.register_next_step_handler(message, start_after_verification)
 
-
-def class_verification_answer(call):
-    from .button_handler import button_handler
-
-    print('class_verification_answer')
-    if not hasattr(call, 'data'):
-        if call.text == '/start':
-            self.command_start(call)
-        else:
-            self.message_handeler(call)
-        return
-
-    id_chat = call.message.chat.id
-
-    if call.data == 'class_yes':
-        # получаем из БД класс для подтверждения
-        node_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
-        tbl_requests.set_class(bot_config.session, id_chat, node_id)
-
-        # переходим в нужное состояние
-        cur_node = bot_config.graph.get_node_by_id(node_id)
-        id_user = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
-        message_time = utils.message_datatime(call.message)
-
-        button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD,
-                            id_user, cur_node.text, call.message.id, message_time, id_chat)
-
-    if call.data == 'class_no':
-        text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
-        start_after_verification(call, text)
 
 
 def start_after_verification(call, text):
@@ -71,7 +41,6 @@ def start_after_verification(call, text):
                         message_text = '/start', 
                         last_button_id = bot_config.start_node_id,
                         time = utils.message_datatime(call.message))
-        
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)        
     utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)

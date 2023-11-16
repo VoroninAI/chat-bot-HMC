@@ -136,7 +136,7 @@ class CRUD_tblRequests:
                 return None
             return q._class
 
-        
+
     def get_fields(self, session: Session, id_chat: int) -> tblRequests:
         with session.begin() as db:
             request = db.query(tblRequests) \

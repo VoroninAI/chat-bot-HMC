@@ -1,0 +1,47 @@
+
+Pipeline
+
+    validate_request
+        1. подходящая структура данных
+        2. присутствие нужных полей в запросе
+        3. указана обробатываемая команда
+        4. для команды указаны необходимые параметры
+
+Validator
+    extract_phone_number
+        1.
+
+    extract_all_entities
+        1. 
+
+    extract_counter_readings
+        1.
+
+    split_string
+        1.
+
+    extract_bio_entities
+        1.Извлечение заявленных п ризнаков
+
+parse_fio
+    1.
+
+Classificator
+
+    predict
+        1.Классификация всех заявленных классов
+
+    validate_input
+        1. проверка валидных типов данных
+
+    load_regex_model
+        1. Удачная попытка
+        2. Неудачная попытка
+
+    load_tokenizer
+        1. Удачная попытка
+        2. Неудачная попытка
+
+    load_ai_model
+        1. Удачная попытка
+        2. Неудачная попытка
