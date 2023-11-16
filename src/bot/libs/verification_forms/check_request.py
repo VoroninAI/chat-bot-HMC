@@ -30,7 +30,7 @@ def request_confirm_verification_answer(call):
         check_request_verification_form(id_user , chat_id)
 
 
-def check_request_verification_form(id_user, chat_id, message) -> None:
+def check_request_verification_form(id_user, chat_id, message=None) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
