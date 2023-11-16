@@ -92,6 +92,7 @@ class Validator:
         self.counter_reading_regex_water = re.compile(r'(\d{2,5}).*горяч[аеу][яюй] вод[уаеы]|горяч[аеу][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
         self.counter_reading_regex_lite = re.compile(r'(\d{2,7}).*свет[ау]?|\bсвет[ау]?\b.*?(\d{2,7})', re.IGNORECASE)
         self.counter_reading_regex_water_cold = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
+        self.if_counter = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
         self.current_dir = os.path.dirname(os.path.abspath(__file__))
         self.dict_path = os.path.join(self.current_dir,'models', 'tag.dict')
         self.model_path = os.path.join(self.current_dir, 'models','model.tar')
@@ -103,7 +104,7 @@ class Validator:
         self.ner_model = build_model(self.model_config)
         
 
-    def extract_all_entities(self, text: str) -> dict:
+    def extract_all_entities(self, text: str) -> Entities:
         # extract and save entities with ner model
         bio_entities = self.extract_bio_entities(text)
         output = Entities.from_ner(bio_entities)
@@ -270,3 +271,8 @@ def parse_fio(fio_string):
             result['middle_name'] = normalized
     
     return result
+
+
+# a = Validator()
+# text = 'Добрый день, меня зовут Иванов Иван. я живу по адресу улица Ленина, дом 5, квартира 7. Мой номер телефона 89009009090'
+# a.extract_all_entities(text)

@@ -45,7 +45,7 @@ class Pipeline(LoggingHandler):
     
     def extract_ner(self, text: str):
         # DATA EXAMPLE: "Протекла труба по адресу Ленина 23, квартира 7."
-        result = self.validator.extract_bio_entities(text)
+        result = self.validator.extract_all_entities(text).data
         return result
 
     def call_timeout(self, secnds=None) -> None:
