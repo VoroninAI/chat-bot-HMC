@@ -44,7 +44,7 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
     cur_dict_ner = tbl_requests.get_fields(bot_config.session, chat_id)
 
     if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
-        #идем выбирать счетчики
+        # идем выбирать счетчики
         node = bot_config.graph.get_node_by_class_number(5)
         counters_verification_form(id_user, cur_dict_ner['id_homedata'], node)
         return
