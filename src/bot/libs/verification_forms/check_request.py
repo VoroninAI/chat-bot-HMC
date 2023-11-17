@@ -7,6 +7,7 @@ from ..send_request import send_request_to_RK_module
 from .edit_request import edit_request_field_verification_form
 from .counters import counters_verification_form
 
+
 def request_confirm_verification_answer(call):
     """Получение ответа от пользователя 
     с подтверждением отправки текущей заявки в Росквартал.
@@ -43,14 +44,14 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
     class_cur = tbl_requests.get_class(bot_config.session, chat_id)
     cur_dict_ner = tbl_requests.get_fields(bot_config.session, chat_id)
 
+    # не выбран счетчик, переход на выбор счетчиков
     if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
-        # идем выбирать счетчики
         node = bot_config.graph.get_node_by_class_number(5)
         counters_verification_form(id_user, cur_dict_ner['id_homedata'], node)
         return
 
+    # не введены показания, переход на ввод показаний
     if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
-        #идем за показаниями
         node = bot_config.graph.get_node_by_name(node.class_name)
         tbl_messages.add(bot_config.session,
                 id_chat=message.chat.id,
@@ -61,10 +62,11 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
 
         utils.send_message(message.chat.id, node.text, [])
         return
-    request_text = ''
-    
+
+    request_text = ''    
     request_fields = utils.get_all_request_fields(chat_id)
     
+    # TODO: полностью заполнять
     fields = ['', '']
     for field in request_fields.keys():
         if field in bot_config.fields_users_names.keys() and \
