@@ -97,6 +97,8 @@ def rk_handler(r_type, r_data) -> None:
     # тип запроса, тело запроса для модуля РК
     # r_type, r_data = collect_data_for_rk()
     # тело запроса для кролика
+    print(f'{r_type=}')
+    print(f'{r_data=}')
     request_body = {
         'ticket_id': str(uuid4()),
         'request_type': r_type,
