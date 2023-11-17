@@ -32,13 +32,12 @@ def command_start(message : dict) -> None:
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
 
-    tbl_requests.close_requests(bot_config.session, chat_id)
-
-    user_data = tbl_users.get_user_data(bot_config.session, id_user)
-    tbl_requests.update_fields(bot_config.session, id_user, user_data)
-    
     # chat_stage - 0 - номер сценария в графе
     utils.add_new_user(id_user, chat_id, 0)
+
+    tbl_requests.close_requests(bot_config.session, chat_id)
+    user_data = tbl_users.get_user_data(bot_config.session, id_user)
+    tbl_requests.update_fields(bot_config.session, id_user, user_data)
 
     # запоминаем, последнее сообщение - "start"
     tbl_messages.add(bot_config.session,
@@ -54,6 +53,7 @@ def command_start(message : dict) -> None:
 
     utils.send_message(id_user, start_node.text, buttons, 
                         bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
 
 
 def command_about_company(message : dict) -> None:

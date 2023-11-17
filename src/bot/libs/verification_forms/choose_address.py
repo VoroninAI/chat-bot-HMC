@@ -3,7 +3,6 @@ from ..config import bot_config
 from ..utils import utils
 from telebot import types
 from .counters import counters_verification_form
-from .delete_address import delete_address_verification_form
 from .check_request import check_request_verification_form
 
 
@@ -59,6 +58,7 @@ def choose_address_verification_form(id_user, message, node):
 
 
 def choose_address_verification_answer(call):
+    from .delete_address import delete_address_verification_form
     print('choose_address_verification_answer')
     id_chat = call.message.chat.id
     id_user = call.from_user.id
@@ -69,9 +69,9 @@ def choose_address_verification_answer(call):
     if call.data.startswith('do_choice_'):
         addres_number = call.data.split('_')[2]
 
-        if not addres_number:
-            # TODO: как может возникнуть такой вариант?
-            return
+        # if not addres_number:
+        #     # TODO: как может возникнуть такой вариант?
+        #     return
         
         message_text = f'вы выбрали адрес {int(addres_number) + 1}'
         node = bot_config.graph.get_node_by_class_number(5)
@@ -104,11 +104,13 @@ def choose_address_verification_answer(call):
         delete_address_verification_form(call)
 
     elif call.data == 'other_addr':
+        address_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
+        tbl_requests.clear_fields(bot_config.session, call.from_user.id, address_fields)
         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 
 def add_adress(id_user, id_chat, id_message, time):
-    node = bot_config.graph.get_node_by_name('улица')
+    node = bot_config.graph.get_node_by_name('город')
     
     tbl_messages.add(bot_config.session,
         id_chat = id_chat,
