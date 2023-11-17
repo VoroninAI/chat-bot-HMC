@@ -104,6 +104,8 @@ def choose_address_verification_answer(call):
         delete_address_verification_form(call)
 
     elif call.data == 'other_addr':
+        address_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
+        tbl_requests.clear_fields(bot_config.session, call.from_user.id, address_fields)
         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 

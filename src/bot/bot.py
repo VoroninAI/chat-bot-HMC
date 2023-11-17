@@ -189,6 +189,13 @@ class Bot:
                             last_button_id = cur_node.id,
                             time = message_time)
 
+        # если уже вводили описание заявки, то не запрашиваем его снова        
+        request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+        if cur_node.input_type == 'SUBCLASS' and 'text' in request_fields.keys():
+            utils.next_sheme(message, cur_node.id)
+            return
+
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
@@ -221,7 +228,7 @@ class Bot:
             # прошли все сценарии
             if cur_node is None:
                 check_request_verification_form(id_user, id_chat, message)
-                return 
+                return
             
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user,
                                 message_text, message_id, message_time, id_chat, message)
@@ -381,12 +388,15 @@ class Bot:
                 self.message_handeler(call)
             return
 
-        id_chat = call.message.chat.id
+        id_chat = call.from_user.id
+        call.message.from_user.id = id_chat
+        call.message.chat.id = id_chat
 
         if call.data == 'class_yes':
             # получаем из БД класс для подтверждения
             node_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
-            tbl_requests.set_class(bot_config.session, id_chat, node_id)
+            node = bot_config.graph.get_node_by_id(node_id)
+            tbl_requests.set_class(bot_config.session, id_chat, node.class_number)
 
             # переходим в нужное состояние
             cur_node = bot_config.graph.get_node_by_id(node_id)

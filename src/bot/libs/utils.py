@@ -143,7 +143,7 @@ class Utils:
         return None, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
-    def next_sheme(self, message, node_id):
+    def next_sheme(self, message, node_id = None):
         """Переход к следующему сценарию. 
         Если все сценарии пройдены, переходим к отправке заявки.
 
@@ -171,7 +171,7 @@ class Utils:
 
         # пропускаем вопросы, ответы на которые уже в БД
         new_start_node, is_node_changed = self.skip_non_empty_fields(new_start_node, id_chat)
-            
+
         if is_node_changed:
             # прошли все сценарии
             if new_start_node is None:
@@ -301,7 +301,9 @@ class Utils:
         
         _class = tbl_requests.get_class(bot_config.session, chat_id)
 
+        print(f'{_class=}')
         node = bot_config.graph.get_node_by_class_number(_class)
+        print(f'{node=}')
         request_fields['_class'] = node.class_name
 
         subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
