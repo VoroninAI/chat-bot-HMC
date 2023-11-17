@@ -55,6 +55,7 @@ def send_request_to_RK_module(id_user , chat_id):
 
     homedata = tbl_homedata.get_addresses(bot_config.session, request['city'], request['street'],
                                           request['building'], request['apartment'],
+                                          
                                           request['entrance'], request['floor'])
 
     declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
