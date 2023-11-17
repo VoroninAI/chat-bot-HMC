@@ -1,14 +1,23 @@
 from db.crud import *
 from ..config import bot_config
+from ..quick_commands import command_start
 from ..utils import utils
 from telebot import types 
+from ._class import start_after_verification_message_object
 
 
 def counters_verification_form(id_user, id_home, message, node):
+
     counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
+
     if len(counters_list) < 1 :
-        #TODO вызываем \start и выводим сообщение, что у пользователя нет счетчика
-        pass
+        message_text = 'По этому адресу отсутствуют счетчики. Переход в начало диалога.'
+        message.from_user.id = id_user
+        message.chat.id = id_user
+        command_start(message)
+
+        return
+    
     counters = {}
     for index, count_dict in enumerate(counters_list):
         counters[index] = 'Расположение: ' + str(count_dict['location']) + \
