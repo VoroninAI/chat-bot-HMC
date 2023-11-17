@@ -232,6 +232,7 @@ class Bot:
             
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user,
                                 message_text, message_id, message_time, id_chat, message)
+            return
 
         if cur_node.class_name == 'город':
             choose_address_verification_form(id_user, message, cur_node)
