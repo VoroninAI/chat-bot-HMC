@@ -1,14 +1,45 @@
 from db.crud import *
 from ..config import bot_config
+from ..quick_commands import command_start
 from ..utils import utils
 from telebot import types 
+from ._class import start_after_verification_message_object
 
 
 def counters_verification_form(id_user, id_home, message, node):
+
     counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
+
     if len(counters_list) < 1 :
-        #TODO вызываем \start и выводим сообщение, что у пользователя нет счетчика
-        pass
+        message_text = 'По этому адресу отсутствуют счетчики. Переход в начало диалога.'
+        # tbl_messages.add(bot_config.session,
+        #     id_chat = message.chat.id,
+        #     tg_id_message = message.message_id, 
+        #     message_text = message_text,
+        #     last_button_id = node.id,
+        #     time = utils.message_datatime(message))
+
+        # bot_config.bot.send_message(id_user, message_text)
+        message.from_user.id = id_user
+        message.chat.id = id_user
+        command_start(message)
+        # start_after_verification_message_object(message, message_text)
+        # command_start(message)
+        # tbl_messages.add(bot_config.session,
+        #                 id_chat = message.chat.id,
+        #                 tg_id_message = message.message_id, 
+        #                 message_text = '/start', 
+        #                 last_button_id = bot_config.start_node_id,
+        #                 time = utils.message_datatime(message))
+        
+        # start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
+
+        # buttons = utils.make_buttons(start_node)        
+
+        # utils.send_message(message.chat.id, '/start', buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+        return
+    
     counters = {}
     for index, count_dict in enumerate(counters_list):
         counters[index] = 'Расположение: ' + str(count_dict['location']) + \
