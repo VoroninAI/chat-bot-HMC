@@ -164,5 +164,10 @@ def rk_handler(r_type, r_data) -> None:
         print(f'Получен ответ от РК модуля (uuid = {ticket_uuid})')
         logger.debug(f'Получен ответ от РК модуля (uuid = {ticket_uuid})')
         ...
+    
+    response = {'tiket_id': 1,
+                'output' :{},
+                'msg': '',
+                'ret_status': 200}
 
     return response # ?
