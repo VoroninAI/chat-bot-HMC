@@ -123,7 +123,19 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
             else:
                 request_text += "Передать показания по " + type_counters + ".\n" +"Показания по "+ type_counters + "составляют: " + request_fields["count"]+ '.\n'
         else:
-            request_text += "Класс проблемы: " + request_fields['_class'] + ".\n"
+            request_text += "Класс проблемы: " + request_fields['_class'] + ".\n\n"
+    
+    if ('subclass' in request_fields and not request_fields['subclass'] is None) or \
+        ('text' in request_fields and not request_fields['text'] is None):
+        request_text += "Краткое описание проблемы: "
+
+        if 'subclass' in request_fields and not request_fields['subclass'] is None:
+            request_text += request_fields['subclass'] + ". "
+        
+        if 'text' in request_fields:
+            request_text += request_fields['text'] + "."
+        
+        request_text += '\n\n'
     
     request_text += 'Все поля заполнены верно?'
 
