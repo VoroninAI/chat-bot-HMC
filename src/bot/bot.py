@@ -189,6 +189,13 @@ class Bot:
                             last_button_id = cur_node.id,
                             time = message_time)
 
+        # если уже вводили описание заявки, то не запрашиваем его снова        
+        request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+        if cur_node.input_type == 'SUBCLASS' and 'text' in request_fields.keys():
+            utils.next_sheme(message, cur_node.id)
+            return
+
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
@@ -215,26 +222,14 @@ class Bot:
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
-        if cur_node.db_field_name in bot_config.fields_system_names.keys():  
-            is_node_changed = False
-            while not cur_node is None and \
-                  cur_node.db_field_name in bot_config.fields_system_names.keys() and\
-                  utils.is_field_in_db(id_chat, cur_node.db_field_name):
-                
-                cur_node = bot_config.graph.get_child_node(cur_node.id)
-                is_node_changed = True
+        cur_node, is_node_changed = utils.skip_non_empty_fields(cur_node, id_chat)
+        
+        if is_node_changed:                
+            # прошли все сценарии
+            if cur_node is None:
+                check_request_verification_form(id_user, id_chat, message)
+                return
             
-            class_cur = tbl_requests.get_class(bot_config.session, id_chat)
-            cur_dict_ner = tbl_requests.get_fields(bot_config.session, id_chat)
-            
-
-            if is_node_changed:
-                
-                # прошли все сценарии
-                if cur_node is None:
-                    check_request_verification_form(id_user, id_chat, message)
-                    return 
-                
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user,
                                 message_text, message_id, message_time, id_chat, message)
             return
@@ -394,12 +389,15 @@ class Bot:
                 self.message_handeler(call)
             return
 
-        id_chat = call.message.chat.id
+        id_chat = call.from_user.id
+        call.message.from_user.id = id_chat
+        call.message.chat.id = id_chat
 
         if call.data == 'class_yes':
             # получаем из БД класс для подтверждения
             node_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
-            tbl_requests.set_class(bot_config.session, id_chat, node_id)
+            node = bot_config.graph.get_node_by_id(node_id)
+            tbl_requests.set_class(bot_config.session, id_chat, node.class_number)
 
             # переходим в нужное состояние
             cur_node = bot_config.graph.get_node_by_id(node_id)

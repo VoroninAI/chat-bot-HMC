@@ -69,9 +69,9 @@ def choose_address_verification_answer(call):
     if call.data.startswith('do_choice_'):
         addres_number = call.data.split('_')[2]
 
-        if not addres_number:
-            # TODO: как может возникнуть такой вариант?
-            return
+        # if not addres_number:
+        #     # TODO: как может возникнуть такой вариант?
+        #     return
         
         message_text = f'вы выбрали адрес {int(addres_number) + 1}'
         node = bot_config.graph.get_node_by_class_number(5)
@@ -104,6 +104,8 @@ def choose_address_verification_answer(call):
         delete_address_verification_form(call)
 
     elif call.data == 'other_addr':
+        address_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
+        tbl_requests.clear_fields(bot_config.session, call.from_user.id, address_fields)
         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 

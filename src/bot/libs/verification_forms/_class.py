@@ -20,14 +20,15 @@ def class_verification_form(message: dict, node: Node) -> None:
         types.InlineKeyboardButton("Да", callback_data='class_yes'),
         types.InlineKeyboardButton("Нет", callback_data='class_no'))
     
+    message_text = f'Вы хотите сообщить о проблеме класса: {node.class_name}?'
     tbl_messages.add(bot_config.session,
                     id_chat = message.chat.id,
                     tg_id_message = message.message_id, 
-                    message_text = node.class_name,
+                    message_text = message_text,
                     last_button_id = node.id,
                     time = utils.message_datatime(message))
 
-    bot_config.bot.send_message(message.from_user.id, f'Вы хотите сообщить о проблеме класса: {node.class_name}?', reply_markup=markup)
+    bot_config.bot.send_message(message.from_user.id, message_text, reply_markup=markup)
 
 
 def start_after_verification(call, text):

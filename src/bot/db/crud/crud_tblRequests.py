@@ -180,6 +180,28 @@ class CRUD_tblRequests:
                 .filter(tblRequests.id_chat == id_chat) \
                 .filter(tblRequests.status == 'DEFINING') \
                 .update({'fields': request_fields})
-                
+
+
+    def clear_fields(self, session: Session, id_chat: int, fields: list):
+        request_fields = self.get_fields(session, id_chat)
+
+        if request_fields is None:
+            with session.begin() as db:
+                new_row = self.model(id_chat = id_chat, 
+                                    status  = 'DEFINING',
+                                    fields  = {})
+                db.add(new_row)
+            return
+        
+        for field in fields:
+            if field in request_fields.keys():
+                del request_fields[field]
+
+        with session.begin() as db:
+                db.query(self.model) \
+                .filter(tblRequests.id_chat == id_chat) \
+                .filter(tblRequests.status == 'DEFINING') \
+                .update({'fields': request_fields})
+
 
 tbl_requests = CRUD_tblRequests(tblRequests)

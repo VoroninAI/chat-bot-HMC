@@ -143,7 +143,7 @@ class Utils:
         return None, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
-    def next_sheme(self, message, node_id):
+    def next_sheme(self, message, node_id = None):
         """Переход к следующему сценарию. 
         Если все сценарии пройдены, переходим к отправке заявки.
 
@@ -160,38 +160,18 @@ class Utils:
         cur_sheme_in_graph += 1
         new_start_node = bot_config.graph.next_sheme(cur_sheme_in_graph)
         tbl_chats.set_stage(bot_config.session, id_chat, cur_sheme_in_graph)
-        
+        from .verification_forms.check_request import check_request_verification_form
 
-        # class_cur = tbl_requests.get_class(bot_config.session, id_chat)
-        # cur_dict_ner = tbl_requests.get_fields(bot_config.session, id_chat)
-        # if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
-        #     #идем выбирать счетчики
-        #     counters_verification_form(id_user, cur_dict_ner['id_homedata'], cur_node)
-        #     return
-        # if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
-        #     #идем за показаниями
-        #     node = bot_config.graph.get_node_by_name(node.class_name)
-        #     tbl_messages.add(bot_config.session,
-        #             id_chat=message.chat.id,
-        #             tg_id_message=message.message_id,
-        #             message_text=node.text,
-        #             last_button_id=node.id,
-        #             time=utils.message_datatime(message))
-
-        #     utils.send_message(id_chat, node.text, [])
-        #     return
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            from .verification_forms.check_request import check_request_verification_form
             check_request_verification_form(id_user, id_chat, message)
             # TODO: chat.stage = 0 in db
             return
 
-        print(f'{new_start_node.class_name=}')
         # пропускаем вопросы, ответы на которые уже в БД
         new_start_node, is_node_changed = self.skip_non_empty_fields(new_start_node, id_chat)
-            
+
         if is_node_changed:
             # прошли все сценарии
             if new_start_node is None:
@@ -237,12 +217,12 @@ class Utils:
 
         if node.db_field_name in bot_config.fields_system_names.keys() or \
            node.node_type == 'SKIP':  
-            
-            non_empty_field = not node is None and \
-                              node.db_field_name in bot_config.fields_system_names.keys() and\
-                              utils.is_field_in_db(id_chat, node.db_field_name)
 
-            while node.node_type == 'SKIP' or non_empty_field:                
+            while not node is None and \
+                 ((node.db_field_name in bot_config.fields_system_names.keys() and\
+                 utils.is_field_in_db(id_chat, node.db_field_name)) or \
+                 node.node_type == 'SKIP'):            
+                
                 node = bot_config.graph.get_child_node(node.id)
                 is_node_changed = True
 
@@ -269,7 +249,7 @@ class Utils:
             ner_dict[field] is None or \
             ner_dict[field] == '':
             return False
-        
+
         return True
 
 
@@ -291,21 +271,7 @@ class Utils:
 
         if ner_dict is None:
             return class_fields
-        
-        # if class_ == 5:
-        #     for i in  class_fields[:-3]:
-        #         if len(ner_dict[i]) < 1 or ner_dict[i] == None:
-        #             empty_fields.append(i)
 
-        #     if ner_dict['hot_water'] == None and \
-        #        ner_dict['cold_water'] == None and \
-        #        ner_dict['electricity'] == None:
-        #         empty_fields.append('hot_water')
-        #         empty_fields.append('cold_water')
-        #         empty_fields.append('electricity')
-            
-        #     return empty_fields
-        
         for i in class_fields:
             if len(ner_dict[i]) < 1 or ner_dict[i] == None:
                 empty_fields.append(i)
@@ -335,7 +301,9 @@ class Utils:
         
         _class = tbl_requests.get_class(bot_config.session, chat_id)
 
+        print(f'{_class=}')
         node = bot_config.graph.get_node_by_class_number(_class)
+        print(f'{node=}')
         request_fields['_class'] = node.class_name
 
         subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
