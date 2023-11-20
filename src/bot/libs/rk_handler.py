@@ -7,6 +7,7 @@ from .config import bot_config
 from .utils import utils
 from db.crud import *
 from .config import bot_config
+import datetime
 
 
 # -----
@@ -79,18 +80,19 @@ def send_request_to_RK_module(id_user , id_chat):
     response = cur_rk_handler(request_type, rk_request)
 
     if not is_response_correct(response, id_user, id_chat):
+        start_after_RK(id_chat, id_user)
         return
     
     data = response['output']
 
-    'Заявка успешно отправлена в управляющую компанию!' + \
-    'Номер заявки: ' + data['AppealNumber '] + '.\n'
-    # TODO: вывести сообщение пользователю, 
-    # закрыть сессию, перевести пользователя на старт   
+    tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'AppealNumber', data['AppealNumber'])
+    tbl_requests.close_requests(bot_config.session, id_chat, 'ACCEPTED')
+    
+    message_text = 'Заявка успешно отправлена в управляющую компанию!\n' + \
+                   'Номер заявки: ' + str(data['AppealNumber']) + '.\n'
 
-
-    #TODO поменять на CONFIRM после обновления миграции
-    tbl_requests.close_requests(bot_config.session, id_chat)
+    bot_config.bot.send_message(id_user, message_text)
+    start_after_RK(id_chat, id_user)
 
 
 def is_response_correct(response, id_user, id_chat):
@@ -107,20 +109,21 @@ def is_response_correct(response, id_user, id_chat):
         tbl_requests.close_requests(bot_config.session, id_chat, 'ERROR')
 
         bot_config.bot.send_message(id_user, message_text)
+        return False
+    return True
 
-        tbl_messages.add(bot_config.session,
+
+def start_after_RK(id_chat, id_user):
+    tbl_messages.add(bot_config.session,
                             id_chat = id_chat,
                             tg_id_message = 1, 
                             message_text = '/start', 
                             last_button_id = bot_config.start_node_id,
-                            time = time.now())
+                            time = datetime.datetime.now())
             
-        start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
-        buttons = utils.make_buttons(start_node)        
-        utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-    
-        return False
-    return True
+    start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
+    buttons = utils.make_buttons(start_node)        
+    utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
 def rk_handler(r_type, r_data) -> None:
@@ -208,8 +211,8 @@ def rk_handler(r_type, r_data) -> None:
 
 def cur_rk_handler(r_type, r_data):
     response = {'tiket_id': 1,
-            'output' :{},
+            'output' :{'AppealNumber':1456},
             'msg': '',
-            'ret_status': 400}
+            'ret_status': 200}
     
     return response

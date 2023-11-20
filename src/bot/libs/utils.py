@@ -285,6 +285,11 @@ class Utils:
         _class = tbl_requests.get_class(bot_config.session, chat_id)
 
         node = bot_config.graph.get_node_by_class_number(_class)
+
+        if node is None:
+            # TODO: обработка ситуации
+            ...
+
         request_fields['_class'] = node.class_name
 
         subclass = tbl_requests.get_subclass(bot_config.session, chat_id)
