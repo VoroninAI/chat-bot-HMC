@@ -76,18 +76,47 @@ def send_request_to_RK_module(id_user , chat_id):
             # TODO: возвращать на заполнение поля
             ...
 
-    request = rk_handler(request_type, rk_request)
-    print(request)
-    process_RK_request(request)
+    response = rk_handler(request_type, rk_request)
+    print(response)
+    process_RK_request(response)
 
     #TODO поменять на CONFIRM после обновления миграции
     tbl_requests.close_requests(bot_config.session, chat_id)
 
 
-def process_RK_request(request):
-    if request is None:
-        # TODO: обработка ответа от росквартала
+def check_RK_response(response):
+    if response is None or \
+       not 'ret_status' in response.keys() or \
+       response['ret_status'] != 200 or \
+       not 'output' in response.keys() or \:
+        'При отправке заявки в управляющую компанию возникла ошибка.\n' + 
+        'Информация об ошибке отправлена в РосКвартал.\n\n' + \
+        'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
+        # TODO: выавдить сообщение об ошибке, возвращать на старт
         ...
+        return
+
+
+def process_RK_request(response, r_type):
+    if response is None or \
+       not 'ret_status' in response.keys() or \
+       response['ret_status'] != 200 or \
+       not 'output' in response.keys() or \:
+        'При отправке заявки в управляющую компанию возникла ошибка.\n' + 
+        'Информация об ошибке отправлена в РосКвартал.\n\n' + \
+        'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
+        # TODO: выавдить сообщение об ошибке, возвращать на старт
+        ...
+        return
+
+    data = response['output']
+
+    if r_type == 'addAppeal':
+        'Заявка успешно отправлена в управляющую компанию!' + \
+        'Номер заявки: ' + data['AppealNumber '] + '.\n'
+        # TODO: вывести сообщение пользователю, 
+        # закрыть сессию, перевести пользователя на старт   
+
 
 
 def rk_handler(r_type, r_data) -> None:
@@ -171,3 +200,12 @@ def rk_handler(r_type, r_data) -> None:
                 'ret_status': 200}
 
     return response # ?
+
+
+def cur_rk_handler(r_type, r_data):
+    response = {'tiket_id': 1,
+            'output' :{},
+            'msg': '',
+            'ret_status': 200}
+    
+    return response
