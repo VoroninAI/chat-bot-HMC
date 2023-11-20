@@ -80,7 +80,10 @@ class CRUD_tblUsers:
                         .filter_by(id_user = id_user) \
                         .first()
             
-            return request
+            if request is None:
+                return None
+
+            return request.declarant_id
 
 
     def update_field(self, session: Session, id_user: int, field_name: str, content: str) -> None:
