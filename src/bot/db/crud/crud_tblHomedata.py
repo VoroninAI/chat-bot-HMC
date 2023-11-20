@@ -48,12 +48,12 @@ class CRUD_tblHomedata:
         with session.begin() as db:
             new_row = self.model(tag = tag, 
                                 id_user = id_user,
-                                city = city,
-                                street = street,
-                                building = building, 
-                                apartment = apartment,
-                                entrance = entrance,
-                                floor = floor)
+                                city = city.lower(),
+                                street = street.lower(),
+                                building = building.lower(), 
+                                apartment = apartment.lower(),
+                                entrance = entrance.lower(),
+                                floor = floor.lower())
             db.add(new_row)
 
 
