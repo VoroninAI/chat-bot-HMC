@@ -24,11 +24,11 @@ from .config import bot_config
 # TODO (Никита)
 
 
-def send_request_to_RK_module(id_user , chat_id):
+def send_request_to_RK_module(id_user , id_chat):
     print('send_request_to_RK_module')
     
     # обновление данных о пользователе в БД
-    request = utils.get_all_request_fields(chat_id)
+    request = utils.get_all_request_fields(id_chat)
     user_fields = ['first_name', 'last_name', 'middle_name', 'phone_number']
 
     for key in user_fields:
@@ -42,7 +42,7 @@ def send_request_to_RK_module(id_user , chat_id):
             tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
-    # message_history = utils.get_messages(chat_id)
+    # message_history = utils.get_messages(id_chat)
 
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
@@ -76,47 +76,51 @@ def send_request_to_RK_module(id_user , chat_id):
             # TODO: возвращать на заполнение поля
             ...
 
-    response = rk_handler(request_type, rk_request)
-    print(response)
-    process_RK_request(response)
+    response = cur_rk_handler(request_type, rk_request)
 
-    #TODO поменять на CONFIRM после обновления миграции
-    tbl_requests.close_requests(bot_config.session, chat_id)
-
-
-def check_RK_response(response):
-    if response is None or \
-       not 'ret_status' in response.keys() or \
-       response['ret_status'] != 200 or \
-       not 'output' in response.keys() or \:
-        'При отправке заявки в управляющую компанию возникла ошибка.\n' + 
-        'Информация об ошибке отправлена в РосКвартал.\n\n' + \
-        'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
-        # TODO: выавдить сообщение об ошибке, возвращать на старт
-        ...
+    if not is_response_correct(response, id_user, id_chat):
         return
-
-
-def process_RK_request(response, r_type):
-    if response is None or \
-       not 'ret_status' in response.keys() or \
-       response['ret_status'] != 200 or \
-       not 'output' in response.keys() or \:
-        'При отправке заявки в управляющую компанию возникла ошибка.\n' + 
-        'Информация об ошибке отправлена в РосКвартал.\n\n' + \
-        'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
-        # TODO: выавдить сообщение об ошибке, возвращать на старт
-        ...
-        return
-
+    
     data = response['output']
 
-    if r_type == 'addAppeal':
-        'Заявка успешно отправлена в управляющую компанию!' + \
-        'Номер заявки: ' + data['AppealNumber '] + '.\n'
-        # TODO: вывести сообщение пользователю, 
-        # закрыть сессию, перевести пользователя на старт   
+    'Заявка успешно отправлена в управляющую компанию!' + \
+    'Номер заявки: ' + data['AppealNumber '] + '.\n'
+    # TODO: вывести сообщение пользователю, 
+    # закрыть сессию, перевести пользователя на старт   
 
+
+    #TODO поменять на CONFIRM после обновления миграции
+    tbl_requests.close_requests(bot_config.session, id_chat)
+
+
+def is_response_correct(response, id_user, id_chat):
+    if response is None or \
+       not 'ret_status' in response.keys() or \
+       response['ret_status'] != 200 or \
+       not 'output' in response.keys() or \
+       response['output'] == {}:
+
+        message_text = 'При отправке заявки в управляющую компанию возникла ошибка.\n' + \
+                       'Информация об ошибке отправлена в РосКвартал.\n\n' + \
+                       'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
+
+        tbl_requests.close_requests(bot_config.session, id_chat, 'ERROR')
+
+        bot_config.bot.send_message(id_user, message_text)
+
+        tbl_messages.add(bot_config.session,
+                            id_chat = id_chat,
+                            tg_id_message = 1, 
+                            message_text = '/start', 
+                            last_button_id = bot_config.start_node_id,
+                            time = time.now())
+            
+        start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
+        buttons = utils.make_buttons(start_node)        
+        utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    
+        return False
+    return True
 
 
 def rk_handler(r_type, r_data) -> None:
@@ -206,6 +210,6 @@ def cur_rk_handler(r_type, r_data):
     response = {'tiket_id': 1,
             'output' :{},
             'msg': '',
-            'ret_status': 200}
+            'ret_status': 400}
     
     return response
