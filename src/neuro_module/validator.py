@@ -274,4 +274,4 @@ def parse_fio(fio_string):
 
 # obj = DataValidator()
 # print(obj.extract_all_entities('Меня зовут Ивано Иванович Иванов, я живу на Горького, дом 2, квартира 5'))
-
+# print(type(obj.extract_all_entities('Меня зовут Ивано Иванович Иванов, я живу на Горького, дом 2, квартира 5')))
