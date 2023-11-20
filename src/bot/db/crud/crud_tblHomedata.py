@@ -65,7 +65,7 @@ class CRUD_tblHomedata:
             address_list = []
             for address in addresses:
                 address_dict = {
-                    'home_id': address.id_homedata,
+                    'id_homedata': address.id_homedata,
                     'city': address.city,
                     'street': address.street,
                     'building': address.building,
@@ -97,7 +97,7 @@ class CRUD_tblHomedata:
                 return None
 
             address_dict = {
-                'id_house': address.id_house,
+                'id_homedata': address.id_homedata,
                 'id_premise': address.id_premise,
                 'is_residential': address.is_residential,
                 'id_homedata': address.id_homedata,
