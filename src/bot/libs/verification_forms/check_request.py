@@ -68,7 +68,6 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
     request_text += 'Заявитель: '
     name_full = ''
 
-    #собираем фио
     if "last_name" in request_fields:
         name_full += request_fields["last_name"].capitalize() + ' '
 
@@ -80,7 +79,6 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
 
     request_text += name_full + '.\n\n'
 
-    #собираем адрес
     address_full = 'Адрес: '
     if "city" in request_fields:
         address_full += "г. " + request_fields["city"].capitalize() + ', '
@@ -119,9 +117,14 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
                 type_counters = 'электричеству'
 
             if 'location' in request_fields and 'location' != '':
-                request_text += "Передать показания по " + type_counters + ".\nРасположение счетчика " + request_fields['location'] + ".\nПоказания по "+ type_counters + "составляют: " + request_fields["count"]+ '.\n'
+                request_text += "Передать показания по " + type_counters + \
+                                ".\nРасположение счетчика " + request_fields['location'] + \
+                                ".\nПоказания по "+ type_counters + \
+                                "составляют: " + request_fields["count"]+ '.\n'
             else:
-                request_text += "Передать показания по " + type_counters + ".\n" +"Показания по "+ type_counters + "составляют: " + request_fields["count"]+ '.\n'
+                request_text += "Передать показания по " + type_counters + \
+                                ".\nПоказания по "+ type_counters + \
+                                "составляют: " + request_fields["count"]+ '.\n'
         else:
             request_text += "Класс проблемы: " + request_fields['_class'] + ".\n\n"
     
@@ -132,8 +135,8 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
         if 'subclass' in request_fields and not request_fields['subclass'] is None:
             request_text += request_fields['subclass'] + ". "
         
-        if 'text' in request_fields:
-            request_text += request_fields['text'] + "."
+        if 'keywords' in request_fields:
+            request_text += request_fields['keywords'] + "."
         
         request_text += '\n\n'
     
