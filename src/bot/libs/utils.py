@@ -61,8 +61,6 @@ class Utils:
         Returns:
             datetime: дата и время сообщения в типе datetime
         """
-        print('message_datatime')
-        # dt = datetime.fromtimestamp(message.date)
         dt = datetime.fromtimestamp(message.date)
         return dt
     
@@ -79,7 +77,6 @@ class Utils:
         Returns:
             list[str]: список названий кнопок
         """
-        print('make_buttons')
         buttons = []
         
         if node.buttons is None:
@@ -209,7 +206,6 @@ class Utils:
 
     def skip_non_empty_fields(self, node, id_chat):
         print('skip_non_empty_fields')
-        print(node)
         if node is None:
             return node, False
 
@@ -301,9 +297,7 @@ class Utils:
         
         _class = tbl_requests.get_class(bot_config.session, chat_id)
 
-        print(f'{_class=}')
         node = bot_config.graph.get_node_by_class_number(_class)
-        print(f'{node=}')
         request_fields['_class'] = node.class_name
 
         subclass = tbl_requests.get_subclass(bot_config.session, chat_id)

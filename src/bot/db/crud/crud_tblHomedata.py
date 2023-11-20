@@ -33,7 +33,7 @@ class CRUD_tblHomedata:
                   .first()
         return q is not None
 
-    
+
     def add(self, 
             session: Session,
             tag: str,
@@ -75,6 +75,40 @@ class CRUD_tblHomedata:
                 }
                 address_list.append(address_dict)
             return address_list
+    
+
+    def get_addresses(self, session: Session, street: str, building: str, apartment: str, city: str = None) -> list:
+        with session.begin() as db:
+            if city is None:
+                address = db.query(tblHomedata) \
+                    .filter_by(street=street, 
+                            building=building,
+                            apartment=apartment) \
+                    .first()
+            else:
+                address = db.query(tblHomedata) \
+                    .filter_by(street=street, 
+                            building=building,
+                            apartment=apartment,
+                            city=city) \
+                    .first()
+            
+            if address is None:
+                return None
+
+            address_dict = {
+                'id_house': address.id_house,
+                'id_premise': address.id_premise,
+                'is_residential': address.is_residential,
+                'id_homedata': address.id_homedata,
+                'city': address.city,
+                'street': address.street,
+                'building': address.building,
+                'apartment': address.apartment,
+                'entrance': address.entrance,
+                'floor': address.floor
+            }
+            return address_dict
 
 
     def delete_address_by_id(self, session: Session, id_homedata: int) -> bool:

@@ -62,69 +62,70 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
 
         utils.send_message(message.chat.id, node.text, [])
         return
+
     request_fields = utils.get_all_request_fields(chat_id)
-    request_text = 'Пожалуйста, проверьте, все ли поля заявления заполнены верно:\n'
+    request_text = 'Пожалуйста, проверьте, все ли поля заявления заполнены верно:\n\n'
     request_text += 'Заявитель: '
     name_full = ''
 
     #собираем фио
     if "last_name" in request_fields:
         name_full += request_fields["last_name"].capitalize() + ' '
+
     if "first_name" in request_fields:
         name_full += request_fields["first_name"].capitalize() + ' '
+
     if "first_name" in request_fields:
         name_full += request_fields["middle_name"].capitalize() + ' '
-    request_text += name_full + '.\n'
+
+    request_text += name_full + '.\n\n'
 
     #собираем адрес
-    print(request_fields)
-    address_full = 'Проживает по адресу: '
+    address_full = 'Адрес: '
     if "city" in request_fields:
-        address_full += "г. " + request_fields["city"] + ', '
+        address_full += "г. " + request_fields["city"].capitalize() + ', '
+
     if "street" in request_fields:
-        address_full += "ул. " + request_fields["street"] + ', '
+        address_full += request_fields["street"].capitalize() + ', '
+
     if "building" in request_fields:
         address_full += "д. " + request_fields["building"] + ', '
+
     if "apartment" in request_fields:
-        address_full += "кв. "+ request_fields["apartment"] + ', '
+        address_full += "кв. " + request_fields["apartment"] + ', '
+
     if "entrance" in request_fields:
-        address_full += "пд. "+request_fields["entrance"] + ', '
+        address_full += "пд. " + request_fields["entrance"] + ', '
+
     if "floor" in request_fields:
-        address_full += "эт. "+ request_fields["floor"]
-    request_text += address_full + '.\n'
+        address_full += "эт. " + request_fields["floor"]
+
+    request_text += address_full + '.\n\n'
 
     if 'phone_number' in request_fields:
-        request_text += "Ваш номер телефона: " + request_fields['phone_number'] +".\n"
+        request_text += "Номер телефона: " + request_fields['phone_number'] +".\n\n"
+
     if '_class' in request_fields:
         if request_fields['_class'] == 'Передача показаний':
             type_counters = ''
+
             if request_fields['counter_type'] == 'COLD_WATER':
                 type_counters = 'холодной воде'
+
             if request_fields['counter_type'] == 'HOT_WATER':
                 type_counters = 'горячей воде'
+
             if request_fields['counter_type'] == 'ELECTRICITY':
                 type_counters = 'электричеству'
-            if 'location' in request_fields and 'location' != '':
 
-                request_text += "Вы хотите передать показания по " + type_counters + ".\nСчетчик расположен на " + request_fields['location'] + ".\nПоказания по "+ type_counters + "составляют: " + request_fields["count"]+ '.\n'
+            if 'location' in request_fields and 'location' != '':
+                request_text += "Передать показания по " + type_counters + ".\nРасположение счетчика " + request_fields['location'] + ".\nПоказания по "+ type_counters + "составляют: " + request_fields["count"]+ '.\n'
             else:
-                request_text += "Вы хотите передать показания по " + type_counters + ".\n" +"Показания по "+ type_counters + "составляют: " + request_fields["count"]+ '.\n'
+                request_text += "Передать показания по " + type_counters + ".\n" +"Показания по "+ type_counters + "составляют: " + request_fields["count"]+ '.\n'
         else:
             request_text += "Класс проблемы: " + request_fields['_class'] + ".\n"
-
-
-
-    # request_fields = utils.get_all_request_fields(chat_id)
-
-    # for field in request_fields.keys():
-    #     if field in bot_config.fields_users_names.keys() and \
-    #         not request_fields[field] is None:
-
-    #         request_text += bot_config.fields_users_names[field]
-    #         field_text = str(request_fields[field])
-    #         request_text += ': ' + field_text + '\n'
     
-    request_text += 'Поля заполнены верно?'
+    request_text += 'Все поля заполнены верно?'
 
     markup = types.InlineKeyboardMarkup()
     markup.add(
