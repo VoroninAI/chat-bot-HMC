@@ -107,32 +107,38 @@ class RK_Pipeline:
             form_data = json.loads(data)
         except json.decoder.JSONDecodeError as e:
             msg = "Не удалось привести структуру запроса к формату словаря."
+            self.log.error(msg)
             return False, msg, None
 
         #
         required_fields = set(['ticket_id', 'request_type', 'request_data'])
-        if required_fields.difference(form_data.keys()) > 0:
+        if len(required_fields.difference(form_data.keys())) > 0:
             msg = "Отсутсвуют обязательные поля."
+            self.log.error(msg)
             return False, msg, None
         
         #
         if not self.is_valid_uuid(form_data['ticket_id']):
             msg = "Плохое значение идентификатора запроса"
+            self.log.error(msg)
             return -1, msg, None
         
         #
         if type(form_data['request_type']) is not str:
             msg = "Неверный тип поля 'request_type' в запросе."
+            self.log.error(msg)
             return False, msg, None
 
         #
         if form_data['request_type'] not in self.request_types:
             msg = "Несуществующий типа запроса."
+            self.log.error(msg)
             return False, msg, None
 
         #
         if type(form_data['request_data']) is not dict:
             msg = "Неверный тип поля 'request_data' в запросе."
+            self.log.error(msg)
             return False, msg, None
 
         #
@@ -143,8 +149,10 @@ class RK_Pipeline:
         try:
             request_data, cls = self.load_data(data=request['request_data'], 
                                           load_type=request['request_type'])
-        except ValidationError:
+        except ValidationError as e:
+            # raise
             status_code, msg = -1, 'Ошибка в формате тела запроса'
+            self.log.error(e)
 
         return status_code, msg, request_data, cls
 
@@ -217,7 +225,7 @@ class RK_Pipeline:
             self.log.info('Запрос валиден.')
         
             # Отправка запроса через API
-            status_code, output_body, msg = self.sender.send(loaded_data, loaded_data['request_type'])
+            status_code, output_body, msg = self.sender.send(loaded_data, parent.PREFIX)
 
             # ! тело запроса в Rabbitmq
             match status_code:
@@ -251,6 +259,7 @@ class RK_Pipeline:
 
         # Отправка результата обработки 
         # запроса в очередь
+        self.log.info('Отправляю ответ в rabbitmq')
         ret_value, msg = self.rabbitmq.set_result(json.dumps(response))
         if ret_value < 0:
             self.log.error('Не удалось записать результат в RabbitMQ-очередь: ', msg)
@@ -258,6 +267,7 @@ class RK_Pipeline:
     
         # Отправка подтверждения 
         # успешной обраотки запроса в RabbitMQ
+        self.log.info('Подтверждаю отправку в rabbitmq')
         ret_value, msg = self.rabbitmq.acknowledge(ch, method, 'ack')
         if ret_value < 0:
             self.log.error('Не удалось отправить ack в RabbitMQ-очередь: ', msg)
@@ -291,5 +301,6 @@ if __name__ == "__main__":
         pipeline = RK_Pipeline(handler)
         pipeline.run()
     except Exception as e:
+        raise
         handler.log.critical('Критическая ошибка при работе модуля РК')
         handler.log.critical(str(e))

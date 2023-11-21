@@ -68,6 +68,24 @@ class Entities:
                 output.data[Entities.correspondance[key]]
                 # print(blob)
             # else:
+           
+
+            if key == 'B-APT' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+                # ner['B-APT'] = ner['B-APT'].replace(' ', '')
+            if key == 'B-ENT' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+                # ner['B-ENT'] = ner['B-ENT'].replace(' ', '')
+            if key == 'B-LVL' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+                # ner['B-LVL'] = ner['B-LVL'].replace(' ', '')
+            if key == 'B-HSE' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+
             output.data[Entities.correspondance[key]] = ' '.join(ner[key])
         print(output)
         return output        
@@ -105,6 +123,22 @@ class Validator:
         
 
     def extract_all_entities(self, text: str) -> Entities:
+        Entities.data : dict = {
+            'apartment': '',
+            'building': '',
+            'street': '',
+            'entrance': '',
+            'phone_number': '',
+            'floor': '',
+            'fullname': '',
+            'first_name': '',
+            'last_name': '',
+            'middle_name': '',
+            'keywords': '',
+            'hot_water': '',
+            'cold_water': '',
+            'electricity': ''
+        }
         # extract and save entities with ner model
         bio_entities = self.extract_bio_entities(text)
         output = Entities.from_ner(bio_entities)
