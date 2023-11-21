@@ -22,7 +22,13 @@ class Sender(LoggingHandler):
     def send(self, data: dict, prefix: str) -> tuple[Status, dict, str]:
         msg = ''
         try:
-            response = requests.post('https://beta-ads-dispatch-web.roskvartal.ru/publicApi/petrsu/chatbot/'+prefix, headers=self.headers, data=json.dumps(data))
+            response = requests.post(
+                'https://beta-ads-dispatch-web.roskvartal.ru/publicApi/petrsu/chatbot/'+prefix, 
+                headers=self.headers, 
+                data=json.dumps(dict(data)))
+            
+            print(response.json())
+            
             status_code = Status(response.status_code)
             response = response.json()
         except Exception as e:
