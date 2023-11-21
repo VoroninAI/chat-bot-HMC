@@ -438,8 +438,6 @@ class Bot:
         """
         print('cancel_verification_form')
         id_user = message.from_user.id
-        text = 'Диалог завершен'
-        utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
         markup = types.InlineKeyboardMarkup()
         markup.add(
