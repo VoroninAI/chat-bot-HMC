@@ -1,3 +1,134 @@
+from .config import bot_config
+from .utils import utils
+from db.crud import *
+from .config import bot_config
+import datetime
+from .rk_handler import cur_rk_handler
 
 
+def send_request_to_RK_module(id_user , id_chat):
+    print('send_request_to_RK_module')
+    try:
+        # обновление данных о пользователе в БД
+        request = utils.get_all_request_fields(id_chat)
+        user_fields = ['first_name', 'last_name', 'middle_name', 'phone_number']
+
+        for key in user_fields:
+            if key in request.keys():
+                tbl_users.update_field(bot_config.session, id_user, key, request[key])
+        
+        home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
+
+        for key in home_fields:
+            if key in request.keys():
+                tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
+        
+        # TODO: добавить историю сообщений в словарь
+        # message_history = utils.get_messages(id_chat)
+
+    except Exception as e:
+        print(f'Ошибка обновлении данных пользователя в БД перед отправкой в RK модуль: {e}')
+        start_after_RK(id_chat, id_user)
+        return
+
+    try:
+        text = 'Отправка заявки в RK модуль'
+        utils.send_message(id_user, text, [])
+        
+        request_type = 'addAppeal'
+
+        if request['_class'] == 5:
+            request_type = 'addMeteringDevicesRecord'
+
+        homedata = tbl_homedata.get_addresses(bot_config.session, request['city'], request['street'],
+                                            request['building'], request['apartment'],
+                                            request['entrance'], request['floor'])
+
+        declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
+
+        rk_request = {
+            'HouseId' : int(homedata['id_house']),
+            'PremiseId' : int(homedata['id_premise']),
+            'IsResidental' : homedata['is_residential'],
+            'DeclarantId' : int(declarant_id),
+            'PhoneNumber' : request['phone_number'],
+            'Description' : '', # TODO: записать историю сообщений.
+
+            'AiDescription' : '',
+            'AppealWorkGroupName' : request['_class'],
+            'AppealWorkName' : request['subclass'],
+        }
+
+        for key, value in rk_request.items():
+            if value is None:
+                # TODO: возвращать на заполнение поля
+                ...
+    except Exception as e:
+        print(f'Ошибка при сборке заявки для RK модуля: {e}')
+        start_after_RK(id_chat, id_user)
+        return
+
+    try:
+        response = cur_rk_handler(request_type, rk_request)
+    except Exception as e:
+        print(f'Ошибка при отправке заявки в RK модуль: {e}')
+        start_after_RK(id_chat, id_user)
+        return
+
+    try:
+        if not is_response_correct(response, id_user, id_chat):
+            start_after_RK(id_chat, id_user)
+            return
+        
+        data = response['output']
+
+        tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'AppealNumber', data['AppealNumber'])
+        tbl_requests.close_requests(bot_config.session, id_chat, 'ACCEPTED')
+        
+        message_text = 'Заявка успешно отправлена в управляющую компанию!\n' + \
+                    'Номер заявки: ' + str(data['AppealNumber']) + '.\n'
+
+        bot_config.bot.send_message(id_user, message_text)
+        start_after_RK(id_chat, id_user)
+    
+    except Exception as e:
+        print(f'Ошибка при обработке ответа от RK модуля: {e}')
+        start_after_RK(id_chat, id_user)
+        return
+
+
+def add_user_RK_module(id_user , id_chat):
+    tbl_users.get_phone_number(bot_config.session, id_user)
+    
+
+
+def is_response_correct(response, id_user, id_chat):
+    if response is None or \
+       not 'ret_status' in response.keys() or \
+       response['ret_status'] != 200 or \
+       not 'output' in response.keys() or \
+       response['output'] == {}:
+
+        message_text = 'При отправке заявки в управляющую компанию возникла ошибка.\n' + \
+                       'Информация об ошибке отправлена в РосКвартал.\n\n' + \
+                       'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
+
+        tbl_requests.close_requests(bot_config.session, id_chat, 'ERROR')
+
+        bot_config.bot.send_message(id_user, message_text)
+        return False
+    return True
+
+
+def start_after_RK(id_chat, id_user):
+    tbl_messages.add(bot_config.session,
+                            id_chat = id_chat,
+                            tg_id_message = 1, 
+                            message_text = '/start', 
+                            last_button_id = bot_config.start_node_id,
+                            time = datetime.datetime.now())
+            
+    start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
+    buttons = utils.make_buttons(start_node)        
+    utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
