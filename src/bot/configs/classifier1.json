@@ -1,0 +1,383 @@
+{
+    "start":{
+        "text" : "Здравствуйте! Это ЖКХ бот, здесь вы можете\n\n❓ отправить заявку о проблеме в управляющую компанию\n❓ передать показания счетчиков\n\nДля этого выберете напишите вашу проблему или выберите тип проблемы через кнопки",
+        "node_type" : "INTERMEDIAT",
+        "input_type" : "BUTTOM",
+        "buttons" : {
+            "Отправить заявку о проблеме":{
+                "text" : "Выберете тип проблемы",
+                "input_type" : "BUTTOMS",    
+                "node_type" : "INTERMEDIAT",
+                "buttons":{
+                    "Благоустройство":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",    
+                        "node_type" : "INTERMEDIAT",  
+                        "class_number": 0, 
+                        "buttons":{
+                            "Вывоз отходов" :
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Озеленение/покос растительности":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Уборка":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Сантехника":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 3,
+                        "buttons":{
+                            "Засор":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "ХВС/ГВС":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Отопление (сантехника)":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Течь":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Водоснабжение и теплоснабжение":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 4,
+                        "buttons":{
+                            "Демонтаж ":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Замена ":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Установка ":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Прочистка ":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Диагностика неисправностей":{
+                        "text" : "Опишите вашу проблему:",
+                        "input_type" : "SUBCLASS",
+                        "node_type" : "END",
+                        "class_number": 7,
+                        "buttons":[]
+                    },
+                    "Электрика":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 2,
+                        "buttons":{
+                            "Замена (электрика)":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Демонтаж (электрика)":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Сборка (электрика)":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Элекстроснабжение. Монтажные работы":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 8,
+                        "buttons":{
+                            "Сверление отверстий":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Установка (элекстроснабжение)":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Прокладка кабеля":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Отключение стояка ХВС, ГВС, отопления":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 9,
+                        "buttons":{
+                            "ГВС":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "ХВС":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Отопление":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Строистельство":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 10,
+                        "buttons":{
+                            "Двери":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Стены":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Подъезд":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Подвал":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Кровля":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 11,
+                        "buttons":{
+                            "Повреждение водостока":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Протечка кровли":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Ремонт элементов кровли":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    },
+                    "Разное":{
+                        "text" : "Выберете тип проблемы",
+                        "input_type" : "BUTTOMS",
+                        "node_type" : "INTERMEDIAT",
+                        "class_number": 1,
+                        "buttons":{
+                            "Газ":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Дератизация":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }, 
+                            "Домофон":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            }, 
+                            "Завоз материалов":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            },
+                            "Лифт":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "ENTRANCE"
+                            },
+                            "Другое":
+                            {
+                                "text" : "Опишите вашу проблему:",
+                                "buttons" : [],
+                                "node_type" : "END",
+                                "input_type" : "SUBCLASS"
+                            }
+                        }
+                    }
+                }
+            },
+            "Передача показаний":{
+                "text" : "Введите показания:",
+                "class_number": 5, 
+                "buttons" : [],
+                "node_type" : "END",
+                "input_type" : "SCORE",
+                "db_field_name":"count"
+            }
+        }
+    }
+}

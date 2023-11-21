@@ -33,8 +33,8 @@ class BotConfig():
 
         self.start_node_id = 0
         self.graph = Graph()
-        self.graph.make_graph_by_configs(["configs/classifier.json", 
-                                          "configs/personal_data.json"])
+        self.graph.make_graph_by_configs(["configs/classifier1.json", 
+                                          "configs/personal_data1.json"])
 
         with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)

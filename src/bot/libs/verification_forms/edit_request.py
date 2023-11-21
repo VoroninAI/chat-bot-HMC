@@ -2,6 +2,7 @@ from ..config import bot_config
 from ..utils import utils
 from telebot import types
 from db.crud import *
+from .counters import counters_verification_form
 import re
 
 
@@ -22,7 +23,8 @@ def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
 
     for field in request_fields:
         if field in bot_config.fields_users_names.keys() and \
-            not request_fields[field] is None:
+            not request_fields[field] is None and \
+            field != '_class' and field != 'subclass':
 
             markup.add(
                 types.InlineKeyboardButton(bot_config.fields_users_names[field], 
@@ -40,7 +42,17 @@ def edit_request_field_verification_answer(call) -> None:
     field = re.sub('edit_field_', '', call.data)
 
     if field in ['counter_type', 'counter_place']:
-        # TODO: выбор счетчика
+        id_chat = call.message.chat.id
+        request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+        message = call.message
+        message.from_user.id = id_chat
+        message.chat.id = id_chat
+
+        if 'id_homedata' in request_fields.keys():
+            counters_verification_form(id_chat, request_fields['id_homedata'], message)
+        else:
+            from .choose_address import choose_address_verification_form
+            choose_address_verification_form(id_chat, message)
         return
 
     node_name = bot_config.fields_system_names[field]

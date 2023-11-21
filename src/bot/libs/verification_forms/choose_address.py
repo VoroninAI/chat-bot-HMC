@@ -6,13 +6,14 @@ from .counters import counters_verification_form
 from .check_request import check_request_verification_form
 
 
-def choose_address_verification_form(id_user, message, node):
+def choose_address_verification_form(id_user, message, node = None):
     """Получение адреса по id пользователя. 
     ID отправляется в базу, для него извлекаются все адреса проживания.
     Затем отправляется сообщение в чат бота со списком адресов.
     Args:
         id_user (int): id пользователя
     """
+    print('choose_address_verification_form')
     address = address_search(message.chat.id)
 
     if not address is None:
@@ -20,7 +21,6 @@ def choose_address_verification_form(id_user, message, node):
         return
 
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
-
     message_time = utils.message_datatime(message)
 
     if len(list_of_address_for_user) < 1:
@@ -51,12 +51,12 @@ def choose_address_verification_form(id_user, message, node):
     markup.add(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
     markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
     
-    tbl_messages.add(bot_config.session,
-                    id_chat = message.chat.id,
-                    tg_id_message = message.message_id, 
-                    message_text = message_text,
-                    last_button_id = node.id,
-                    time = message_time)
+    # tbl_messages.add(bot_config.session,
+    #                 id_chat = message.chat.id,
+    #                 tg_id_message = message.message_id, 
+    #                 message_text = message_text,
+    #                 last_button_id = node.id,
+    #                 time = message_time)
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 

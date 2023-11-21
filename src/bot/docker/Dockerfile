@@ -1,5 +1,6 @@
-FROM python:latest
+FROM python:3.11.6
 WORKDIR /app
-COPY . . 
 
-RUN pip install -r requirements.txt
+COPY ./docker/requirements.txt /tmp/requirements.txt
+
+RUN pip install -r /tmp/requirements.txt
