@@ -1,6 +1,7 @@
 import pika
 from pathlib import Path
 from typing import Union
+from pika.exceptions import AMQPHeartbeatTimeout
 import json
 import time
 
@@ -44,7 +45,7 @@ class Pipeline(LoggingHandler):
     
     def extract_ner(self, text: str):
         # DATA EXAMPLE: "Протекла труба по адресу Ленина 23, квартира 7."
-        result = self.validator.extract_bio_entities(text)
+        result = self.validator.extract_all_entities(text).data
         return result
 
     def call_timeout(self, secnds=None) -> None:
@@ -235,6 +236,11 @@ class Pipeline(LoggingHandler):
             try:
                 self.rabbitmq.channel.start_consuming()
             except ConnectionError as e:
+                self.log.error(str(e))
+                self.log.info('Закрытие соединения с RabbitMQ')
+                self.rabbitmq.disconnect()
+                self.call_timeout()
+            except AMQPHeartbeatTimeout as e:
                 self.log.error(str(e))
                 self.log.info('Закрытие соединения с RabbitMQ')
                 self.rabbitmq.disconnect()
