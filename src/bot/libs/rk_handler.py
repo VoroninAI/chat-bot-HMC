@@ -95,6 +95,12 @@ def send_request_to_RK_module(id_user , id_chat):
     start_after_RK(id_chat, id_user)
 
 
+def add_user_RK_module(id_user , id_chat):
+    tbl_users.get_phone_number(bot_config.session, id_user)
+
+    
+
+
 def is_response_correct(response, id_user, id_chat):
     if response is None or \
        not 'ret_status' in response.keys() or \
