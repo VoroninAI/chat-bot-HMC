@@ -15,14 +15,14 @@ class Bot:
         @bot_config.bot.message_handler(commands=['help'])
         def command_help_handle(message: dict) -> None:
             command_help(message)
-        
-        @bot_config.bot.message_handler(content_types=['text'])
-        def text_message_handeler(message: dict) -> None:
-            self.message_handeler(message)
 
         @bot_config.bot.message_handler(commands=['cancel'])
         def cancel_handle(message: dict) -> None:
-            cancel_verification_form(message)
+            self.cancel_verification_form(message)
+
+        @bot_config.bot.message_handler(content_types=['text'])
+        def text_message_handeler(message: dict) -> None:
+            self.message_handeler(message)
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('do_choice_') \
                                                or call.data == 'other_addr' or call.data == 'del_addr')
@@ -35,7 +35,7 @@ class Bot:
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['cancel_yes','cancel_no'])
         def cancel_verification_answer_handler(call) -> None:
-            cancel_verification_answer(call)
+            self.cancel_verification_answer(call)
         
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
         def class_verification_answer_handler(call) -> None:
@@ -410,6 +410,57 @@ class Bot:
         if call.data == 'class_no':
             text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
             start_after_verification(call, text)
+
+
+    def cancel_verification_form(self, message) -> None:
+        """Вывод формы для подтверждения завершения диалога
+
+        Args:
+            message (dict): объект сообщения, полученный из телеграмма
+        """
+        print('cancel_verification_form')
+        id_user = message.from_user.id
+        text = 'Диалог завершен'
+        utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+        markup = types.InlineKeyboardMarkup()
+        markup.add(
+            types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
+            types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
+        
+        bot_config.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
+        return bot_config.bot.register_next_step_handler(message, self.cancel_verification_answer)
+
+
+    def cancel_verification_answer(self, call):
+        """Обработка ответа на форму подтверждения завершения диалога
+
+        Args:
+            call (dict): объект сообщения, полученный из телеграмма
+        """
+        print('cancel_verification_answer')
+        if not hasattr(call, 'data'):
+            if call.text == '/start':
+                command_start(call)
+            else:
+                self.message_handeler(call)
+            return
+
+        if call.data == 'cancel_yes':
+            text = 'Диалог завершен. Начало нового диалога'
+            #TODO: добавить завершение заявки
+            tbl_requests.close_requests(bot_config.session, call.message.chat.id)
+            call.message.from_user.id = call.message.chat.id
+            command_start(call.message)
+            return
+
+        if call.data == 'cancel_no':
+            last_button_id = tbl_messages.get_last_button_id(bot_config.session, call.message.chat.id)
+            cur_node = bot_config.graph.get_node_by_id(last_button_id)
+            buttons = utils.make_buttons(cur_node)
+            text = 'продолжается заполнение заявки. ' + cur_node.text
+            utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+            return
 
 
 bot = Bot()
