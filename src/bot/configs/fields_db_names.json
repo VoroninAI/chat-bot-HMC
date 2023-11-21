@@ -1,6 +1,6 @@
 {
     "user_names":{
-        "counter_type" : "Тип счетчика",
+        "counter_type" : "Счетчик",
         "counter_place" : "Расположение счетчика",
         "count" : "Показания",
         "city" : "Город",

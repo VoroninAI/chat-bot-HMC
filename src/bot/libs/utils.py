@@ -1,6 +1,7 @@
 from datetime import datetime
 import re
 from telebot import types
+import telebot
 from libs.config import Buttons, bot_config
 from .graph import Node
 from db.crud import *
@@ -35,18 +36,22 @@ class Utils:
         # выводим кнопку "полный список", если она не была нажата 
         # и количество кнопок больше допустимого
         if cur_cnt_buttons_on_kb != bot_config.INF and \
-            cur_cnt_buttons_on_kb < len(buttons):
+            cur_cnt_buttons_on_kb < len(buttons) - 1:
 
             # выводим только часть кнопок
             buttons = buttons[:cur_cnt_buttons_on_kb]
             # добавляем кнопку "полный список"
             buttons.append(Buttons.full_list_button.value)
 
-        if add_return_buttun:
-            buttons.append(Buttons.return_button.value)
+        # if add_return_buttun:
+        #     buttons.append(Buttons.return_button.value)
 
-        markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-        markup.add(*buttons)
+        if buttons == []:
+            markup = telebot.types.ReplyKeyboardRemove()
+        
+        else:
+            markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+            markup.add(*buttons)
 
         bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 
@@ -172,7 +177,7 @@ class Utils:
         if is_node_changed:
             # прошли все сценарии
             if new_start_node is None:
-                check_request_verification_form(id_user, id_chat)
+                check_request_verification_form(id_user, id_chat, message)
                 return
 
         if new_start_node.class_name == 'город':
