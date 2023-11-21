@@ -56,7 +56,7 @@ class CRUD_tblMessages:
 
             current_time = datetime.now()
             time_difference = current_time - last_message.time
-            print(time_difference.total_seconds())
+
             if time_difference.total_seconds() <= 1200:  # 20 minutes in seconds
                 return True
             else:

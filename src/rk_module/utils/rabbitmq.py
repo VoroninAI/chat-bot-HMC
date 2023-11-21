@@ -135,8 +135,8 @@ class RabbitMQ:
         #
         ret_status, msg = 0, ""
         ack_type = {
-            'ack': channel.basic_ack,
-            'nack': channel.basic_nack,
+            'ack': self.channel.basic_ack,
+            'nack': self.channel.basic_nack,
             'reject': channel.basic_reject
         }
         
