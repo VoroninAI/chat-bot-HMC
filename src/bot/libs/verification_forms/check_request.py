@@ -41,18 +41,25 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
     """
     print('check_request_verification_form')
 
-    class_cur = tbl_requests.get_class(bot_config.session, chat_id)
-    cur_dict_ner = tbl_requests.get_fields(bot_config.session, chat_id)
+    _class = tbl_requests.get_class(bot_config.session, chat_id)
+    request_fields = tbl_requests.get_fields(bot_config.session, chat_id)
 
     # не выбран счетчик, переход на выбор счетчиков
-    if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
+    if _class  == 5 and 'counter_type' not in request_fields:
         node = bot_config.graph.get_node_by_class_number(5)
-        counters_verification_form(id_user, cur_dict_ner['id_homedata'], node)
+        
+        if 'id_homedata' in request_fields.keys():
+            id_homedata = request_fields['id_homedata']
+        else:
+            id_homedata = None
+
+        counters_verification_form(id_user, id_homedata, message, node)
         return
 
     # не введены показания, переход на ввод показаний
-    if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
+    if _class  == 5 and 'counter_type' in request_fields and 'count' not in request_fields:
         node = bot_config.graph.get_node_by_name(node.class_name)
+
         tbl_messages.add(bot_config.session,
                 id_chat=message.chat.id,
                 tg_id_message=message.message_id,
@@ -64,7 +71,7 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
         return
 
     request_fields = utils.get_all_request_fields(chat_id)
-    request_text = 'Пожалуйста, проверьте, все ли поля заявления заполнены верно:\n\n'
+    request_text = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
     request_text += 'Заявитель: '
     name_full = ''
 
@@ -117,18 +124,19 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
                 type_counters = 'электричеству'
 
             if 'location' in request_fields and 'location' != '':
-                request_text += "Передать показания по " + type_counters + \
-                                ".\nРасположение счетчика " + request_fields['location'] + \
+                request_text += "Передача показаний по " + type_counters + \
+                                ".\nРасположение счетчика: " + request_fields['location'] + \
                                 ".\nПоказания по "+ type_counters + \
-                                "составляют: " + request_fields["count"]+ '.\n'
+                                "составляют: " + request_fields["count"]+ '.\n\n'
             else:
                 request_text += "Передать показания по " + type_counters + \
                                 ".\nПоказания по "+ type_counters + \
-                                "составляют: " + request_fields["count"]+ '.\n'
+                                " составляют: " + request_fields["count"]+ '.\n'
         else:
             request_text += "Класс проблемы: " + request_fields['_class'] + ".\n\n"
     
-    if ('subclass' in request_fields and not request_fields['subclass'] is None) or \
+    if not ('_class' in request_fields and request_fields['_class'] == 'Передача показаний') and \
+        ('subclass' in request_fields and not request_fields['subclass'] is None) or \
         ('text' in request_fields and not request_fields['text'] is None):
         request_text += "Краткое описание проблемы: "
 

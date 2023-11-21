@@ -5,7 +5,7 @@ from ..utils import utils
 from telebot import types
 
 
-def counters_verification_form(id_user, id_home, message, node):
+def counters_verification_form(id_user, id_home, message, node = None):
 
     counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
 
@@ -13,9 +13,9 @@ def counters_verification_form(id_user, id_home, message, node):
         message_text = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
                         'Добавить счетчики может только управляющая компания.\n\n' + \
                         'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...'
+        bot_config.bot.send_message(id_user, message_text)
         message.from_user.id = id_user
         message.chat.id = id_user
-        bot_config.bot.send_message(id_user, message_text)
         command_start(message)
         return
     
@@ -35,12 +35,12 @@ def counters_verification_form(id_user, id_home, message, node):
     for i in range(counter_number):
         markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data = f'counters_{i}'))
     
-    tbl_messages.add(bot_config.session,
-            id_chat = message.chat.id,
-            tg_id_message = message.message_id, 
-            message_text = message_text,
-            last_button_id = node.id,
-            time = utils.message_datatime(message))
+    # tbl_messages.add(bot_config.session,
+    #         id_chat = message.chat.id,
+    #         tg_id_message = message.message_id, 
+    #         message_text = message_text,
+    #         last_button_id = node.id,
+    #         time = utils.message_datatime(message))
 
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 
@@ -49,7 +49,7 @@ def counters_verification_answer(call):
     print('counters_verification_answer')
     id_chat = call.message.chat.id
     cur_req = tbl_requests.get_fields(bot_config.session,id_chat)
-    list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(bot_config.session, cur_req['home_id'])
+    list_of_counters_for_home_id = tbl_counterdata.get_counters_by_home_id(bot_config.session, cur_req['id_homedata'])
     if not call.data.startswith('counters_'):
         # TODO: сообщение об ошибке, возврат к предыдущему вопросу
         return None
