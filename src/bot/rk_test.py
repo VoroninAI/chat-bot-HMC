@@ -2,13 +2,13 @@ from libs.rk_stub import RK_Pipeline
 
 data = {
     'ticket_id': 'def',
-    'request_type': '',
+    'request_type': 'addAppeal',
     'request_data': {
         'HouseId' : 12075,
         'PremiseId' : 154407,
         'IsResidental' : True,
         'DeclarantId' : 6,
-        'PhoneNumber' : 89006000606,
+        'PhoneNumber' : '89006000606',
         'Description' : 'описание',
         'AiDescription' : '',
         'AppealWorkGroupName' : 'Благоустройство',
@@ -17,6 +17,5 @@ data = {
 }
 
 rk = RK_Pipeline()
-
 
 output = rk(data)

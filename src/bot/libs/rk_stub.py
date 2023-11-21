@@ -51,8 +51,7 @@ class RK_Pipeline:
             return False
         return str(uuid_obj) == uuid_to_test
 
-    def validate_request(self, form_data: str) -> bool:
-        #
+    def validate_request(self, form_data: dict) -> bool:
         required_fields = set(['ticket_id', 'request_type', 'request_data'])
         if len(required_fields.difference(form_data.keys())) > 0:
             msg = "Отсутсвуют обязательные поля."
@@ -60,10 +59,10 @@ class RK_Pipeline:
             return False, msg, None
         
         #
-        if not self.is_valid_uuid(form_data['ticket_id']):
-            msg = "Плохое значение идентификатора запроса"
-            self.log.error(msg)
-            return -1, msg, None
+        # if not self.is_valid_uuid(form_data['ticket_id']):
+        #     msg = "Плохое значение идентификатора запроса"
+        #     self.log.error(msg)
+        #     return -1, msg, None
         
         #
         if type(form_data['request_type']) is not str:
