@@ -70,21 +70,21 @@ def command_about_company(message : dict) -> None:
     utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
-def cancel_verification_form(message) -> None:
-    """Вывод формы для подтверждения завершения диалога
+# def cancel_verification_form(message) -> None:
+#     """Вывод формы для подтверждения завершения диалога
 
-    Args:
-        message (dict): объект сообщения, полученный из телеграмма
-    """
-    print('cancel_verification_form')
+#     Args:
+#         message (dict): объект сообщения, полученный из телеграмма
+#     """
+#     print('cancel_verification_form')
 
-    markup = types.InlineKeyboardMarkup()
-    markup.add(
-        types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
-        types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
+#     markup = types.InlineKeyboardMarkup()
+#     markup.add(
+#         types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
+#         types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
     
-    bot_config.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
-    return bot_config.bot.register_next_step_handler(message, cancel_verification_answer)
+#     bot_config.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
+#     return bot_config.bot.register_next_step_handler(message, cancel_verification_answer)
 
 
 # def cancel_verification_answer(call):

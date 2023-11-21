@@ -1,6 +1,5 @@
 from db.crud import *
 from ..config import bot_config
-from ..quick_commands import command_start
 from ..utils import utils
 from telebot import types
 
@@ -12,11 +11,9 @@ def counters_verification_form(id_user, id_home, message, node = None):
     if len(counters_list) < 1:
         message_text = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
                         'Добавить счетчики может только управляющая компания.\n\n' + \
-                        'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...'
+                        'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
+                        'Для начала нового диалога введите команду /start.'
         bot_config.bot.send_message(id_user, message_text)
-        message.from_user.id = id_user
-        message.chat.id = id_user
-        command_start(message)
         return
 
     counters = {}
@@ -26,7 +23,7 @@ def counters_verification_form(id_user, id_home, message, node = None):
     
     message_text = 'Выберите один из существующих счетчиков: '
     for key in counters.keys():
-        message_text += f'\n {key+1}) {counters[key]}.'
+        message_text += f'\n {key + 1}) {counters[key]}.'
     
     markup = types.InlineKeyboardMarkup()
 

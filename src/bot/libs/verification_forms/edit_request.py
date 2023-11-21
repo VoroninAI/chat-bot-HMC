@@ -24,7 +24,7 @@ def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
     for field in request_fields:
         if field in bot_config.fields_users_names.keys() and \
             not request_fields[field] is None and \
-            field != '_class' and field != 'subclass':
+            field != 'subclass':
 
             markup.add(
                 types.InlineKeyboardButton(bot_config.fields_users_names[field], 

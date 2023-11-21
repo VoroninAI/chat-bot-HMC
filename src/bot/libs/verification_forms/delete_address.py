@@ -56,7 +56,6 @@ def delete_address_verification_answer(call):
     """
     id_chat = call.message.chat.id
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session,id_chat)
-    # node = bot_config.graph.get_node_by_class_number(5)
 
     if call.data.startswith('do_del_'):
         choice = call.data.split('_')[2]
@@ -65,15 +64,6 @@ def delete_address_verification_answer(call):
             int_choice = int(choice)
             remove_home_id = list_of_address_for_user[int_choice]['id_homedata']
             tbl_homedata.deactivate_addr_by_id(bot_config.session,remove_home_id)
-            
-            # tbl_messages.add(bot_config.session,
-            #     id_chat=call.message.chat.id,
-            #     tg_id_message=call.message.message_id,
-            #     message_text=node.text,
-            #     last_button_id=node.id,
-            #     time=utils.message_datatime(call.message))
-            
-            # utils.send_message(id_chat, node.text, [])
 
             markup = telebot.types.ReplyKeyboardRemove()
             bot_config.bot.send_message(id_chat, f'Адрес номер {int_choice + 1} удален', reply_markup = markup)

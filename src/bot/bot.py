@@ -447,11 +447,9 @@ class Bot:
             return
 
         if call.data == 'cancel_yes':
-            text = 'Диалог завершен. Начало нового диалога'
-            #TODO: добавить завершение заявки
-            tbl_requests.close_requests(bot_config.session, call.message.chat.id)
+            tbl_requests.close_requests(bot_config.session, call.message.chat.id, 'TIMEOUT')
+            text = 'Диалог завершен.\n\nДля начала нового диалога введите команду /start.'
             call.message.from_user.id = call.message.chat.id
-            command_start(call.message)
             return
 
         if call.data == 'cancel_no':
