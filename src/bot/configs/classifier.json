@@ -6,12 +6,12 @@
         "buttons" : {
             "Отправить заявку о проблеме":{
                 "text" : "Выберете тип проблемы",
-                "input_type" : "BUTTOMS",    
+                "input_type" : "BUTTOM",    
                 "node_type" : "INTERMEDIAT",
                 "buttons":{
                     "Благоустройство":{
                         "text" : "Выберете тип проблемы",
-                        "input_type" : "BUTTOMS",    
+                        "input_type" : "BUTTOM",    
                         "node_type" : "INTERMEDIAT",  
                         "class_number": 0, 
                         "buttons":{
