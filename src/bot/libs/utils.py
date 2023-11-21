@@ -1,4 +1,3 @@
-import sys
 from datetime import datetime
 import re
 from telebot import types
@@ -62,8 +61,6 @@ class Utils:
         Returns:
             datetime: дата и время сообщения в типе datetime
         """
-        print('message_datatime')
-        # dt = datetime.fromtimestamp(message.date)
         dt = datetime.fromtimestamp(message.date)
         return dt
     
@@ -80,7 +77,6 @@ class Utils:
         Returns:
             list[str]: список названий кнопок
         """
-        print('make_buttons')
         buttons = []
         
         if node.buttons is None:
@@ -144,7 +140,7 @@ class Utils:
         return None, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, last_button_id
 
 
-    def next_sheme(self, message, node_id):
+    def next_sheme(self, message, node_id = None):
         """Переход к следующему сценарию. 
         Если все сценарии пройдены, переходим к отправке заявки.
 
@@ -156,22 +152,32 @@ class Utils:
         id_user = message.from_user.id
         id_chat = message.chat.id
         cur_sheme_in_graph = tbl_chats.get_stage(bot_config.session, id_chat)
-        
-        # если сценарий классификации завершен
-        # if cur_sheme_in_graph == 0:
-        #     self.remember_subclass(node_id, id_chat)
 
         # переход к следующему сценарию
         cur_sheme_in_graph += 1
         new_start_node = bot_config.graph.next_sheme(cur_sheme_in_graph)
         tbl_chats.set_stage(bot_config.session, id_chat, cur_sheme_in_graph)
-        
+        from .verification_forms.check_request import check_request_verification_form
+
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            from .verification_forms.check_request import check_request_verification_form
-            check_request_verification_form(id_user, id_chat)
+            check_request_verification_form(id_user, id_chat, message)
             # TODO: chat.stage = 0 in db
+            return
+
+        # пропускаем вопросы, ответы на которые уже в БД
+        new_start_node, is_node_changed = self.skip_non_empty_fields(new_start_node, id_chat)
+
+        if is_node_changed:
+            # прошли все сценарии
+            if new_start_node is None:
+                check_request_verification_form(id_user, id_chat)
+                return
+
+        if new_start_node.class_name == 'город':
+            from .verification_forms.choose_address import choose_address_verification_form
+            choose_address_verification_form(id_user, message, new_start_node)
             return
 
         tbl_messages.add(bot_config.session,
@@ -179,7 +185,7 @@ class Utils:
                          tg_id_message = message.message_id,
                          message_text = new_start_node.text,
                          last_button_id = new_start_node.id,
-                         time = self.message_datatime(message))   
+                         time = self.message_datatime(message))
 
         # если находимся в вершине которую нужно пропустить 
         # (вершина со списком вопросов вместо кнопок),
@@ -196,6 +202,27 @@ class Utils:
         message_text = new_start_node.text
 
         self.send_message(id_user, message_text, buttons, cnt_buttoms_on_kb, True)
+
+
+    def skip_non_empty_fields(self, node, id_chat):
+        print('skip_non_empty_fields')
+        if node is None:
+            return node, False
+
+        is_node_changed = False
+
+        if node.db_field_name in bot_config.fields_system_names.keys() or \
+           node.node_type == 'SKIP':  
+
+            while not node is None and \
+                 ((node.db_field_name in bot_config.fields_system_names.keys() and\
+                 utils.is_field_in_db(id_chat, node.db_field_name)) or \
+                 node.node_type == 'SKIP'):            
+                
+                node = bot_config.graph.get_child_node(node.id)
+                is_node_changed = True
+
+        return node, is_node_changed
 
 
     def remember_subclass(self, node_id, id_chat):
@@ -218,7 +245,7 @@ class Utils:
             ner_dict[field] is None or \
             ner_dict[field] == '':
             return False
-        
+
         return True
 
 
@@ -240,21 +267,7 @@ class Utils:
 
         if ner_dict is None:
             return class_fields
-        
-        # if class_ == 5:
-        #     for i in  class_fields[:-3]:
-        #         if len(ner_dict[i]) < 1 or ner_dict[i] == None:
-        #             empty_fields.append(i)
 
-        #     if ner_dict['hot_water'] == None and \
-        #        ner_dict['cold_water'] == None and \
-        #        ner_dict['electricity'] == None:
-        #         empty_fields.append('hot_water')
-        #         empty_fields.append('cold_water')
-        #         empty_fields.append('electricity')
-            
-        #     return empty_fields
-        
         for i in class_fields:
             if len(ner_dict[i]) < 1 or ner_dict[i] == None:
                 empty_fields.append(i)

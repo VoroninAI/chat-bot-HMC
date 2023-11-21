@@ -32,7 +32,7 @@ class CRUD_tblHomedata:
                   .first()
         return q is not None
 
-    
+
     def add(self, 
             session: Session,
             tag: str,
@@ -47,12 +47,12 @@ class CRUD_tblHomedata:
         with session.begin() as db:
             new_row = self.model(tag = tag, 
                                 id_user = id_user,
-                                city = city,
-                                street = street,
-                                building = building, 
-                                apartment = apartment,
-                                entrance = entrance,
-                                floor = floor)
+                                city = city.lower(),
+                                street = street.lower(),
+                                building = building.lower(), 
+                                apartment = apartment.lower(),
+                                entrance = entrance.lower(),
+                                floor = floor.lower())
             db.add(new_row)
 
 
@@ -64,7 +64,7 @@ class CRUD_tblHomedata:
             address_list = []
             for address in addresses:
                 address_dict = {
-                    'home_id': address.id_homedata,
+                    'id_homedata': address.id_homedata,
                     'city': address.city,
                     'street': address.street,
                     'building': address.building,
@@ -74,6 +74,40 @@ class CRUD_tblHomedata:
                 }
                 address_list.append(address_dict)
             return address_list
+    
+
+    def get_addresses(self, session: Session, street: str, building: str, apartment: str, city: str = None) -> list:
+        with session.begin() as db:
+            if city is None:
+                address = db.query(tblHomedata) \
+                    .filter_by(street=street, 
+                            building=building,
+                            apartment=apartment) \
+                    .first()
+            else:
+                address = db.query(tblHomedata) \
+                    .filter_by(street=street, 
+                            building=building,
+                            apartment=apartment,
+                            city=city) \
+                    .first()
+            
+            if address is None:
+                return None
+
+            address_dict = {
+                'id_homedata': address.id_homedata,
+                'id_premise': address.id_premise,
+                'is_residential': address.is_residential,
+                'id_homedata': address.id_homedata,
+                'city': address.city,
+                'street': address.street,
+                'building': address.building,
+                'apartment': address.apartment,
+                'entrance': address.entrance,
+                'floor': address.floor
+            }
+            return address_dict
 
 
     def get_addresses(self, session: Session, city: str, street: str, building: str, 

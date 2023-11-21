@@ -1,9 +1,11 @@
 from ..config import bot_config
 from ..utils import utils
+from db.crud import *
 from telebot import types
 from .send_request import send_request_verification_form
 from ..rk_handler import send_request_to_RK_module
 from .edit_request import edit_request_field_verification_form
+from .counters import counters_verification_form
 
 
 def request_confirm_verification_answer(call):
@@ -29,7 +31,7 @@ def request_confirm_verification_answer(call):
         check_request_verification_form(id_user , chat_id)
 
 
-def check_request_verification_form(id_user, chat_id) -> None:
+def check_request_verification_form(id_user, chat_id, message=None) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
@@ -38,19 +40,107 @@ def check_request_verification_form(id_user, chat_id) -> None:
     Если “Нет” предложить редактировать поля заявки.
     """
     print('check_request_verification_form')
-    request_text = ''
-    
-    request_fields = utils.get_all_request_fields(chat_id)
-    
-    for field in request_fields.keys():
-        if field in bot_config.fields_users_names.keys() and \
-            not request_fields[field] is None:
 
-            request_text += bot_config.fields_users_names[field]
-            field_text = str(request_fields[field])
-            request_text += ': ' + field_text + '\n'
+    class_cur = tbl_requests.get_class(bot_config.session, chat_id)
+    cur_dict_ner = tbl_requests.get_fields(bot_config.session, chat_id)
+
+    # не выбран счетчик, переход на выбор счетчиков
+    if  class_cur  == 5 and 'counter_type' not in cur_dict_ner:
+        node = bot_config.graph.get_node_by_class_number(5)
+        counters_verification_form(id_user, cur_dict_ner['id_homedata'], node)
+        return
+
+    # не введены показания, переход на ввод показаний
+    if class_cur  == 5 and 'counter_type' in cur_dict_ner and 'count' not in cur_dict_ner:
+        node = bot_config.graph.get_node_by_name(node.class_name)
+        tbl_messages.add(bot_config.session,
+                id_chat=message.chat.id,
+                tg_id_message=message.message_id,
+                message_text=node.text,
+                last_button_id=node.id,
+                time=utils.message_datatime(message))
+
+        utils.send_message(message.chat.id, node.text, [])
+        return
+
+    request_fields = utils.get_all_request_fields(chat_id)
+    request_text = 'Пожалуйста, проверьте, все ли поля заявления заполнены верно:\n\n'
+    request_text += 'Заявитель: '
+    name_full = ''
+
+    if "last_name" in request_fields:
+        name_full += request_fields["last_name"].capitalize() + ' '
+
+    if "first_name" in request_fields:
+        name_full += request_fields["first_name"].capitalize() + ' '
+
+    if "first_name" in request_fields:
+        name_full += request_fields["middle_name"].capitalize() + ' '
+
+    request_text += name_full + '.\n\n'
+
+    address_full = 'Адрес: '
+    if "city" in request_fields:
+        address_full += "г. " + request_fields["city"].capitalize() + ', '
+
+    if "street" in request_fields:
+        address_full += request_fields["street"].capitalize() + ', '
+
+    if "building" in request_fields:
+        address_full += "д. " + request_fields["building"] + ', '
+
+    if "apartment" in request_fields:
+        address_full += "кв. " + request_fields["apartment"] + ', '
+
+    if "entrance" in request_fields:
+        address_full += "пд. " + request_fields["entrance"] + ', '
+
+    if "floor" in request_fields:
+        address_full += "эт. " + request_fields["floor"]
+
+    request_text += address_full + '.\n\n'
+
+    if 'phone_number' in request_fields:
+        request_text += "Номер телефона: " + request_fields['phone_number'] +".\n\n"
+
+    if '_class' in request_fields:
+        if request_fields['_class'] == 'Передача показаний':
+            type_counters = ''
+
+            if request_fields['counter_type'] == 'COLD_WATER':
+                type_counters = 'холодной воде'
+
+            if request_fields['counter_type'] == 'HOT_WATER':
+                type_counters = 'горячей воде'
+
+            if request_fields['counter_type'] == 'ELECTRICITY':
+                type_counters = 'электричеству'
+
+            if 'location' in request_fields and 'location' != '':
+                request_text += "Передать показания по " + type_counters + \
+                                ".\nРасположение счетчика " + request_fields['location'] + \
+                                ".\nПоказания по "+ type_counters + \
+                                "составляют: " + request_fields["count"]+ '.\n'
+            else:
+                request_text += "Передать показания по " + type_counters + \
+                                ".\nПоказания по "+ type_counters + \
+                                "составляют: " + request_fields["count"]+ '.\n'
+        else:
+            request_text += "Класс проблемы: " + request_fields['_class'] + ".\n\n"
     
-    request_text += 'Корректно ли заполнены все поля?'
+    if ('subclass' in request_fields and not request_fields['subclass'] is None) or \
+        ('text' in request_fields and not request_fields['text'] is None):
+        request_text += "Краткое описание проблемы: "
+
+        if 'subclass' in request_fields and not request_fields['subclass'] is None:
+            request_text += request_fields['subclass'] + ". "
+        
+        if 'keywords' in request_fields:
+            request_text += request_fields['keywords'] + "."
+        
+        request_text += '\n\n'
+    
+    request_text += 'Все поля заполнены верно?'
 
     markup = types.InlineKeyboardMarkup()
     markup.add(

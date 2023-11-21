@@ -1,0 +1,15 @@
+RK_Pipeline
+    is_valid_uuid
+
+    validate_request
+
+    load_data
+
+RabbitMQ
+    1. Инициализация
+
+    get_rabbitmq_connection_params
+        1.
+
+    prepare_rabbitmq_structure
+        1.

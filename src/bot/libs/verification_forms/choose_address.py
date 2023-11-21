@@ -3,7 +3,6 @@ from ..config import bot_config
 from ..utils import utils
 from telebot import types
 from .counters import counters_verification_form
-from .delete_address import delete_address_verification_form
 from .check_request import check_request_verification_form
 
 
@@ -14,11 +13,15 @@ def choose_address_verification_form(id_user, message, node):
     Args:
         id_user (int): id пользователя
     """
+    address = address_search(message.chat.id)
+
+    if not address is None:
+        check_class(message.chat.id, id_user, address['id_homedata'], message)
+        return
 
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
 
     message_time = utils.message_datatime(message)
-
 
     if len(list_of_address_for_user) < 1:
         add_adress(id_user, message.chat.id, message.message_id, message_time)
@@ -59,6 +62,7 @@ def choose_address_verification_form(id_user, message, node):
 
 
 def choose_address_verification_answer(call):
+    from .delete_address import delete_address_verification_form
     print('choose_address_verification_answer')
     id_chat = call.message.chat.id
     id_user = call.from_user.id
@@ -68,21 +72,7 @@ def choose_address_verification_answer(call):
 
     if call.data.startswith('do_choice_'):
         addres_number = call.data.split('_')[2]
-
-        if not addres_number:
-            # TODO: как может возникнуть такой вариант?
-            return
-        
         message_text = f'вы выбрали адрес {int(addres_number) + 1}'
-        node = bot_config.graph.get_node_by_class_number(5)
-        
-        tbl_messages.add(bot_config.session,
-                            id_chat = call.message.chat.id,
-                            tg_id_message = call.message.message_id, 
-                            message_text = message_text,
-                            last_button_id = node.id,
-                            time = message_time)
-        
         utils.send_message(id_chat, message_text, [])
         choosen_address = address[int(addres_number)]
 
@@ -93,22 +83,30 @@ def choose_address_verification_answer(call):
                                     field, 
                                     choosen_address[field])
 
-        _class = tbl_requests.get_class(bot_config.session, id_chat)
-        
-        if _class == 5:
-            counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
-        else:
-            check_request_verification_form(id_user, id_chat)
+        check_class(id_chat, id_user, choosen_address['id_homedata'], call.message)
+        return
 
     elif call.data =='del_addr':
         delete_address_verification_form(call)
 
     elif call.data == 'other_addr':
+        address_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
+        tbl_requests.clear_fields(bot_config.session, call.from_user.id, address_fields)
         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 
+def check_class(id_chat, id_user, home_id, message):
+    _class = tbl_requests.get_class(bot_config.session, id_chat)
+        
+    if _class == 5:
+        node = bot_config.graph.get_node_by_class_number(5)
+        counters_verification_form(id_user, home_id, message, node)
+    else:
+        check_request_verification_form(id_user, id_chat)
+
+
 def add_adress(id_user, id_chat, id_message, time):
-    node = bot_config.graph.get_node_by_name('улица')
+    node = bot_config.graph.get_node_by_name('город')
     
     tbl_messages.add(bot_config.session,
         id_chat = id_chat,
@@ -120,3 +118,25 @@ def add_adress(id_user, id_chat, id_message, time):
     buttons = utils.make_buttons(node)
 
     utils.send_message(id_user, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+
+def address_search(id_chat):
+    print('address_search')
+    fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+    if ('street' in fields.keys() and
+       'building' in fields.keys() and 
+       'apartment' in fields.keys()):
+
+        city = None
+        if 'city' in fields.keys():
+           city = fields['city'].lower()
+
+        address = tbl_homedata.get_addresses(bot_config.session, fields['street'].lower(), 
+                                             fields['building'].lower(), fields['apartment'].lower(), city)
+
+        if not address is None:
+           tbl_requests.update_fields(bot_config.session, id_chat, address)
+           return address
+
+    return None

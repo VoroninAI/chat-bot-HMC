@@ -176,4 +176,3 @@ class Classificator:
 
         return pred_label
 
-
