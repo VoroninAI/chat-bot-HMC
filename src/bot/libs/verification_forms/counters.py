@@ -18,8 +18,20 @@ def counters_verification_form(id_user, id_home, message, node = None):
 
     counters = {}
     for index, count_dict in enumerate(counters_list):
-        counters[index] = 'Расположение: ' + str(count_dict['location']) + \
-                          ', тип : ' +       str(count_dict['counter_type'])
+        if str(count_dict['counter_type']) == 'COLD_WATER':
+            type_counter_current = 'Холодная вода'
+        if str(count_dict['counter_type']) == 'HOT_WATER':
+            type_counter_current = 'Горячая вода'
+        if str(count_dict['counter_type']) == 'ELECTRICITY':
+            type_counter_current = 'Электричество'
+
+        location_counter_current = ''
+        if count_dict['location'] is None:
+            location_counter_current = ''
+        else: 
+            location_counter_current = 'Расположение: ' + str(count_dict['location']) + ', '
+        counters[index] = location_counter_current + \
+                          'Тип : ' +       type_counter_current
     
     message_text = 'Выберите один из существующих счетчиков: '
     for key in counters.keys():
