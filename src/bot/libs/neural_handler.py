@@ -102,6 +102,8 @@ def neural_handler(message) -> None:
     ner_json['text'] = message.text
 
     tbl_requests.update_fields(bot_config.session, message.chat.id, ner_json)
-
+    if _class == 6:
+        _class = 7
     node = bot_config.graph.get_node_by_class_number(_class)
-    class_verification_form(message, node)  
+ 
+    class_verification_form(message, node)
