@@ -17,8 +17,11 @@ def send_request_to_RK_module(id_user , chat_id):
     home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
 
     for key in home_fields:
-        if key in request.keys():
-            tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
+        if not key in request.keys():
+            request[key] = None
+
+    tbl_homedata.add(bot_config.session, None, id_user, request['city'], request['street'],
+                     request['building'], request['apartment'], request['entrance'], request['floor'])
     
     # TODO: собрать dict со всеми полями заявки
     request_fields = utils.get_all_request_fields(chat_id)

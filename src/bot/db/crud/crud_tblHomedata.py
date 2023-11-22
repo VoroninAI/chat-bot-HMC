@@ -47,13 +47,14 @@ class CRUD_tblHomedata:
 
         with session.begin() as db:
             new_row = self.model(tag = tag, 
+                                is_active = True,
                                 id_user = id_user,
-                                city = city.lower(),
-                                street = street.lower(),
-                                building = building.lower(), 
-                                apartment = apartment.lower(),
-                                entrance = entrance.lower(),
-                                floor = floor.lower())
+                                city = city,
+                                street = street,
+                                building = building, 
+                                apartment = apartment,
+                                entrance = entrance,
+                                floor = floor)
             db.add(new_row)
 
 
@@ -119,6 +120,7 @@ class CRUD_tblHomedata:
                 return True
             else:
                 return False
+
 
     def deactivate_addr_by_id(self, session: Session, id_addr: int) -> None:
         with session.begin() as db:
