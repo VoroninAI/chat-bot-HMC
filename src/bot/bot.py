@@ -127,8 +127,10 @@ class Bot:
             return
         
         if parent_node.class_name == 'телефон':
+            print('телефон')
             # TODO: получение информации о жильце в RK
             get_user_info(id_user, id_chat)
+        
 
         message_time = utils.message_datatime(message)
         self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)

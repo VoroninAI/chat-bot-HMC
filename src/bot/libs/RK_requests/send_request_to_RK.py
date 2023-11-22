@@ -1,8 +1,7 @@
-from .config import bot_config
-from .utils import utils
+from ..config import bot_config
+from ..utils import utils
 from db.crud import *
-from .config import bot_config
-import datetime
+from .procces_response import *
 
 
 def send_request_to_RK_module(id_user , id_chat):
@@ -96,67 +95,3 @@ def send_request_to_RK_module(id_user , id_chat):
         print(f'Ошибка при обработке ответа от RK модуля: {e}')
         send_error_message(id_chat, id_user)
         return
-
-
-def get_user_info(id_user , id_chat):
-    declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
-    
-    if not declarant_id is None:
-        return
-    
-    # TODO: получить номер телефона из заявки
-    request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
-
-    if 'phone_number' in request_fields.keys():
-        
-
-    rk_request = {
-        'ticket_id': 'def',
-        'request_type': 'getDeclarant',
-        'request_data': {
-            'PhoneNumber' : phone_number,
-        }
-    }
-    try:
-        response = bot_config.rk(rk_request)
-        print(response)
-    except Exception as e:
-        print(f'Ошибка при отправке заявки в RK модуль: {e}')
-        send_error_message(id_chat, id_user)
-        return
-
-
-def is_response_correct(response, id_user, id_chat):
-    if response is None or \
-       not 'ret_status' in response.keys() or \
-       response['ret_status'] != 200 or \
-       not 'output' in response.keys() or \
-       response['output'] == {}:
-
-        send_error_message(id_user, id_chat)
-        return False
-
-    return True
-
-
-def send_error_message(id_user, id_chat):
-    message_text = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
-                    'Информация об ошибке отправлена в РосКвартал.\n\n' + \
-                    'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
-
-    tbl_requests.close_requests(bot_config.session, id_chat, 'ERROR')
-    bot_config.bot.send_message(id_user, message_text)
-
-
-def start_after_RK(id_chat, id_user):
-    tbl_messages.add(bot_config.session,
-                            id_chat = id_chat,
-                            tg_id_message = 1, 
-                            message_text = '/start', 
-                            last_button_id = bot_config.start_node_id,
-                            time = datetime.datetime.now())
-            
-    start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
-    buttons = utils.make_buttons(start_node)        
-    utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-

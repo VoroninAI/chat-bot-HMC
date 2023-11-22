@@ -288,11 +288,11 @@ class Utils:
         return text
 
 
-    def add_new_user(self, id_user, chat_id, stage = None):
+    def add_new_user(self, id_user, id_chat, stage = None):
         print('add_new_user')
         # добавляем пользователя, если еще не добавляли
         tbl_users.add(bot_config.session, id_user)
-        tbl_chats.add(bot_config.session, chat_id, id_user, 'IDLE', stage)
+        tbl_chats.add(bot_config.session, id_chat, id_user, 'IDLE', stage)
 
 
     def get_all_request_fields(self, chat_id) -> dict:
