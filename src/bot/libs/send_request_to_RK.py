@@ -105,7 +105,10 @@ def get_user_info(id_user , id_chat):
         return
     
     # TODO: получить номер телефона из заявки
-    phone_number = tbl_users.get_phone_number(bot_config.session, id_user)
+    request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+    if 'phone_number' in request_fields.keys():
+        
 
     rk_request = {
         'ticket_id': 'def',
