@@ -3,7 +3,7 @@ from ..utils import utils
 from db.crud import *
 from telebot import types
 from .send_request import send_request_verification_form
-from ..rk_handler import send_request_to_RK_module
+from ..send_request_to_RK import send_request_to_RK_module
 from .edit_request import edit_request_field_verification_form
 from .counters import counters_verification_form
 

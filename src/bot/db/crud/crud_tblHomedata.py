@@ -111,7 +111,7 @@ class CRUD_tblHomedata:
 
 
     def get_addresses(self, session: Session, city: str, street: str, building: str, 
-                        apartment: str, entrance: str, floor: str) -> list:
+                        apartment: str, entrance: str = None, floor: str = None) -> list:
         with session.begin() as db:
             addresse = db.query(tblHomedata) \
                          .filter_by(is_active = True,

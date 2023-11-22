@@ -8,6 +8,7 @@ from sqlalchemy.engine.url import URL
 from telebot import TeleBot
 from rabbitmq import RabbitMQ
 from .graph import Graph
+from .rk_stub import RK_Pipeline
 
 
 class Buttons(enum.Enum):
@@ -27,6 +28,8 @@ class BotConfig():
 
         self.rmq = RabbitMQ()
         self.rmq.try_to_establish_rabbitmq_connect()
+
+        self.rk = RK_Pipeline()
 
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3

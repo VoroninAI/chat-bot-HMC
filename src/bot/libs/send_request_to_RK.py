@@ -3,7 +3,6 @@ from .utils import utils
 from db.crud import *
 from .config import bot_config
 import datetime
-from .rk_handler import cur_rk_handler
 
 
 def send_request_to_RK_module(id_user , id_chat):
@@ -28,14 +27,12 @@ def send_request_to_RK_module(id_user , id_chat):
 
     except Exception as e:
         print(f'Ошибка обновлении данных пользователя в БД перед отправкой в RK модуль: {e}')
-        start_after_RK(id_chat, id_user)
+        send_error_message(id_chat, id_user)
         return
 
     try:
         text = 'Отправка заявки в RK модуль'
         utils.send_message(id_user, text, [])
-        
-        request_type = 'addAppeal'
 
         if request['_class'] == 5:
             request_type = 'addMeteringDevicesRecord'
@@ -47,37 +44,41 @@ def send_request_to_RK_module(id_user , id_chat):
         declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
 
         rk_request = {
-            'HouseId' : int(homedata['id_house']),
-            'PremiseId' : int(homedata['id_premise']),
-            'IsResidental' : homedata['is_residential'],
-            'DeclarantId' : int(declarant_id),
-            'PhoneNumber' : request['phone_number'],
-            'Description' : '', # TODO: записать историю сообщений.
-
-            'AiDescription' : '',
-            'AppealWorkGroupName' : request['_class'],
-            'AppealWorkName' : request['subclass'],
+            'ticket_id': 'def',
+            'request_type': 'addAppeal',
+            'request_data': {
+                'HouseId' : int(homedata['id_house']),
+                'PremiseId' : int(homedata['id_premise']),
+                'IsResidental' : homedata['is_residential'],
+                'DeclarantId' : int(declarant_id),
+                'PhoneNumber' : request['phone_number'],
+                'Description' : '', # TODO: записать историю сообщений.
+                'AiDescription' : '',
+                'AppealWorkGroupName' : request['_class'],
+                'AppealWorkName' : request['subclass'],
+            }
         }
 
-        for key, value in rk_request.items():
+        for key, value in rk_request['request_data'].items():
             if value is None:
                 # TODO: возвращать на заполнение поля
                 ...
     except Exception as e:
         print(f'Ошибка при сборке заявки для RK модуля: {e}')
-        start_after_RK(id_chat, id_user)
+        send_error_message(id_chat, id_user)
         return
 
     try:
-        response = cur_rk_handler(request_type, rk_request)
+        response = bot_config.rk(rk_request)
+        print(response)
     except Exception as e:
         print(f'Ошибка при отправке заявки в RK модуль: {e}')
-        start_after_RK(id_chat, id_user)
+        send_error_message(id_chat, id_user)
         return
 
     try:
         if not is_response_correct(response, id_user, id_chat):
-            start_after_RK(id_chat, id_user)
+            send_error_message(id_chat, id_user)
             return
         
         data = response['output']
@@ -89,17 +90,37 @@ def send_request_to_RK_module(id_user , id_chat):
                     'Номер заявки: ' + str(data['AppealNumber']) + '.\n'
 
         bot_config.bot.send_message(id_user, message_text)
-        start_after_RK(id_chat, id_user)
+        send_error_message(id_chat, id_user)
     
     except Exception as e:
         print(f'Ошибка при обработке ответа от RK модуля: {e}')
-        start_after_RK(id_chat, id_user)
+        send_error_message(id_chat, id_user)
         return
 
 
-def add_user_RK_module(id_user , id_chat):
-    tbl_users.get_phone_number(bot_config.session, id_user)
+def get_user_info(id_user , id_chat):
+    declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
     
+    if not declarant_id is None:
+        return
+    
+    # TODO: получить номер телефона из заявки
+    phone_number = tbl_users.get_phone_number(bot_config.session, id_user)
+
+    rk_request = {
+        'ticket_id': 'def',
+        'request_type': 'getDeclarant',
+        'request_data': {
+            'PhoneNumber' : phone_number,
+        }
+    }
+    try:
+        response = bot_config.rk(rk_request)
+        print(response)
+    except Exception as e:
+        print(f'Ошибка при отправке заявки в RK модуль: {e}')
+        send_error_message(id_chat, id_user)
+        return
 
 
 def is_response_correct(response, id_user, id_chat):
@@ -109,15 +130,19 @@ def is_response_correct(response, id_user, id_chat):
        not 'output' in response.keys() or \
        response['output'] == {}:
 
-        message_text = 'При отправке заявки в управляющую компанию возникла ошибка.\n' + \
-                       'Информация об ошибке отправлена в РосКвартал.\n\n' + \
-                       'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
-
-        tbl_requests.close_requests(bot_config.session, id_chat, 'ERROR')
-
-        bot_config.bot.send_message(id_user, message_text)
+        send_error_message(id_user, id_chat)
         return False
+
     return True
+
+
+def send_error_message(id_user, id_chat):
+    message_text = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
+                    'Информация об ошибке отправлена в РосКвартал.\n\n' + \
+                    'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
+
+    tbl_requests.close_requests(bot_config.session, id_chat, 'ERROR')
+    bot_config.bot.send_message(id_user, message_text)
 
 
 def start_after_RK(id_chat, id_user):

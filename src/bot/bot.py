@@ -70,14 +70,14 @@ class Bot:
         if is_timeout_expired(message):
             return
         
-        chat_id = message.chat.id
+        id_chat = message.chat.id
         id_user = message.from_user.id
         message.text = utils.clear_text(message.text)
-        utils.add_new_user(id_user, chat_id)
+        utils.add_new_user(id_user, id_chat)
         cur_cnt_buttons_on_kb = bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD
         
         # находим состояние, в котором находился диалог ранее
-        node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
+        node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, id_chat)
 
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
@@ -85,55 +85,53 @@ class Bot:
         parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
         if not parent_node is None and not parent_node.db_field_name is None:
-            tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
+            tbl_requests.set_fields(bot_config.session, id_user, id_chat, parent_node.db_field_name, message.text)
 
         # ввод текстового ответа
         if node is None:
 
             # ввод текста вне сценария по кнопкам
             self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-            # bot_config.verification_started = False
 
             # если сообщение - ответ на вопрос из сценария
             if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
-                tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
+                tbl_requests.subclass_append(bot_config.session, id_chat, message.text)
 
+            # пропускаем текстовые сообщения в сценарии по кнопкам
             elif not bot_config.verification_started and (parent_node.input_type == "BUTTOMS" or parent_node.input_type == "BUTTOM"):
-                    chat_id = message.chat.id
+                    id_chat = message.chat.id
 
                     id_user = message.from_user.id
                     message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
                     message_time = utils.message_datatime(message)
                     tbl_messages.add(bot_config.session, 
-                                    id_chat = chat_id, 
+                                    id_chat = id_chat, 
                                     tg_id_message = message.message_id, 
                                     message_text = message_text, 
                                     last_button_id = last_button_id,
                                     time = utils.message_datatime(message))
                     
                     utils.send_message(id_user, message_text, [])
-                    self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
+                    self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
+
             bot_config.verification_started = False
             return
-            
-            # node = bot_config.graph.get_child_node(last_button_id)
+        
+        # # если сообщение - ответ на вопрос из сценария
+        # if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
+        #     tbl_requests.subclass_append(bot_config.session, id_chat, message.text)
 
-            # # пройден последний вопрос в сценарии, переход к следующему
-            # if parent_node.node_type == Buttons.end_button.value:
-            #     utils.next_sheme(message, parent_node.id)
-            #     return
-        
-        # если сообщение - ответ на вопрос из сценария
-        if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
-            tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
-        
         if node.class_name == 'город':
             choose_address_verification_form(id_user, message, node)
             return
+        
+        if parent_node.class_name == 'телефон':
+            # TODO: получение информации о жильце в RK
+            get_user_info(id_user, id_chat)
 
         message_time = utils.message_datatime(message)
-        self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
+        self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
@@ -149,12 +147,12 @@ class Bot:
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
         print('text_handler')
-        chat_id = message.chat.id
+        id_chat = message.chat.id
         id_user = message.from_user.id
         message_text = message.text
 
         tbl_messages.add(bot_config.session, 
-                         id_chat = chat_id, 
+                         id_chat = id_chat, 
                          tg_id_message = message.message_id, 
                          message_text = message.text, 
                          last_button_id = last_button_id,
@@ -182,7 +180,7 @@ class Bot:
         # находимся в середине сценария, 
         # продолжаем сценарий по кнопкам
         message_time = utils.message_datatime(message)
-        self.button_handler(child_node, cur_cnt_buttons_on_kb, id_user, message_text, message.id, message_time, chat_id, message)
+        self.button_handler(child_node, cur_cnt_buttons_on_kb, id_user, message_text, message.id, message_time, id_chat, message)
 
 
     def button_handler(self, cur_node, cur_cnt_buttons_on_kb, 
@@ -272,9 +270,9 @@ class Bot:
         utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
-    def check_fields(self, class_, chat_id) -> None:
+    def check_fields(self, class_, id_chat) -> None:
         print('check_fields')
-        ner_dict = tbl_requests.get_fields(self.session, chat_id)
+        ner_dict = tbl_requests.get_fields(self.session, id_chat)
         class_fields =  self.req_fields[str(class_)]
         all_filds_exists = True
         missing_fields = []
