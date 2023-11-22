@@ -1,5 +1,13 @@
 alembic==1.11.1
 psycopg2==2.9.5
 SQLAlchemy
+pydantic
+pydantic_settings
 telebot
 python-dotenv
+python-decouple
+pika
+sshtunnel
+pathlib
+yargy
+natasha

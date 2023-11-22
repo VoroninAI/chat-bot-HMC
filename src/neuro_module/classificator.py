@@ -35,7 +35,7 @@ class Classificator:
         self.load_ai_model(BERT_PATH)
         self.load_regex_model()
         self.load_tokenizer()
-        
+        self.counter = r'\b(ГВ|ХВ|ХВС|ГВС|показан(ия|и(ям|ями|е|ю|й|ях|ю))|переда(ча|ть|ю(щ(ая|его|ему|ими|их|им|ую|ей)|ем(ых|ой|ыми|ую|ем|им))))\b'
     # def load_ai_model(self, path) -> None:
     #     """Загрузка ИИ-модели классификации на GPU.
 
@@ -155,7 +155,11 @@ class Classificator:
         Returns:
             int: Предсказанный класс последовательности
         """
+        
         input = self.validate_input(input)
+        match_counter = re.search(self.counter, input, re.IGNORECASE)
+        if match_counter:
+            return 5
         for idx, regex in enumerate(self.regex_model):
             if regex.match(input):
                 return idx+8
@@ -175,5 +179,3 @@ class Classificator:
             pred_label = output.argmax(dim=1).item()
 
         return pred_label
-
-

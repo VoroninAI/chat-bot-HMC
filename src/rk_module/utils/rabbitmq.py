@@ -33,7 +33,7 @@ class RabbitMQ:
             pika.ConnectionParameters: Сформированный набор параметров.
         """
         credentials = pika.PlainCredentials(settings.RMQ_USER, settings.RMQ_PWD)
-        is_secure = bool(settings.TLS_SECURE)
+        is_secure = bool(int(settings.TLS_SECURE))
 
         if is_secure:
             context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
@@ -42,7 +42,7 @@ class RabbitMQ:
                                     self.TLS_DIR + "/client_chatbot_key.pem")
             
             ssl_options = pika.SSLOptions(context, settings.TLS_CN)
-            
+
             return pika.ConnectionParameters(
                 heartbeat=settings.HB_TIMEOUT,
                 blocked_connection_timeout=settings.BC_TIMEOUT,
@@ -135,8 +135,8 @@ class RabbitMQ:
         #
         ret_status, msg = 0, ""
         ack_type = {
-            'ack': channel.basic_ack,
-            'nack': channel.basic_nack,
+            'ack': self.channel.basic_ack,
+            'nack': self.channel.basic_nack,
             'reject': channel.basic_reject
         }
         

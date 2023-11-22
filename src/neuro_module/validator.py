@@ -68,6 +68,24 @@ class Entities:
                 output.data[Entities.correspondance[key]]
                 # print(blob)
             # else:
+           
+
+            if key == 'B-APT' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+                # ner['B-APT'] = ner['B-APT'].replace(' ', '')
+            if key == 'B-ENT' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+                # ner['B-ENT'] = ner['B-ENT'].replace(' ', '')
+            if key == 'B-LVL' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+                # ner['B-LVL'] = ner['B-LVL'].replace(' ', '')
+            if key == 'B-HSE' :
+                output.data[Entities.correspondance[key]] = ner[key]
+                continue
+
             output.data[Entities.correspondance[key]] = ' '.join(ner[key])
         print(output)
         return output        
@@ -85,13 +103,14 @@ class Entities:
         if 'cold' in c_readings:
             self.data['cold_water'] = c_readings['cold']
 
-class DataValidator:
+class Validator:
     
     def __init__(self):
         self.phone_number_regex = re.compile(r'(?:\+7|8)[\s-]?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}')
         self.counter_reading_regex_water = re.compile(r'(\d{2,5}).*горяч[аеу][яюй] вод[уаеы]|горяч[аеу][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
         self.counter_reading_regex_lite = re.compile(r'(\d{2,7}).*свет[ау]?|\bсвет[ау]?\b.*?(\d{2,7})', re.IGNORECASE)
         self.counter_reading_regex_water_cold = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
+        self.if_counter = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
         self.current_dir = os.path.dirname(os.path.abspath(__file__))
         self.dict_path = os.path.join(self.current_dir,'models', 'tag.dict')
         self.model_path = os.path.join(self.current_dir, 'models','model.tar')
@@ -103,7 +122,23 @@ class DataValidator:
         self.ner_model = build_model(self.model_config)
         
 
-    def extract_all_entities(self, text: str) -> dict:
+    def extract_all_entities(self, text: str) -> Entities:
+        Entities.data : dict = {
+            'apartment': '',
+            'building': '',
+            'street': '',
+            'entrance': '',
+            'phone_number': '',
+            'floor': '',
+            'fullname': '',
+            'first_name': '',
+            'last_name': '',
+            'middle_name': '',
+            'keywords': '',
+            'hot_water': '',
+            'cold_water': '',
+            'electricity': ''
+        }
         # extract and save entities with ner model
         bio_entities = self.extract_bio_entities(text)
         output = Entities.from_ner(bio_entities)
@@ -272,6 +307,6 @@ def parse_fio(fio_string):
     return result
 
 
-# obj = DataValidator()
-# print(obj.extract_all_entities('Меня зовут Ивано Иванович Иванов, я живу на Горького, дом 2, квартира 5'))
-
+# a = Validator()
+# text = 'Добрый день, меня зовут Иванов Иван. я живу по адресу улица Ленина, дом 5, квартира 7. Мой номер телефона 89009009090'
+# a.extract_all_entities(text)
