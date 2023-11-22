@@ -1,6 +1,6 @@
 from db.crud import *
 from libs import *
-
+from libs import logger
 
 class Bot:
     def __init__(self):
@@ -67,6 +67,7 @@ class Bot:
             message (dict): объект сообщения
         """
         print('message_handeler')
+        # logger.info('message_handler')
         if is_timeout_expired(message):
             return
         
@@ -86,6 +87,9 @@ class Bot:
 
         if not parent_node is None and not parent_node.db_field_name is None:
             tbl_requests.set_fields(bot_config.session, id_user, id_chat, parent_node.db_field_name, message.text)
+
+        if parent_node.class_name == 'телефон':
+            get_user_info(id_user, id_chat)
 
         # ввод текстового ответа
         if node is None:
@@ -124,13 +128,7 @@ class Bot:
 
         if node.class_name == 'город':
             choose_address_verification_form(id_user, message, node)
-            return
-        
-        if parent_node.class_name == 'телефон':
-            print('телефон')
-            # TODO: получение информации о жильце в RK
-            get_user_info(id_user, id_chat)
-        
+            return        
 
         message_time = utils.message_datatime(message)
         self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)

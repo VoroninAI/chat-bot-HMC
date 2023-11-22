@@ -47,12 +47,30 @@ class CRUD_tblHomedata:
         with session.begin() as db:
             new_row = self.model(tag = tag, 
                                 id_user = id_user,
-                                city = city.lower(),
-                                street = street.lower(),
-                                building = building.lower(), 
-                                apartment = apartment.lower(),
-                                entrance = entrance.lower(),
-                                floor = floor.lower())
+                                city = city,
+                                street = street,
+                                building = building, 
+                                apartment = apartment,
+                                entrance = entrance,
+                                floor = floor)
+            db.add(new_row)
+
+
+    def add_dict(self, session: Session, id_user: int, address: dict) -> None:
+
+        with session.begin() as db:
+            new_row = self.model(tag = address['tag'],
+                                is_active = address['is_active'],
+                                id_house = address['id_house'],
+                                id_premise = address['id_premise'],
+                                is_residential = address['is_residential'],
+                                id_user = id_user,
+                                city = address['city'],
+                                street = address['street'],
+                                building = address['building'], 
+                                apartment = address['apartment'],
+                                entrance = address['entrance'],
+                                floor = address['floor'])
             db.add(new_row)
 
 

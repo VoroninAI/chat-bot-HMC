@@ -2,6 +2,7 @@ from ..config import bot_config
 from ..utils import utils
 from db.crud import *
 import datetime
+import ..logger
 
 
 def is_response_correct(response, id_user, id_chat):
@@ -11,13 +12,16 @@ def is_response_correct(response, id_user, id_chat):
        not 'output' in response.keys() or \
        response['output'] == {}:
 
+        logger.error('Ошибка при обработке ответа от РосКвартала. Не корректный формат ответа.')
+        logger.error(f'{response=}')
         send_error_message(id_user, id_chat)
         return False
-
     return True
 
 
 def send_error_message(id_user, id_chat):
+    logger.info('Пользователю выведенно сообщение о возникновении ошибки при отправке запроса в РосКвартал')
+
     message_text = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
                     'Информация об ошибке отправлена в РосКвартал.\n\n' + \
                     'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'

@@ -46,7 +46,8 @@ def send_request_to_RK_module(id_user , id_chat):
             'ticket_id': 'def',
             'request_type': 'addAppeal',
             'request_data': {
-                'HouseId' : int(homedata['id_house']),
+                'tag': None,
+                'HouseId': int(homedata['id_house']),
                 'PremiseId' : int(homedata['id_premise']),
                 'IsResidental' : homedata['is_residential'],
                 'DeclarantId' : int(declarant_id),
@@ -89,7 +90,6 @@ def send_request_to_RK_module(id_user , id_chat):
                     'Номер заявки: ' + str(data['AppealNumber']) + '.\n'
 
         bot_config.bot.send_message(id_user, message_text)
-        send_error_message(id_chat, id_user)
     
     except Exception as e:
         print(f'Ошибка при обработке ответа от RK модуля: {e}')

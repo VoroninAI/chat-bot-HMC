@@ -6,6 +6,8 @@ from .send_request import send_request_verification_form
 from ..RK_requests import *
 from .edit_request import edit_request_field_verification_form
 from .counters import counters_verification_form
+from ..RK_requests import is_address_correct
+import ..logger
 
 
 def request_confirm_verification_answer(call):
@@ -15,23 +17,22 @@ def request_confirm_verification_answer(call):
     Args:
         call (object): telegram-response body
     """
-    print('request_confirm_verification_answer')
-    id_user, chat_id = call.from_user.id, call.json['message']['chat']['id']
+    id_user, id_chat = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
-    # то отправляем заявку
-    # в Росквартал
+    # то отправляем заявку в Росквартал
     if call.data == 'confirm_yes':
-        send_request_to_RK_module(id_user , chat_id)
+        logger.info('Пользователь подтвердил отправку заявки')
+        send_request_to_RK_module(id_user , id_chat)
 
     # Если ответ  "Нет", 
-    # то возвращаемся к состоянию
-    # редактирования полей заявки
+    # то возвращаемся к состоянию редактирования полей заявки
     elif call.data == 'confirm_no':
-        check_request_verification_form(id_user , chat_id)
+        logger.info('Пользователь не подтвердил отправку заявки')
+        check_request_verification_form(id_user , id_chat)
 
 
-def check_request_verification_form(id_user, chat_id, message=None) -> None:
+def check_request_verification_form(id_user, id_chat, message=None) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
@@ -39,10 +40,20 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
     Если “Да”, отправка в РосКвартал. 
     Если “Нет” предложить редактировать поля заявки.
     """
-    print('check_request_verification_form')
+    logger.info('Подтверждение заполнения полей заявки у пользователя')
+    if not is_address_correct(id_user, id_chat):
+        # TODO: очистка адреса, заполнение адреса с нуля
+        address_keys = ['city', 'locality', 'street', 'building', 
+                          'apartment', 'entrance', 'floor']
+        address_fields = {}
+        for key in address_keys:
+            address_fields[key] = None
+        
+        tbl_requests.update_fields(bot_config.session, id_chat, address_fields)
+        
 
-    _class = tbl_requests.get_class(bot_config.session, chat_id)
-    request_fields = tbl_requests.get_fields(bot_config.session, chat_id)
+    _class = tbl_requests.get_class(bot_config.session, id_chat)
+    request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
     # не выбран счетчик, переход на выбор счетчиков
     if _class  == 5 and 'counter_type' not in request_fields:
@@ -70,7 +81,7 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
         utils.send_message(message.chat.id, node.text, [])
         return
 
-    request_fields = utils.get_all_request_fields(chat_id)
+    request_fields = utils.get_all_request_fields(id_chat)
     request_text = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
     request_text += 'Заявитель: '
     name_full = ''
@@ -165,17 +176,18 @@ def check_request_verification_answer(call) -> None:
     Args:
         call (object): telegram-response body
     """
-    print('check_request_verification_answer')
-    id_user , chat_id = call.from_user.id, call.json['message']['chat']['id']
+    id_user , id_chat = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
     # то подтверждаем у пользователя
     # отправку заявки
     if call.data == 'correct_yes':
-        send_request_verification_form(id_user , chat_id)
+        logger.info('Пользователь подтвердил правильность заполнения полей заявки')
+        send_request_verification_form(id_user , id_chat)
 
     # Если ответ  "Нет", 
     # то предложить форму с полями завки
     # на редактирование
     elif call.data == 'correct_no':
-        edit_request_field_verification_form(id_user , chat_id)
+        logger.info('Пользователь не подтвердил правильность заполнения полей заявки')
+        edit_request_field_verification_form(id_user , id_chat)

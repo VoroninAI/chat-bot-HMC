@@ -1,33 +1,94 @@
 from ..config import bot_config
 from db.crud import *
 from .procces_response import *
+import ..logger
 
 
 def get_user_info(id_user , id_chat):
-    declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
-    
-    if not declarant_id is None:
-        return
-
-    request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
-
-    if not 'phone_number' in request_fields.keys():
-        return
-
-    rk_request = {
-        'ticket_id': 'def',
-        'request_type': 'getDeclarant',
-        'request_data': {
-            'PhoneNumber' : request_fields['phone_number'],
-        }
-    }
-
+    print('get_user_info')
     try:
-        response = bot_config.rk(rk_request)
-        print(response)
+        declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
+        
+        if not declarant_id is None:
+            return
 
+        request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+        if not 'phone_number' in request_fields.keys():
+            return
+        
+        phone_number = request_fields['phone_number']
+
+        rk_request = {
+            'ticket_id': 'def',
+            'request_type': 'getDeclarant',
+            'request_data': {
+                'PhoneNumber' : phone_number,
+            }
+        }
     except Exception as e:
-        print(f'Ошибка при получении информации о человеке: {e}')
+        logger.error(f'Ошибка при составлении запроса в РосКвартал: {e}')
+        request_fields = None
         send_error_message(id_chat, id_user)
         return
 
+    try:
+        response = bot_config.rk(rk_request)
+    except Exception as e:
+        logger.error(f'Ошибка при получении информации в РосКвартале: {e}')
+        send_error_message(id_chat, id_user)
+        return
+
+    try:
+        if not is_response_correct(response, id_user, id_chat):
+            send_error_message(id_chat, id_user)
+            return
+
+        data = response['output']
+        if not data['Exists']:
+            return
+
+        if request_fields is None:
+            request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+        user_info = {
+            'declarant_id': data['declarantId'],
+            'last_name': data['declarantLastName'],
+            'first_name': data['declarantFirstName'],
+            'middle_name': data['declarantMiddleName']
+        }
+
+        for key, val in user_info.keys():
+            tbl_users.update_field(bot_config.session, id_user, key, val)
+            
+            if not request_fields in None and \
+                (not key in request_fields.keys() or \
+                 request_fields[key] == '' or \
+                 request_fields[key] is None):
+
+                tbl_requests.set_fields(bot_config.session, id_chat, id_user, key, val)
+
+        # for data_address in data['Addresses']:
+        #     address = {
+        #         'is_active': True,
+        #         'id_house': data_address['houseId'],
+        #         'id_premise': data_address['premiseId'],
+        #         'is_residential': data_address['isResidential'],         
+        #         'city': data_address['city'],
+        #         'locality': data_address['locality'],
+        #         'street': data_address['street'],
+        #         'building': data_address['houseNumber'],
+        #         'apartment': data_address['premiseNumber'],
+        #         'entrance': data_address['entranceNumber'],
+        #         'floor': data_address['floorNumber'],
+        #     }
+        #     tbl_homedata.add_dict(bot_config.session, id_user, address)
+
+        #     for meter in data_address['Meters']:
+        #         meter
+
+    
+    except Exception as e:
+        logger.error(f'Ошибка при обработке ответа от RK модуля: {e}')
+        send_error_message(id_chat, id_user)
+        return

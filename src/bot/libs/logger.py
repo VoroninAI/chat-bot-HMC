@@ -17,7 +17,7 @@ def _init_logger(log_level=logging.DEBUG, name=None, propagate=True):
     return logger
 
 
-def get_logger(log_level=logging.INFO, name=None, propagate=True):
+def get_logger(log_level=logging.DEBUG, name=None, propagate=True):
     global _logger
 
     if _logger is None:
