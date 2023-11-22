@@ -37,7 +37,7 @@ class CRUD_tblChats:
             with session.begin() as db:
                 db.query(self.model) \
                 .filter(tblChats.id_chat==id_chat) \
-                .update({'stage': stage})
+                .update({'stage': stage, 'status': status})
 
 
     def get_user_by_chat_id(self, session: Session, id_chat: int) -> int:
