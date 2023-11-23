@@ -4,12 +4,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bot.libs import logger
 import logging
 logging.getLogger('pika').setLevel(logging.CRITICAL)
-logging.getLogger('telebot').setLevel(logging.ERROR)
+logging.getLogger('telebot').setLevel(logging.CRITICAL)
+logging.getLogger('urllib3').setLevel(logging.CRITICAL)
 import requests
 requests.packages.urllib3.disable_warnings() 
-
-# from transformers import logging
-# logging.set_verbosity_error()
 
 
 from db.crud import *

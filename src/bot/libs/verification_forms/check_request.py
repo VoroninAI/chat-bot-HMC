@@ -43,6 +43,9 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     В качестве тестового адреса можно использовать
     """
     
+    text = 'Идет проверка введеного адреса. Пожалуйста, подождите'
+    bot_config.bot.send_message(id_user, text)
+
     if not is_address_correct(id_user, id_chat):
         address_keys = ['city', 'locality', 'street', 'building', 
                           'apartment', 'entrance', 'floor']

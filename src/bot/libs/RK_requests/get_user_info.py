@@ -17,7 +17,7 @@ def get_user_info(id_user , id_chat):
 
         if not 'phone_number' in request_fields.keys():
             return
-        
+
         phone_number = request_fields['phone_number']
 
         rk_request = {

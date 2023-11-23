@@ -27,10 +27,9 @@ class Sender(LoggingHandler):
                 headers=self.headers, 
                 data=json.dumps(dict(data)))
             
-            print(response.json())
-            
             status_code = Status(response.status_code)
             response = response.json()
+            msg = response['message']
         except Exception as e:
             status_code = Status.INTERNAL_ERROR
             msg = 'Внутренняя ошибка при отправке запроса в Росквартал'
