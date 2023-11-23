@@ -7,7 +7,8 @@ from ..RK_requests import *
 from .edit_request import edit_request_field_verification_form
 from .counters import counters_verification_form
 from ..RK_requests import is_address_correct
-import ..logger
+from bot.libs import logger
+from ..RK_requests import send_error_message
 
 
 def request_confirm_verification_answer(call):
@@ -39,19 +40,33 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     с вариантами ответа “Да”/”Нет”. 
     Если “Да”, отправка в РосКвартал. 
     Если “Нет” предложить редактировать поля заявки.
+    В качестве тестового адреса можно использовать
     """
-    logger.info('Подтверждение заполнения полей заявки у пользователя')
+    
     if not is_address_correct(id_user, id_chat):
-        # TODO: очистка адреса, заполнение адреса с нуля
         address_keys = ['city', 'locality', 'street', 'building', 
                           'apartment', 'entrance', 'floor']
         address_fields = {}
         for key in address_keys:
             address_fields[key] = None
         
-        tbl_requests.update_fields(bot_config.session, id_chat, address_fields)
-        
+        text = 'Данный адрес не относится к тестовой управляющей компаннии.\n' + \
+               'Введите другой адрес.'
+        bot_config.bot.send_message(id_user, text)
 
+        utils.transition_into_node('город', id_chat)
+        return
+
+    is_declarant_added, field = add_declarant(id_user, id_chat)
+    
+    if not is_declarant_added:
+        if not field is None:
+            utils.transition_into_node(field, id_chat)
+            return
+        send_error_message(id_user, id_chat)
+        return
+
+    logger.info(f'Подтверждение заполнения полей заявки у пользователя {id_user}')
     _class = tbl_requests.get_class(bot_config.session, id_chat)
     request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
@@ -179,15 +194,13 @@ def check_request_verification_answer(call) -> None:
     id_user , id_chat = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
-    # то подтверждаем у пользователя
-    # отправку заявки
+    # то подтверждаем у пользователя отправку заявки
     if call.data == 'correct_yes':
         logger.info('Пользователь подтвердил правильность заполнения полей заявки')
         send_request_verification_form(id_user , id_chat)
 
     # Если ответ  "Нет", 
-    # то предложить форму с полями завки
-    # на редактирование
+    # то предложить форму с полями завки на редактирование
     elif call.data == 'correct_no':
         logger.info('Пользователь не подтвердил правильность заполнения полей заявки')
         edit_request_field_verification_form(id_user , id_chat)

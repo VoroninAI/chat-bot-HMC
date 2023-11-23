@@ -1,6 +1,20 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from bot.libs import logger
+import logging
+logging.getLogger('pika').setLevel(logging.CRITICAL)
+logging.getLogger('telebot').setLevel(logging.ERROR)
+import requests
+requests.packages.urllib3.disable_warnings() 
+
+# from transformers import logging
+# logging.set_verbosity_error()
+
+
 from db.crud import *
 from libs import *
-from libs import logger
+
 
 class Bot:
     def __init__(self):
@@ -66,8 +80,7 @@ class Bot:
         Args:
             message (dict): объект сообщения
         """
-        print('message_handeler')
-        # logger.info('message_handler')
+        logger.info(f'Обработка сообщения от пользователя {message.from_user.id}')
         if is_timeout_expired(message):
             return
         
@@ -88,8 +101,8 @@ class Bot:
         if not parent_node is None and not parent_node.db_field_name is None:
             tbl_requests.set_fields(bot_config.session, id_user, id_chat, parent_node.db_field_name, message.text)
 
-        if parent_node.class_name == 'телефон':
-            get_user_info(id_user, id_chat)
+        # if parent_node.class_name == 'телефон':
+        #     get_user_info(id_user, id_chat)
 
         # ввод текстового ответа
         if node is None:
@@ -146,7 +159,7 @@ class Bot:
 
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
-        print('text_handler')
+        logger.info(f'Обработка текстового сообщения от пользователя {message.from_user.id}')
         id_chat = message.chat.id
         id_user = message.from_user.id
         message_text = message.text

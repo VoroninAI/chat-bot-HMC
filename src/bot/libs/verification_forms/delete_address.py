@@ -4,6 +4,7 @@ from ..utils import utils
 from telebot import types
 import telebot
 from .choose_address import choose_address_verification_form
+from bot.libs import logger
 
 def delete_address_verification_form(call):
     """

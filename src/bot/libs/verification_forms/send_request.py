@@ -1,5 +1,6 @@
 from ..config import bot_config
 from telebot import types
+from bot.libs import logger
 
 
 def send_request_verification_form(id_user: int, chat_id: int) -> None:

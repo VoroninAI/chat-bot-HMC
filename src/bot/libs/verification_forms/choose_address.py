@@ -4,6 +4,7 @@ from ..utils import utils
 from telebot import types
 from .counters import counters_verification_form
 from .check_request import check_request_verification_form
+from bot.libs import logger
 
 
 def choose_address_verification_form(id_user, message, node = None):
@@ -50,13 +51,6 @@ def choose_address_verification_form(id_user, message, node = None):
         markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
     markup.add(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
     markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
-    
-    # tbl_messages.add(bot_config.session,
-    #                 id_chat = message.chat.id,
-    #                 tg_id_message = message.message_id, 
-    #                 message_text = message_text,
-    #                 last_button_id = node.id,
-    #                 time = message_time)
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 

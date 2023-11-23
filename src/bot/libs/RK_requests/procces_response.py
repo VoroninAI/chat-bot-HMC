@@ -2,7 +2,7 @@ from ..config import bot_config
 from ..utils import utils
 from db.crud import *
 import datetime
-import ..logger
+from bot.libs import logger
 
 
 def is_response_correct(response, id_user, id_chat):
@@ -13,7 +13,7 @@ def is_response_correct(response, id_user, id_chat):
        response['output'] == {}:
 
         logger.error('Ошибка при обработке ответа от РосКвартала. Не корректный формат ответа.')
-        logger.error(f'{response=}')
+        logger.debug(f'{response=}')
         send_error_message(id_user, id_chat)
         return False
     return True

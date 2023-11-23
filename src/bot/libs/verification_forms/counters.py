@@ -2,6 +2,7 @@ from db.crud import *
 from ..config import bot_config
 from ..utils import utils
 from telebot import types
+from bot.libs import logger
 
 
 def counters_verification_form(id_user, id_home, message, node = None):

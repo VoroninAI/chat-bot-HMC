@@ -9,6 +9,7 @@ from telebot import TeleBot
 from rabbitmq import RabbitMQ
 from .graph import Graph
 from .rk_stub import RK_Pipeline
+from bot.libs import logger
 
 
 class Buttons(enum.Enum):

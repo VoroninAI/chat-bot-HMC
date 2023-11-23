@@ -6,6 +6,7 @@ from libs.config import Buttons, bot_config
 from .graph import Node
 from db.crud import *
 from .number_extractor.extractor import number_extractor
+from bot.libs import logger
 
 
 class Utils:
@@ -220,10 +221,10 @@ class Utils:
            node.node_type == 'SKIP':  
 
             while not node is None and \
-                 ((node.db_field_name in bot_config.fields_system_names.keys() and\
+                 ((node.db_field_name in bot_config.fields_system_names.keys() and \
                  utils.is_field_in_db(id_chat, node.db_field_name)) or \
-                 node.node_type == 'SKIP'):            
-                
+                 node.node_type == 'SKIP'):
+
                 node = bot_config.graph.get_child_node(node.id)
                 is_node_changed = True
 
@@ -314,7 +315,22 @@ class Utils:
         request_fields['subclass'] = subclass
 
         return request_fields
-    
+
+
+    def transition_into_node(self, node_name, id_chat):
+        node = bot_config.graph.get_node_by_name(node_name)
+
+        tbl_messages.add(bot_config.session,
+                    id_chat = id_chat,
+                    tg_id_message = 1, 
+                    message_text = node.text, 
+                    last_button_id = node.id,
+                    time = datetime.datetime.now())
+        
+        buttons = utils.make_buttons(node)        
+        utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+
+
     def get_messages(self, chat_id) -> dict:
         print('get_messages')
         ...

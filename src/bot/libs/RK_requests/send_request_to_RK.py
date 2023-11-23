@@ -2,10 +2,11 @@ from ..config import bot_config
 from ..utils import utils
 from db.crud import *
 from .procces_response import *
+from bot.libs import logger
 
 
 def send_request_to_RK_module(id_user , id_chat):
-    print('send_request_to_RK_module')
+    logger.info(f'Отправка заявки в РосКвартал от пользователя {id_user}')
     try:
         # обновление данных о пользователе в БД
         request = utils.get_all_request_fields(id_chat)
@@ -25,7 +26,8 @@ def send_request_to_RK_module(id_user , id_chat):
         # message_history = utils.get_messages(id_chat)
 
     except Exception as e:
-        print(f'Ошибка обновлении данных пользователя в БД перед отправкой в RK модуль: {e}')
+        logger.error(f'Ошибка обновлении данных пользователя в БД перед отправкой в RK модуль')
+        logger.error(str(e))
         send_error_message(id_chat, id_user)
         return
 
@@ -64,15 +66,16 @@ def send_request_to_RK_module(id_user , id_chat):
                 # TODO: возвращать на заполнение поля
                 ...
     except Exception as e:
-        print(f'Ошибка при сборке заявки для RK модуля: {e}')
+        logger.error(f'Ошибка при сборке заявки для RK модуля')
+        logger.error(str(e))
         send_error_message(id_chat, id_user)
         return
-
     try:
         response = bot_config.rk(rk_request)
-        print(response)
+
     except Exception as e:
-        print(f'Ошибка при отправке заявки в RK модуль: {e}')
+        logger.error(f'Ошибка при отправке заявки в RK модуль')
+        logger.error(str(e))
         send_error_message(id_chat, id_user)
         return
 
@@ -85,13 +88,14 @@ def send_request_to_RK_module(id_user , id_chat):
 
         tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'AppealNumber', data['AppealNumber'])
         tbl_requests.close_requests(bot_config.session, id_chat, 'ACCEPTED')
-        
+
         message_text = 'Заявка успешно отправлена в управляющую компанию!\n' + \
                     'Номер заявки: ' + str(data['AppealNumber']) + '.\n'
 
         bot_config.bot.send_message(id_user, message_text)
     
     except Exception as e:
-        print(f'Ошибка при обработке ответа от RK модуля: {e}')
+        logger.error(f'Ошибка при обработке ответа от RK модуля')
+        logger.error(str(e))
         send_error_message(id_chat, id_user)
         return

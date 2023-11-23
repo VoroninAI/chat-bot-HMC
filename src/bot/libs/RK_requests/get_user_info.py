@@ -1,7 +1,8 @@
+from bot.libs import logger
 from ..config import bot_config
 from db.crud import *
 from .procces_response import *
-import ..logger
+
 
 
 def get_user_info(id_user , id_chat):
@@ -27,7 +28,8 @@ def get_user_info(id_user , id_chat):
             }
         }
     except Exception as e:
-        logger.error(f'Ошибка при составлении запроса в РосКвартал: {e}')
+        logger.error(f'Ошибка при составлении запроса в РосКвартал')
+        logger.error(str(e))
         request_fields = None
         send_error_message(id_chat, id_user)
         return
@@ -35,7 +37,8 @@ def get_user_info(id_user , id_chat):
     try:
         response = bot_config.rk(rk_request)
     except Exception as e:
-        logger.error(f'Ошибка при получении информации в РосКвартале: {e}')
+        logger.error(f'Ошибка при получении информации в РосКвартале')
+        logger.error(str(e))
         send_error_message(id_chat, id_user)
         return
 
@@ -89,6 +92,7 @@ def get_user_info(id_user , id_chat):
 
     
     except Exception as e:
-        logger.error(f'Ошибка при обработке ответа от RK модуля: {e}')
+        logger.error(f'Ошибка при обработке ответа от RK модуля')
+        logger.error(str(e))
         send_error_message(id_chat, id_user)
         return

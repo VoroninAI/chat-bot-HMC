@@ -3,6 +3,7 @@ from .config import bot_config
 from db.crud import tbl_messages, tbl_requests, tbl_users
 from telebot import types
 from .verification_forms import *
+from bot.libs import logger
 
 
 def command_help(message : dict) -> None:
@@ -121,8 +122,13 @@ def command_about_company(message : dict) -> None:
 
 def is_timeout_expired(message):
     if not tbl_messages.is_recent_message(bot_config.session, message.chat.id):
+        logger.info(f'Сессия с пользователем {message.chat.id} закрыта по таймауту')
         tbl_requests.close_requests(bot_config.session, message.chat.id, 'TIMEOUT')
-        start_after_verification_message_object(message, 'Время ожидание превышено. Начало нового диалога.')
+
+        text = 'Предыдущий диалог завершен, поскольку было превышено время ожидания.\n' + \
+               'Для начала нового диалога введите команду /start'
+
+        start_after_verification_message_object(message, text)
         return True
     
     return False

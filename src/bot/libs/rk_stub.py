@@ -1,4 +1,3 @@
-import json
 from typing import Union
 from pydantic import ValidationError
 from uuid import UUID
@@ -152,7 +151,7 @@ class RK_Pipeline:
                 # ok
                 case Status.OK:
                     try:
-                        response['output'] = parent.Output(**output_body).model_dump_json()
+                        response['output'] = parent.Output(**output_body).model_dump()
                     except ValidationError as e:
                         msg = 'Ответ от Росквартала некорректен'
                         self.log.error(msg)

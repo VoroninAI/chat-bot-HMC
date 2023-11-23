@@ -93,24 +93,6 @@ class CRUD_tblRequests:
                 .update({'subclass': new_subclass})
 
 
-    # def set_ner(self, session: Session, id_chat: int, ner_json: json) -> None:
-    #     request_exists = self.exists(session, id_chat, 'DEFINING')
-    #     # TODO: заменить затирание полей на обновление не пустых полей
-
-    #     if not request_exists:
-    #         with session.begin() as db:
-    #             new_row = self.model(id_chat=id_chat, 
-    #                                  status='DEFINING',
-    #                                  fields=ner_json)
-    #             db.add(new_row)
-    #     else:
-    #         with session.begin() as db:
-    #             q = db.query(self.model) \
-    #                 .filter(tblRequests.id_chat==id_chat) \
-    #                 .filter(tblRequests.status=='DEFINING') \
-    #                 .update({'fields': ner_json})
-
-
     def get_subclass(self, session: Session, id_chat: str):
         with session.begin() as db:
             q = db.query(self.model) \
@@ -171,8 +153,8 @@ class CRUD_tblRequests:
             return
         
         for key, value in fields.items():
-            if value == '' or value is None:
-                continue
+            # if value == '' or value is None:
+            #     continue
             request_fields[key] = value
 
         with session.begin() as db:

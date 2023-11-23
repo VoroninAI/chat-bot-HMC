@@ -3,6 +3,7 @@ from telebot import types
 from db.crud import *
 from ..config import bot_config
 from ..utils import utils
+from bot.libs import logger
 
 
 def class_verification_form(message: dict, node: Node) -> None:

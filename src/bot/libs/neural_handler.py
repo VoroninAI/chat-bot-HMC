@@ -4,7 +4,7 @@ from .verification_forms._class import class_verification_form
 from db.crud import tbl_requests
 import random
 import hashlib
-from pymorphy2 import MorphAnalyzer
+from bot.libs import logger
 
 
 def neural_handler(message) -> None:
