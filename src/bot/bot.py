@@ -78,7 +78,7 @@ class Bot:
         
         # находим состояние, в котором находился диалог ранее
         node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
-
+        
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
 
