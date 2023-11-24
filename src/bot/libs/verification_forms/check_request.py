@@ -88,10 +88,10 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
 
     address_full = 'Адрес: '
     if "city" in request_fields:
-        address_full += "г. " + request_fields["city"].capitalize() + ', '
+        address_full += "г. " + request_fields["city"] + ', '
 
     if "street" in request_fields:
-        address_full += request_fields["street"].capitalize() + ', '
+        address_full += request_fields["street"] + ', '
 
     if "building" in request_fields:
         address_full += "д. " + request_fields["building"] + ', '
@@ -135,12 +135,12 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
                                 ".\nПоказания по "+ type_counters + \
                                 " составляют: " + request_fields["count"]+ '.\n'
         else:
-            request_text += "Класс проблемы: " + request_fields['_class'] + ".\n\n"
+            request_text += "Тип проблемы: " + request_fields['_class'] + ".\n\n"
     
     if not ('_class' in request_fields and request_fields['_class'] == 'Передача показаний') and \
         ('subclass' in request_fields and not request_fields['subclass'] is None) or \
         ('text' in request_fields and not request_fields['text'] is None):
-        request_text += "Краткое описание проблемы: "
+        request_text += "Текст обращения: "
 
         if 'subclass' in request_fields and not request_fields['subclass'] is None:
             request_text += request_fields['subclass'] + ". "

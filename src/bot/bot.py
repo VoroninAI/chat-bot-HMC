@@ -442,7 +442,7 @@ class Bot:
                                 id_user, cur_node.text, call.message.id, message_time, id_chat, call.message)
 
         if call.data == 'class_no':
-            text = 'Не удалось распознать класс. Попробуйте описать проблему более подробно или выбрать класс при помощи кнопок'
+            text = 'Не удалось распознать класс. Опишите проблему более подробно или выберите класс при помощи кнопок'
             start_after_verification(call, text)
 
 
