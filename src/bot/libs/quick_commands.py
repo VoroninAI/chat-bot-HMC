@@ -1,6 +1,6 @@
 from .utils import utils
 from .config import bot_config
-from db.crud import tbl_messages, tbl_requests, tbl_users
+from db.crud import tbl_messages, tbl_requests, tbl_users, tbl_chats
 from telebot import types
 from .verification_forms import *
 
@@ -51,6 +51,9 @@ def command_start(message : dict) -> None:
                         time = message_dt)
 
     #TODO поменять на TIMEOUT после обновления миграции
+    # tbl_chats.set_status(bot_config.session, 
+    #                         message.chat.id, 
+    #                         'SMART_REQUEST')
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)
 

@@ -9,7 +9,7 @@ def counters_verification_form(id_user, id_home, message, node = None):
     counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
 
     if len(counters_list) < 1:
-        message_text = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
+        message_text =  'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
                         'Добавить счетчики может только управляющая компания.\n\n' + \
                         'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
                         'Для начала нового диалога введите команду /start.'

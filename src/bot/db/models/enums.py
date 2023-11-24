@@ -12,7 +12,8 @@ enumChatStatus = ENUM(
     'EDIT_PSAMPLE',
     'LINK_PHONE', 
     'CREATE_PSAMPLE',
-    'IDLE', name='enumChatStatus')
+    'IDLE',
+    'EDIT_FORM', name='enumChatStatus')
 
 enumReqStatus = ENUM(
     'DEFINING', 
