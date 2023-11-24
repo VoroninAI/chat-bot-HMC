@@ -73,6 +73,25 @@ class CRUD_tblChats:
             db.query(self.model) \
             .filter(tblChats.id_chat==id_chat) \
             .update({'stage': stage})
+    
+    def set_status(self, session: Session, id_chat: int, status: int) -> int:
+        with session.begin() as db:
+            db.query(self.model) \
+            .filter(tblChats.id_chat==id_chat) \
+            .update({'status': status})
+    
+    def get_status(self, session: Session, id_chat: int) -> int:
+        chat_exists = self.exists(session, id_chat)
+
+        if chat_exists:
+            with session.begin() as db:
+                q = db.query(self.model) \
+                      .filter(self.model.id_chat == id_chat) \
+                      .first()
+
+                if q is not None:
+                    status = q.status
+                    return status
 
 
 tbl_chats = CRUD_tblChats(tblChats)
