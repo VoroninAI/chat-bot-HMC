@@ -16,10 +16,6 @@ def request_confirm_verification_answer(call):
         call (object): telegram-response body
     """
     print('request_confirm_verification_answer')
-    #включаем чатик
-    tbl_chats.set_status(bot_config.session, 
-                        call.message.chat.id, 
-                        'SMART_REQUEST')
     id_user, chat_id = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 

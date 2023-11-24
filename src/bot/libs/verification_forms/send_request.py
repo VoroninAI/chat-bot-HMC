@@ -13,11 +13,6 @@ def send_request_verification_form(id_user: int, chat_id: int) -> None:
         chat_id (int): Идентификатор чата.
     """
     print('send_request_verification_form')
-    #выключаем чатик
-    tbl_chats.set_status(bot_config.session, 
-                                chat_id, 
-                                'EDIT_FORM')
-    
     markup = types.InlineKeyboardMarkup()
     markup.add(
         types.InlineKeyboardButton("Да", callback_data='confirm_yes'),

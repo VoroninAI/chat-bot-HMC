@@ -55,11 +55,6 @@ def delete_address_verification_form(call):
     keyboard.append(_list)
 
     reply_markup = types.InlineKeyboardMarkup(keyboard)
-
-    # меняем статус чата 
-    tbl_chats.set_status(bot_config.session, 
-                                call.message.chat.id, 
-                                'EDIT_FORM')
     tbl_messages.add(bot_config.session,
                     id_chat = call.message.chat.id,
                     tg_id_message = call.message.message_id, 
@@ -79,10 +74,6 @@ def delete_address_verification_answer(call):
     """
     id_chat = call.message.chat.id
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session,id_chat)
-    #включаем чатик
-    tbl_chats.set_status(bot_config.session, 
-                        id_chat, 
-                        'SMART_REQUEST')
     if call.data.startswith('do_del_'):
         choice = call.data.split('_')[2]
         
