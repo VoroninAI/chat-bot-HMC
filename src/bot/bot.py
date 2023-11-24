@@ -61,7 +61,7 @@ class Bot:
 
 
     def message_handeler(self, message: dict) -> None:
-        """Обработка сообщений
+        """Обработка текстовых сообщений сообщений
 
         Args:
             message (dict): объект сообщения

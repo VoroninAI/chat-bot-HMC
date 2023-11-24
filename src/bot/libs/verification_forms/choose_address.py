@@ -50,7 +50,6 @@ def choose_address_verification_form(id_user, message, node = None):
     tree_in_row = 0
     _list = []
     keyboard = []
-    print(addr_number)
     for i in range(addr_number):
         #добавляем в одну строку кнопки (максимум 2 в строке)
 
@@ -69,8 +68,8 @@ def choose_address_verification_form(id_user, message, node = None):
             keyboard.append(_list)
 
     _list = []
-    _list.append(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
-    _list.append(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
+    _list.append(types.InlineKeyboardButton(f"удалить один из адресов", callback_data='del_addr'))
+    _list.append(types.InlineKeyboardButton(f"добавить новый адрес", callback_data='other_addr'))
     keyboard.append(_list)
     reply_markup = types.InlineKeyboardMarkup(keyboard)
     
