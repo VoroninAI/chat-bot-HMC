@@ -44,12 +44,20 @@ def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
         if i == len(request_fields)-1:
             keyboard.append(_list)
     reply_markup = types.InlineKeyboardMarkup(keyboard)
-    reply_message = "Выберите поле для редактирования:"
+    reply_message = "Выберите поле которое хотите отредактировать:"
+    tbl_chats.set_status(bot_config.session, 
+                                chat_id, 
+                                'EDIT_FORM')
     bot_config.bot.send_message(id_user, reply_message, reply_markup=reply_markup) 
 
 
 def edit_request_field_verification_answer(call) -> None:
     print('edit_request_field_verification_answer')
+    
+    tbl_chats.set_status(bot_config.session, 
+                        call.message.chat.id, 
+                        'SMART_REQUEST')
+    
     if not call.data.startswith('edit_field_'):
         return None
     

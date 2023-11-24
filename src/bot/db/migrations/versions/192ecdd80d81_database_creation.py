@@ -36,7 +36,7 @@ def upgrade() -> None:
     op.create_table('tblChats',
     sa.Column('id_chat', sa.Integer(), nullable=False),
     sa.Column('id_user', sa.Integer(), nullable=False),
-    sa.Column('status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE', name='enumChatStatus'), nullable=False),
+    sa.Column('status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE','EDIT_FORM', name='enumChatStatus'), nullable=False),
     sa.Column('stage', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['id_user'], ['tblUsers.id_user'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_chat')

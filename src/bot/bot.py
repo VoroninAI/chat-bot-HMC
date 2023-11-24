@@ -89,7 +89,23 @@ class Bot:
 
         # ввод текстового ответа
         if node is None:
-
+            status = tbl_chats.get_status(bot_config.session, 
+                                message.chat.id)
+            if status == 'EDIT_FORM':
+                chat_id = message.chat.id
+                id_user = message.from_user.id
+                message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
+                message_time = utils.message_datatime(message)
+                tbl_messages.add(bot_config.session, 
+                                id_chat = chat_id, 
+                                tg_id_message = message.message_id, 
+                                message_text = message_text, 
+                                last_button_id = last_button_id,
+                                time = utils.message_datatime(message))
+                
+                utils.send_message(id_user, message_text, [])
+                self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
+                return
             # ввод текста вне сценария по кнопкам
             self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
             # bot_config.verification_started = False
@@ -349,53 +365,53 @@ class Bot:
                             message.text, message.id, message_time, message.chat.id)
 
 
-    def choose_address_verification_answer(self, call):
-        if not hasattr(call, 'data'):
-            self.message_handeler(call)
+    # def choose_address_verification_answer(self, call):
+    #     if not hasattr(call, 'data'):
+    #         self.message_handeler(call)
 
-        id_chat = call.message.chat.id
-        id_user = call.from_user.id
-        message_time = utils.message_datatime(call.message)
+    #     id_chat = call.message.chat.id
+    #     id_user = call.from_user.id
+    #     message_time = utils.message_datatime(call.message)
         
-        address = tbl_homedata.get_addresses_for_user(
-                                    bot_config.session, id_chat)
+    #     address = tbl_homedata.get_addresses_for_user(
+    #                                 bot_config.session, id_chat)
         
-        node = bot_config.graph.get_node_by_class_number(5)
-        if call.data.startswith('do_choice_'):
-            addres_number = call.data.split('_')[2]
+    #     node = bot_config.graph.get_node_by_class_number(5)
+    #     if call.data.startswith('do_choice_'):
+    #         addres_number = call.data.split('_')[2]
 
-            if not addres_number:
-                # TODO: как может возникнуть такой вариант?  
-                # ХD
-                return
+    #         if not addres_number:
+    #             # TODO: как может возникнуть такой вариант?  
+    #             # ХD
+    #             return
             
-            message_text = f'вы выбрали адрес {int(addres_number) + 1}'
+    #         message_text = f'вы выбрали адрес {int(addres_number) + 1}'
             
             
-            tbl_messages.add(bot_config.session,
-                                id_chat = call.message.chat.id,
-                                tg_id_message = call.message.message_id, 
-                                message_text = message_text,
-                                last_button_id = node.id,
-                                time = message_time)
+    #         tbl_messages.add(bot_config.session,
+    #                             id_chat = call.message.chat.id,
+    #                             tg_id_message = call.message.message_id, 
+    #                             message_text = message_text,
+    #                             last_button_id = node.id,
+    #                             time = message_time)
             
-            utils.send_message(id_chat, message_text, [])
-            choosen_address = address[int(addres_number)]
+    #         utils.send_message(id_chat, message_text, [])
+    #         choosen_address = address[int(addres_number)]
 
-            for field in choosen_address:
-                tbl_requests.set_fields(bot_config.session, 
-                                        id_chat, 
-                                        id_user,
-                                        field, 
-                                        choosen_address[field])
+    #         for field in choosen_address:
+    #             tbl_requests.set_fields(bot_config.session, 
+    #                                     id_chat, 
+    #                                     id_user,
+    #                                     field, 
+    #                                     choosen_address[field])
 
-            counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
+    #         counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
 
-        elif call.data =='del_addr':
-            delete_address_verification_form(call)
+    #     elif call.data =='del_addr':
+    #         delete_address_verification_form(call)
 
-        elif call.data == 'other_addr':
-            add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
+    #     elif call.data == 'other_addr':
+    #         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 
     def class_verification_answer(self, call):
@@ -444,7 +460,11 @@ class Bot:
             types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
             types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
         
+        tbl_chats.set_status(bot_config.session, 
+                                message.chat.id, 
+                                'EDIT_FORM')
         bot_config.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
+
         return bot_config.bot.register_next_step_handler(message, self.cancel_verification_answer)
 
 
@@ -461,7 +481,11 @@ class Bot:
             else:
                 self.message_handeler(call)
             return
-
+        
+        tbl_chats.set_status(bot_config.session, 
+                        call.message.chat.id, 
+                        'SMART_REQUEST')
+        
         if call.data == 'cancel_yes':
             tbl_requests.close_requests(bot_config.session, call.message.chat.id, 'TIMEOUT')
             text = 'Диалог завершен.\n\nДля начала нового диалога введите команду /start.'
@@ -472,7 +496,7 @@ class Bot:
             last_button_id = tbl_messages.get_last_button_id(bot_config.session, call.message.chat.id)
             cur_node = bot_config.graph.get_node_by_id(last_button_id)
             buttons = utils.make_buttons(cur_node)
-            text = 'продолжается заполнение заявки. ' + cur_node.text
+            text = 'Продолжается заполнение заявки. ' + cur_node.text
             utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
             return
 

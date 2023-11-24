@@ -14,6 +14,9 @@ def choose_address_verification_form(id_user, message, node = None):
         id_user (int): id пользователя
     """
     print('choose_address_verification_form')
+
+
+    # получаем и выводим список адресов
     address = address_search(message.chat.id)
 
     if not address is None:
@@ -61,14 +64,20 @@ def choose_address_verification_form(id_user, message, node = None):
             _list = []
             _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
             tree_in_row += 1
+
         if i == addr_number-1:
             keyboard.append(_list)
-
 
     _list = []
     _list.append(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
     _list.append(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
     keyboard.append(_list)
+
+    # меняем статус чата 
+    tbl_chats.set_status(bot_config.session, 
+                                message.chat.id, 
+                                'EDIT_FORM')
+    
     reply_markup = types.InlineKeyboardMarkup(keyboard)
     
     bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
@@ -76,8 +85,13 @@ def choose_address_verification_form(id_user, message, node = None):
 
 def choose_address_verification_answer(call):
     from .delete_address import delete_address_verification_form
-    print('choose_address_verification_answer')
     id_chat = call.message.chat.id
+    #включаем чатик
+    tbl_chats.set_status(bot_config.session, 
+                        id_chat, 
+                        'SMART_REQUEST')
+    print('choose_address_verification_answer')
+   
     id_user = call.from_user.id
     address = tbl_homedata.get_addresses_for_user(
                                 bot_config.session, id_chat)
