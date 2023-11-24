@@ -37,13 +37,35 @@ def counters_verification_form(id_user, id_home, message, node = None):
     for key in counters.keys():
         message_text += f'\n {key + 1}) {counters[key]}.'
     
-    markup = types.InlineKeyboardMarkup()
-
+    # markup = types.InlineKeyboardMarkup()
+    tree_in_row = 0
+    _list = []
+    keyboard = []
+    # print(addr_number)
     counter_number = len(counters_list)
     for i in range(counter_number):
-        markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data = f'counters_{i}'))
+        print(counter_number)
+        if tree_in_row < 2:         
+           _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data = f'counters_{i}'))
+           tree_in_row += 1
+        else: 
+            #создаем новую строку, чтобы потом добавлять в нее кнопки
+            tree_in_row = 0
+            keyboard.append(_list)
+            _list = []
+            _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data = f'counters_{i}'))
+            tree_in_row += 1
+        if i == counter_number-1:
+            keyboard.append(_list)
 
-    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+    _list = []
+    # _list.append(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
+    keyboard.append(_list)
+    reply_markup = types.InlineKeyboardMarkup(keyboard)
+    # for i in range(counter_number):
+    #     markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data = f'counters_{i}'))
+
+    bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
 
 
 def counters_verification_answer(call):
