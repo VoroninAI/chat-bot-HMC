@@ -33,6 +33,12 @@ class Messages(enum.Enum):
     class_verification = 'Вы хотите сообщить о проблеме класса: '
     choose_address = 'Выберите один из существующих адресов: '
     coosen_address = 'Выбран адрес '
+    incorrect_address = 'Данный адрес не относится к тестовой управляющей компаннии.\n'
+    another_address = 'Введите другой адрес.'
+    declarant = 'Заявитель: '
+    check_request = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
+    subclass = "Краткое описание проблемы: "
+    check_request_question = 'Все поля заполнены верно?'
 
 
 class BotConfig():

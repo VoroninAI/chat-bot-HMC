@@ -1,4 +1,4 @@
-from ..config import bot_config
+from ..config import bot_config, Messages
 from ..utils import utils
 from db.crud import *
 from telebot import types
@@ -58,8 +58,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         for key in address_keys:
             address_fields[key] = None
 
-        text = 'Данный адрес не относится к тестовой управляющей компаннии.\n' + \
-               'Введите другой адрес.'
+        text = Messages.incorrect_address.value + Messages.another_address.value
         bot_config.bot.send_message(id_user, text)
 
         utils.transition_into_node('город', id_chat)
@@ -105,8 +104,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         return
 
     request_fields = utils.get_all_request_fields(id_chat)
-    request_text = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
-    request_text += 'Заявитель: '
+    request_text = Messages.check_request.value + Messages.declarant.value
     name_full = ''
 
     if "last_name" in request_fields:
@@ -172,7 +170,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     if not ('_class' in request_fields and request_fields['_class'] == 'Передача показаний') and \
         ('subclass' in request_fields and not request_fields['subclass'] is None) or \
         ('text' in request_fields and not request_fields['text'] is None):
-        request_text += "Краткое описание проблемы: "
+        request_text += Messages.subclass.value
 
         if 'subclass' in request_fields and not request_fields['subclass'] is None:
             request_text += request_fields['subclass'] + ". "
@@ -182,7 +180,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         
         request_text += '\n\n'
     
-    request_text += 'Все поля заполнены верно?'
+    request_text += Messages.check_request_question.value
 
     markup = types.InlineKeyboardMarkup()
     markup.add(
