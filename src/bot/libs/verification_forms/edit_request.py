@@ -18,20 +18,34 @@ def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
     """
     print('select_request_field_display')
     
-    markup = types.InlineKeyboardMarkup()
+    # markup = types.InlineKeyboardMarkup()
     request_fields = utils.get_all_request_fields(chat_id)
-
-    for field in request_fields:
+    print(request_fields)
+    tree_in_row = 0
+    _list = []
+    keyboard = []
+    for i, field in enumerate(request_fields):
         if field in bot_config.fields_users_names.keys() and \
             not request_fields[field] is None and \
             field != 'subclass':
-
-            markup.add(
-                types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+            if tree_in_row < 2:  
+                
+                _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
                                             callback_data = 'edit_field_' + field))
-    
+                tree_in_row += 1
+            else: 
+                #создаем новую строку, чтобы потом добавлять в нее кнопки
+                tree_in_row = 0
+                keyboard.append(_list)
+                _list = []
+                _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                            callback_data = 'edit_field_' + field))
+                tree_in_row += 1
+        if i == len(request_fields)-1:
+            keyboard.append(_list)
+    reply_markup = types.InlineKeyboardMarkup(keyboard)
     reply_message = "Выберите поле для редактирования:"
-    bot_config.bot.send_message(id_user, reply_message, reply_markup=markup) 
+    bot_config.bot.send_message(id_user, reply_message, reply_markup=reply_markup) 
 
 
 def edit_request_field_verification_answer(call) -> None:

@@ -78,7 +78,7 @@ class Bot:
         
         # находим состояние, в котором находился диалог ранее
         node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
-
+        
         if last_button_id is None:
             last_button_id = bot_config.start_node_id
 
@@ -426,7 +426,7 @@ class Bot:
                                 id_user, cur_node.text, call.message.id, message_time, id_chat, call.message)
 
         if call.data == 'class_no':
-            text = 'Не удалось распознать класс, выберете класс при помощи кнопок'
+            text = 'Не удалось распознать класс. Опишите проблему более подробно или выберите класс при помощи кнопок'
             start_after_verification(call, text)
 
 

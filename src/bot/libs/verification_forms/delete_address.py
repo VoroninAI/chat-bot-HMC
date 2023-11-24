@@ -31,12 +31,32 @@ def delete_address_verification_form(call):
     for key, _ in enumerate(dict_addresses):
         message_text+= f'\n {key+1}) {dict_addresses[key]}.'
 
-    markup = types.InlineKeyboardMarkup()
-
+    tree_in_row = 0
+    _list = []
+    keyboard = []
+    # print(addr_number)
     for i in range(addr_number):
-        markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+        #добавляем в одну строку кнопки (максимум 2 в строке)
 
-    markup.add(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
+        if tree_in_row < 2:         
+           _list.append(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+           tree_in_row += 1
+        else: 
+            #создаем новую строку, чтобы потом добавлять в нее кнопки
+            tree_in_row = 0
+            keyboard.append(_list)
+            _list = []
+            _list.append(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+            tree_in_row += 1
+        if i == addr_number-1:
+            keyboard.append(_list)
+    _list = []
+    _list.append(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
+    keyboard.append(_list)
+    # for i in range(addr_number):
+    #     markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+    reply_markup = types.InlineKeyboardMarkup(keyboard)
+    # markup.add(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
     tbl_messages.add(bot_config.session,
                     id_chat = call.message.chat.id,
                     tg_id_message = call.message.message_id, 
@@ -44,7 +64,7 @@ def delete_address_verification_form(call):
                     last_button_id = node.id,
                     time = utils.message_datatime(call.message))
     
-    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+    bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
     bot_config.bot.register_callback_query_handler(call.message, delete_address_verification_answer)
 
 

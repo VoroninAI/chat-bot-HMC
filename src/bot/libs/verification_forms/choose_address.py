@@ -43,22 +43,35 @@ def choose_address_verification_form(id_user, message, node = None):
     
     for key in dict_addresses.keys():
         message_text+= f'\n {key + 1}) {dict_addresses[key]}.'
-
-    markup = types.InlineKeyboardMarkup()
     
+    tree_in_row = 0
+    _list = []
+    keyboard = []
+    print(addr_number)
     for i in range(addr_number):
-        markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
-    markup.add(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
-    markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
+        #добавляем в одну строку кнопки (максимум 2 в строке)
+
+        if tree_in_row < 2:         
+           _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
+           tree_in_row += 1
+        else: 
+            #создаем новую строку, чтобы потом добавлять в нее кнопки
+            tree_in_row = 0
+            keyboard.append(_list)
+            _list = []
+            _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
+            tree_in_row += 1
+        if i == addr_number-1:
+            keyboard.append(_list)
+
+
+    _list = []
+    _list.append(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
+    _list.append(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
+    keyboard.append(_list)
+    reply_markup = types.InlineKeyboardMarkup(keyboard)
     
-    # tbl_messages.add(bot_config.session,
-    #                 id_chat = message.chat.id,
-    #                 tg_id_message = message.message_id, 
-    #                 message_text = message_text,
-    #                 last_button_id = node.id,
-    #                 time = message_time)
-    
-    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+    bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
 
 
 def choose_address_verification_answer(call):

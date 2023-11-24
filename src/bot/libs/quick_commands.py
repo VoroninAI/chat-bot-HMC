@@ -66,8 +66,12 @@ def command_about_company(message : dict) -> None:
     if is_timeout_expired(message):
         return
     id_user = message.from_user.id
-    text = 'время работы УК. \n Место работы УК'
-    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    text = 'Время работы УК. \nМесто работы УК\nНомер диспетчерской службы: 8 800 500-65-61 УК'
+    markup = types.InlineKeyboardMarkup()
+    button = types.InlineKeyboardButton(text='Открыть сайт', url='https://roskvartal.ru/')
+    markup.add(button)
+    bot_config.bot.send_message(id_user, text, reply_markup=markup)
+    # utils.send_message(id_user, text, [], reply_markup=markup)
 
 
 # def cancel_verification_form(message) -> None:
