@@ -75,11 +75,11 @@ def command_about_company(message : dict) -> None:
     text = 'Тестовая управляющая компания\n\n' + \
             '<b>Часы работы:</b> \n\n' + \
             '             понедельник  09:00–18:00\n' + \
-            '             вторник      09:00–18:00\n' + \
-            '             среда        09:00–18:00\n' + \
-            '             четверг      09:00–18:00\n' + \
-            '             пятница      09:00–18:00\n' + \
-            '             суббота      Закрыто\n' + \
+            '             вторник         09:00–18:00\n' + \
+            '             среда            09:00–18:00\n' + \
+            '             четверг         09:00–18:00\n' + \
+            '             пятница         09:00–18:00\n' + \
+            '             суббота         Закрыто\n' + \
             '             воскресенье  Закрыто\n\n' + \
             '<b>Адрес:</b> 185035, г. Петрозаводск, ул. Шотмана, д. 13, офис 20.\n\n' + \
             '<b>Телефон:</b> +7 900-900-90-90\n\n' + \
@@ -87,7 +87,7 @@ def command_about_company(message : dict) -> None:
     markup = types.InlineKeyboardMarkup()
     # button = types.InlineKeyboardButton(text='Открыть сайт', url='https://roskvartal.ru/')
     # markup.add(button)
-    bot_config.bot.send_message(id_user, text, reply_markup=markup)
+    bot_config.bot.send_message(id_user, text, reply_markup=markup, parse_mode="HTML")
     # utils.send_message(id_user, text, [], reply_markup=markup)
 
 
