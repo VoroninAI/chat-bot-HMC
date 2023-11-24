@@ -31,6 +31,8 @@ class Messages(enum.Enum):
     request_number = 'Номер заявки: '
     RK_phone_error = 'Ошибка валидации. Номер телефона заполнен некорректно'
     class_verification = 'Вы хотите сообщить о проблеме класса: '
+    choose_address = 'Выберите один из существующих адресов: '
+    coosen_address = 'Выбран адрес '
 
 
 class BotConfig():

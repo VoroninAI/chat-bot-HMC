@@ -1,5 +1,5 @@
 from db.crud import *
-from ..config import bot_config
+from ..config import bot_config, Messages
 from ..utils import utils
 from telebot import types
 from .counters import counters_verification_form
@@ -40,7 +40,7 @@ def choose_address_verification_form(id_user, message, node = None):
                                 ', дом '        + str(addr_dict['building']) + \
                                 ', квартира '   + str(addr_dict['apartment'])
 
-    message_text = 'Выберите один из существующих адресов: '
+    message_text = Messages.choose_address.value
     
     for key in dict_addresses.keys():
         message_text+= f'\n {key + 1}) {dict_addresses[key]}.'
@@ -66,7 +66,7 @@ def choose_address_verification_answer(call):
 
     if call.data.startswith('do_choice_'):
         addres_number = call.data.split('_')[2]
-        message_text = f'вы выбрали адрес {int(addres_number) + 1}'
+        message_text = Messages.coosen_address.value + str(int(addres_number) + 1)
         utils.send_message(id_chat, message_text, [])
         choosen_address = address[int(addres_number)]
 
