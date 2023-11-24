@@ -4,13 +4,13 @@ from .procces_response import *
 from bot.libs import logger
 
 
-def is_address_correct(id_user , id_chat):
+def check_address(id_user , id_chat):
     logger.info('Проверка адреса в РосКвартале')
     try:
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
         if 'id_house' in request_fields.keys():
-            return True
+            return True, False
 
         address_fields = {'city': 'г. ', 
                           'locality': '',
@@ -37,24 +37,24 @@ def is_address_correct(id_user , id_chat):
     except Exception as e:
         logger.error(f'Ошибка при составлении запроса в РосКвартал')
         logger.error(str(e))
-        request_fields = None
-        return False
+        return False, False
 
     try:
         response = bot_config.rk(rk_request)
     except Exception as e:
         logger.error(f'Ошибка при получении информации в РосКвартале')
         logger.error(str(e))
-        return False
+        send_error_message(id_user, id_chat)
+        return False, True
 
     try:
         if not is_response_correct(response, id_user, id_chat):
-            return False
+            return False, True
 
         data = response['output']
         if not data['exists']:
             logger.info('Адрес не валиден')
-            return False
+            return False, False
 
         if request_fields is None:
             request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
@@ -68,9 +68,9 @@ def is_address_correct(id_user , id_chat):
         tbl_requests.update_fields(bot_config.session, id_chat, address_info)
         
         logger.info('Адрес валиден')
-        return True
+        return True, False
     
     except Exception as e:
         logger.error(f'Ошибка при обработке ответа от RK модуля')
         logger.error(str(e))
-        return False
+        return False, False

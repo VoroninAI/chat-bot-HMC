@@ -1,8 +1,7 @@
-from ..config import bot_config
+from ..config import bot_config, Messages
 from db.crud import *
 from .procces_response import *
 from bot.libs import logger
-from .procces_response import send_error_message
 
 
 def add_declarant(id_user , id_chat):
@@ -51,7 +50,7 @@ def add_declarant(id_user , id_chat):
     try:
         print(f'{response=}')
         if response['ret_status'] == 400 and \
-           response['msg'] == 'Ошибка валидации. Номер телефона заполнен некорректно':
+           response['msg'] == Messages.RK_phone_error.value:
             return False, 'phone_number'
 
         if not is_response_correct(response, id_user, id_chat):

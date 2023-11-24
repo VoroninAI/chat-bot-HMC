@@ -325,7 +325,7 @@ class Utils:
                     tg_id_message = 1, 
                     message_text = node.text, 
                     last_button_id = node.id,
-                    time = datetime.datetime.now())
+                    time = datetime.now())
         
         buttons = utils.make_buttons(node)        
         utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)

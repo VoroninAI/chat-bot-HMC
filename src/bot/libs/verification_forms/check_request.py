@@ -6,7 +6,7 @@ from .send_request import send_request_verification_form
 from ..RK_requests import *
 from .edit_request import edit_request_field_verification_form
 from .counters import counters_verification_form
-from ..RK_requests import is_address_correct
+from ..RK_requests import *
 from bot.libs import logger
 from ..RK_requests import send_error_message
 
@@ -46,13 +46,18 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     text = 'Идет проверка введеного адреса. Пожалуйста, подождите'
     bot_config.bot.send_message(id_user, text)
 
-    if not is_address_correct(id_user, id_chat):
+    is_address_correct, is_error_msg_sended = check_address(id_user, id_chat)
+
+    if is_error_msg_sended:
+        return
+
+    if not is_address_correct:
         address_keys = ['city', 'locality', 'street', 'building', 
                           'apartment', 'entrance', 'floor']
         address_fields = {}
         for key in address_keys:
             address_fields[key] = None
-        
+
         text = 'Данный адрес не относится к тестовой управляющей компаннии.\n' + \
                'Введите другой адрес.'
         bot_config.bot.send_message(id_user, text)

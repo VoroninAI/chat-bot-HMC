@@ -1,4 +1,4 @@
-from ..config import bot_config
+from ..config import bot_config, Messages
 from ..utils import utils
 from db.crud import *
 import datetime
@@ -22,10 +22,7 @@ def is_response_correct(response, id_user, id_chat):
 def send_error_message(id_user, id_chat):
     logger.info('Пользователю выведенно сообщение о возникновении ошибки при отправке запроса в РосКвартал')
 
-    message_text = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
-                    'Информация об ошибке отправлена в РосКвартал.\n\n' + \
-                    'Для отправки заявки обратитесь в управляющую компанию по номеру: +7900...'
-
+    message_text = Messages.error.value
     tbl_requests.close_requests(bot_config.session, id_chat, 'ERROR')
     bot_config.bot.send_message(id_user, message_text)
 
@@ -34,7 +31,7 @@ def start_after_RK(id_chat, id_user):
     tbl_messages.add(bot_config.session,
                             id_chat = id_chat,
                             tg_id_message = 1, 
-                            message_text = '/start', 
+                            message_text = Messages.start_command.value, 
                             last_button_id = bot_config.start_node_id,
                             time = datetime.datetime.now())
             

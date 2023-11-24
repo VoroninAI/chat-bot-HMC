@@ -21,6 +21,18 @@ class Buttons(enum.Enum):
     output_full_list = 'Выведен полный список классов'
 
 
+class Messages(enum.Enum):
+    start_command = '/start'
+    error = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
+            'Информация об ошибке отправлена в РосКвартал.\n\n' + \
+            'Для отправки заявки или передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
+            'Для начала нового диалога введите команду ' + start_command
+    request_sended = 'Заявка успешно отправлена в управляющую компанию!'
+    request_number = 'Номер заявки: '
+    RK_phone_error = 'Ошибка валидации. Номер телефона заполнен некорректно'
+    class_verification = 'Вы хотите сообщить о проблеме класса: '
+
+
 class BotConfig():
     def __init__(self):
         # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1

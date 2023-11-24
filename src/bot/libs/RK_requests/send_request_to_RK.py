@@ -89,8 +89,8 @@ def send_request_to_RK_module(id_user , id_chat):
         tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'AppealNumber', data['AppealNumber'])
         tbl_requests.close_requests(bot_config.session, id_chat, 'ACCEPTED')
 
-        message_text = 'Заявка успешно отправлена в управляющую компанию!\n' + \
-                    'Номер заявки: ' + str(data['AppealNumber']) + '.\n'
+        message_text = Messages.request_sended.value + '\n' + \
+                       Messages.request_number.value + str(data['AppealNumber']) + '.\n'
 
         bot_config.bot.send_message(id_user, message_text)
     
