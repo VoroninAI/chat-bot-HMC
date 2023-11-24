@@ -61,7 +61,7 @@ class Bot:
 
 
     def message_handeler(self, message: dict) -> None:
-        """Обработка сообщений
+        """Обработка текстовых сообщений сообщений
 
         Args:
             message (dict): объект сообщения
@@ -106,14 +106,19 @@ class Bot:
                 utils.send_message(id_user, message_text, [])
                 self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
                 return
-            # ввод текста вне сценария по кнопкам
-            self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-            # bot_config.verification_started = False
+            # # ввод текста вне сценария по кнопкам
+            # self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+            # # bot_config.verification_started = False
+
             # если сообщение - ответ на вопрос из сценария
             if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
                 tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
+                # ввод текста вне сценария по кнопкам
+                self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+                # bot_config.verification_started = False
 
-            elif not bot_config.verification_started and (parent_node.input_type == "BUTTOMS" or parent_node.input_type == "BUTTOM"):
+            elif not bot_config.verification_started and (parent_node.input_type == "BUTTOMS" or parent_node.input_type == "BUTTOM") and \
+                 not (parent_node.class_name == 'start' or parent_node.class_name == 'Отправить заявку о проблеме'):
                     chat_id = message.chat.id
 
                     id_user = message.from_user.id
@@ -126,10 +131,15 @@ class Bot:
                                     last_button_id = last_button_id,
                                     time = utils.message_datatime(message))
                     
+                    
                     utils.send_message(id_user, message_text, [])
                     print("туточки")
                     self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
                     return
+            else:
+                # ввод текста вне сценария по кнопкам
+                self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+                # bot_config.verification_started = False
             bot_config.verification_started = False
             return
             
@@ -244,7 +254,7 @@ class Bot:
                                 time = message_time)
             # TODO: добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
         
-        if cur_node.class_name == 'Передача показаний':
+        if cur_node.class_name == Buttons.counters_text.value:
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
             answer = tbl_users.exists(bot_config.session, id_user)
             
@@ -335,7 +345,7 @@ class Bot:
                'counter_type' not in request_fields or \
                request_fields['counter_type'] is None or \
                request_fields['counter_type'] == '':
-                node_name = "Передача показаний"
+                node_name = Buttons.counters_text.value
             
             else:
                 if request_fields['counter_type'] == 'Электричство':
@@ -462,9 +472,9 @@ class Bot:
             types.InlineKeyboardButton("Да", callback_data='cancel_yes'),
             types.InlineKeyboardButton("Нет", callback_data='cancel_no'))
         
-        tbl_chats.set_status(bot_config.session, 
-                                message.chat.id, 
-                                'EDIT_FORM')
+        # tbl_chats.set_status(bot_config.session, 
+        #                         message.chat.id, 
+        #                         'EDIT_FORM')
         bot_config.bot.send_message(message.from_user.id, f'Вы действительно хотите завершить диалог?', reply_markup=markup)
 
         return bot_config.bot.register_next_step_handler(message, self.cancel_verification_answer)
@@ -484,9 +494,9 @@ class Bot:
                 self.message_handeler(call)
             return
         
-        tbl_chats.set_status(bot_config.session, 
-                        call.message.chat.id, 
-                        'SMART_REQUEST')
+        # tbl_chats.set_status(bot_config.session, 
+        #                 call.message.chat.id, 
+        #                 'SMART_REQUEST')
         
         if call.data == 'cancel_yes':
             tbl_requests.close_requests(bot_config.session, call.message.chat.id, 'TIMEOUT')
