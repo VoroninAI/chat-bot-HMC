@@ -109,7 +109,6 @@ class Bot:
             # ввод текста вне сценария по кнопкам
             self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
             # bot_config.verification_started = False
-
             # если сообщение - ответ на вопрос из сценария
             if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
                 tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
@@ -128,6 +127,7 @@ class Bot:
                                     time = utils.message_datatime(message))
                     
                     utils.send_message(id_user, message_text, [])
+                    print("туточки")
                     self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
                     return
             bot_config.verification_started = False
@@ -253,6 +253,7 @@ class Bot:
                 return
 
         if not cur_node.class_number is None:
+            
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
@@ -267,6 +268,7 @@ class Bot:
             self.button_handler(cur_node, cur_cnt_buttons_on_kb, id_user,
                                 message_text, message_id, message_time, id_chat, message)
             return
+
 
         if cur_node.class_name == 'город':
             choose_address_verification_form(id_user, message, cur_node)
@@ -284,7 +286,7 @@ class Bot:
         add_return_button = True
         if cur_node.id == bot_config.start_node_id:
             add_return_button = False
-
+        print(message_text, buttons)
         utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
