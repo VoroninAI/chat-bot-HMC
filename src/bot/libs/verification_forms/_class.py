@@ -28,6 +28,9 @@ def class_verification_form(message: dict, node: Node) -> None:
                     last_button_id = node.id,
                     time = utils.message_datatime(message))
 
+    # #включаем чатик
+    # tbl_chats.set_status(bot_config.session, message.chat.id, 'EDIT_FORM')
+
     bot_config.bot.send_message(message.from_user.id, message_text, reply_markup=markup)
 
 

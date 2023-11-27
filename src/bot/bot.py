@@ -69,7 +69,7 @@ class Bot:
         print('message_handeler')
         if is_timeout_expired(message):
             return
-        
+        print('вы обрабтали сообщение')
         chat_id = message.chat.id
         id_user = message.from_user.id
         message.text = utils.clear_text(message.text)
@@ -80,18 +80,22 @@ class Bot:
         node, cur_cnt_buttons_on_kb, last_button_id = utils.get_cur_node_by_text(message.text, chat_id)
         
         if last_button_id is None:
+            print('1')
             last_button_id = bot_config.start_node_id
 
         parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
         if not parent_node is None and not parent_node.db_field_name is None:
+            print('2')
             tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
 
         # ввод текстового ответа
         if node is None:
+            print('3')
             status = tbl_chats.get_status(bot_config.session, 
                                 message.chat.id)
             if status == 'EDIT_FORM':
+                print('а это должно выводиться')
                 chat_id = message.chat.id
                 id_user = message.from_user.id
                 message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
@@ -226,6 +230,9 @@ class Bot:
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
         print('button_handler')
+        status = tbl_chats.get_status(bot_config.session, 
+                                message.chat.id)
+        
         tbl_messages.add(bot_config.session, 
                             id_chat = id_chat, 
                             tg_id_message = message_id, 
@@ -235,14 +242,17 @@ class Bot:
 
         # если уже вводили описание заявки, то не запрашиваем его снова        
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
-
-        if cur_node.input_type == 'SUBCLASS' and 'text' in request_fields.keys():
+        print('мы в батон хендлере')
+        
+        if status != 'EDIT_FORM' and  cur_node.input_type == 'SUBCLASS' and 'text' in request_fields.keys():
+            print('b1')
             utils.next_sheme(message, cur_node.id)
             return
 
         # вершина, которая не содержит кнопок, 
         # вместо этого список вопросов
         if cur_node.node_type == 'SKIP':
+            print('b2')
             # пропускаем эту вершину, переходим к списку вопросов
             cur_node = bot_config.graph.get_child_node(cur_node.id)
             
@@ -253,23 +263,41 @@ class Bot:
                                 last_button_id = cur_node.id,
                                 time = message_time)
             # TODO: добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
+       
+        #мы переотправляем сообщение о адресе если передача показаний
         
+        # это условие работает только для класса показаний, 
+        # если пользователь вводит текст там, где нужно нажать кнопку
         if cur_node.class_name == Buttons.counters_text.value:
+            print('b3_показания')
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
             answer = tbl_users.exists(bot_config.session, id_user)
             
             if answer:
+                print('b3_1')
                 choose_address_verification_form(id_user, message, cur_node)
                 return
-
-        if not cur_node.class_number is None:
             
+        # это условие работает для всех остальных классов, кроме показаний, 
+        # если пользователь вводит текст там, где нужно нажать кнопку
+        if status == 'EDIT_FORM' and cur_node.class_name != Buttons.counters_text.value:
+            print('b3_другой класс')
+            answer = tbl_users.exists(bot_config.session, id_user)
+            
+            if answer:
+                print('b3_1')
+                choose_address_verification_form(id_user, message, cur_node)
+                return
+            
+        if not cur_node.class_number is None:
+            print('b4')
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
         cur_node, is_node_changed = utils.skip_non_empty_fields(cur_node, id_chat)
         
-        if is_node_changed:                
+        if is_node_changed: 
+            print('b5')               
             # прошли все сценарии
             if cur_node is None:
                 check_request_verification_form(id_user, id_chat, message)
@@ -375,59 +403,14 @@ class Bot:
 
         self.button_handler(self, cur_node, cur_cnt_buttons_on_kb, message.from_user.id, 
                             message.text, message.id, message_time, message.chat.id)
-
-
-    # def choose_address_verification_answer(self, call):
-    #     if not hasattr(call, 'data'):
-    #         self.message_handeler(call)
-
-    #     id_chat = call.message.chat.id
-    #     id_user = call.from_user.id
-    #     message_time = utils.message_datatime(call.message)
         
-    #     address = tbl_homedata.get_addresses_for_user(
-    #                                 bot_config.session, id_chat)
-        
-    #     node = bot_config.graph.get_node_by_class_number(5)
-    #     if call.data.startswith('do_choice_'):
-    #         addres_number = call.data.split('_')[2]
-
-    #         if not addres_number:
-    #             # TODO: как может возникнуть такой вариант?  
-    #             # ХD
-    #             return
-            
-    #         message_text = f'вы выбрали адрес {int(addres_number) + 1}'
-            
-            
-    #         tbl_messages.add(bot_config.session,
-    #                             id_chat = call.message.chat.id,
-    #                             tg_id_message = call.message.message_id, 
-    #                             message_text = message_text,
-    #                             last_button_id = node.id,
-    #                             time = message_time)
-            
-    #         utils.send_message(id_chat, message_text, [])
-    #         choosen_address = address[int(addres_number)]
-
-    #         for field in choosen_address:
-    #             tbl_requests.set_fields(bot_config.session, 
-    #                                     id_chat, 
-    #                                     id_user,
-    #                                     field, 
-    #                                     choosen_address[field])
-
-    #         counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
-
-    #     elif call.data =='del_addr':
-    #         delete_address_verification_form(call)
-
-    #     elif call.data == 'other_addr':
-    #         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
-
 
     def class_verification_answer(self, call):
         print('class_verification_answer')
+        print('это не должно выводиться')
+        # #включаем чатик
+        # tbl_chats.set_status(bot_config.session, call.message.chat.id, 'SMART_REQUEST')
+
         if not hasattr(call, 'data'):
             if call.text == '/start':
                 self.command_start(call)

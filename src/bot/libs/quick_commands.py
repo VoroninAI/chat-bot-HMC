@@ -31,9 +31,13 @@ def command_start(message : dict) -> None:
         message (dict): объект сообщения, полученный из телеграмма
     """
     print('command_start')
+    
     chat_id = message.chat.id
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
+
+    #включаем чатик
+    tbl_chats.set_status(bot_config.session, message.chat.id, 'SMART_REQUEST')
 
     # chat_stage - 0 - номер сценария в графе
     utils.add_new_user(id_user, chat_id, 0)

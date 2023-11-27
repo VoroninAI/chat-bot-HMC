@@ -72,7 +72,9 @@ def choose_address_verification_form(id_user, message, node = None):
     _list.append(types.InlineKeyboardButton(f"добавить новый адрес", callback_data='other_addr'))
     keyboard.append(_list)
     reply_markup = types.InlineKeyboardMarkup(keyboard)
-    
+    #выключаем чатик
+    print('выключили чат')
+    tbl_chats.set_status(bot_config.session, message.chat.id, 'EDIT_FORM')
     bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
 
 
@@ -80,7 +82,9 @@ def choose_address_verification_answer(call):
     from .delete_address import delete_address_verification_form
     id_chat = call.message.chat.id
     print('choose_address_verification_answer')
-   
+    #включаем чатик
+    print('включаем чат, пользователь нажал кнопку')
+    tbl_chats.set_status(bot_config.session, call.message.chat.id, 'SMART_REQUEST')
     id_user = call.from_user.id
     address = tbl_homedata.get_addresses_for_user(
                                 bot_config.session, id_chat)
