@@ -72,6 +72,9 @@ class CRUD_tblHomedata:
                                 entrance = address['entrance'],
                                 floor = address['floor'])
             db.add(new_row)
+            session.flush()
+            session.refresh(new_row)
+            return new_row.id
 
 
     def get_addresses_for_user(self, session: Session, id_user: int) -> list:

@@ -32,6 +32,11 @@ class Bot:
         def cancel_handle(message: dict) -> None:
             self.cancel_verification_form(message)
 
+        @bot_config.bot.message_handler(content_types=['contact'])
+        def contact_handle(message):
+            utils.contact_handler(message)
+            return
+
         @bot_config.bot.message_handler(content_types=['text'])
         def text_message_handeler(message: dict) -> None:
             self.message_handeler(message)
@@ -98,9 +103,14 @@ class Bot:
 
         if not parent_node is None and not parent_node.db_field_name is None:
             tbl_requests.set_fields(bot_config.session, id_user, id_chat, parent_node.db_field_name, message.text)
+        
+        if parent_node.id == bot_config.start_node_id:
+            utils.create_ask_phone_kb(id_user)
+            return
 
         # if parent_node.class_name == 'телефон':
         #     get_user_info(id_user, id_chat)
+        #     return
 
         # ввод текстового ответа
         if node is None:
@@ -139,7 +149,7 @@ class Bot:
 
         if node.class_name == 'город':
             choose_address_verification_form(id_user, message, node)
-            return        
+            return
 
         message_time = utils.message_datatime(message)
         self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
