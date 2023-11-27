@@ -1,5 +1,6 @@
 from db.crud import *
 from libs import *
+from telebot import types
 
 
 class Bot:
@@ -89,23 +90,23 @@ class Bot:
 
         # ввод текстового ответа
         if node is None:
-            status = tbl_chats.get_status(bot_config.session, 
-                                message.chat.id)
-            if status == 'EDIT_FORM':
-                chat_id = message.chat.id
-                id_user = message.from_user.id
-                message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
-                message_time = utils.message_datatime(message)
-                tbl_messages.add(bot_config.session, 
-                                id_chat = chat_id, 
-                                tg_id_message = message.message_id, 
-                                message_text = message_text, 
-                                last_button_id = last_button_id,
-                                time = utils.message_datatime(message))
+            # status = tbl_chats.get_status(bot_config.session, 
+            #                     message.chat.id)
+            # if status == 'EDIT_FORM':
+            #     chat_id = message.chat.id
+            #     id_user = message.from_user.id
+            #     message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
+            #     message_time = utils.message_datatime(message)
+            #     tbl_messages.add(bot_config.session, 
+            #                     id_chat = chat_id, 
+            #                     tg_id_message = message.message_id, 
+            #                     message_text = message_text, 
+            #                     last_button_id = last_button_id,
+            #                     time = utils.message_datatime(message))
                 
-                utils.send_message(id_user, message_text, [])
-                self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
-                return
+            #     utils.send_message(id_user, message_text, [])
+            #     self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
+            #     return
             # # ввод текста вне сценария по кнопкам
             # self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
             # # bot_config.verification_started = False
@@ -118,6 +119,7 @@ class Bot:
                 # bot_config.verification_started = False
 
             elif not bot_config.verification_started and (parent_node.input_type == "BUTTOMS" or parent_node.input_type == "BUTTOM") and \
+                 not message.text in parent_node.buttons and \
                  not (parent_node.class_name == 'start' or parent_node.class_name == 'Отправить заявку о проблеме'):
                     chat_id = message.chat.id
 
@@ -372,55 +374,6 @@ class Bot:
 
         self.button_handler(self, cur_node, cur_cnt_buttons_on_kb, message.from_user.id, 
                             message.text, message.id, message_time, message.chat.id)
-
-
-    # def choose_address_verification_answer(self, call):
-    #     if not hasattr(call, 'data'):
-    #         self.message_handeler(call)
-
-    #     id_chat = call.message.chat.id
-    #     id_user = call.from_user.id
-    #     message_time = utils.message_datatime(call.message)
-        
-    #     address = tbl_homedata.get_addresses_for_user(
-    #                                 bot_config.session, id_chat)
-        
-    #     node = bot_config.graph.get_node_by_class_number(5)
-    #     if call.data.startswith('do_choice_'):
-    #         addres_number = call.data.split('_')[2]
-
-    #         if not addres_number:
-    #             # TODO: как может возникнуть такой вариант?  
-    #             # ХD
-    #             return
-            
-    #         message_text = f'вы выбрали адрес {int(addres_number) + 1}'
-            
-            
-    #         tbl_messages.add(bot_config.session,
-    #                             id_chat = call.message.chat.id,
-    #                             tg_id_message = call.message.message_id, 
-    #                             message_text = message_text,
-    #                             last_button_id = node.id,
-    #                             time = message_time)
-            
-    #         utils.send_message(id_chat, message_text, [])
-    #         choosen_address = address[int(addres_number)]
-
-    #         for field in choosen_address:
-    #             tbl_requests.set_fields(bot_config.session, 
-    #                                     id_chat, 
-    #                                     id_user,
-    #                                     field, 
-    #                                     choosen_address[field])
-
-    #         counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
-
-    #     elif call.data =='del_addr':
-    #         delete_address_verification_form(call)
-
-    #     elif call.data == 'other_addr':
-    #         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 
     def class_verification_answer(self, call):
