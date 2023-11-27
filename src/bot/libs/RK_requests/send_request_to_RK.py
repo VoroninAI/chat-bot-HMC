@@ -81,7 +81,6 @@ def send_request_to_RK_module(id_user , id_chat):
 
     try:
         if not is_response_correct(response, id_user, id_chat):
-            send_error_message(id_chat, id_user)
             return
         
         data = response['output']
