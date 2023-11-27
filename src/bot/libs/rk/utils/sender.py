@@ -29,8 +29,10 @@ class Sender(LoggingHandler):
             
             status_code = Status(response.status_code)
             response = response.json()
-            msg = response['message']
+            if 'message' in response:
+                msg = response['message']
         except Exception as e:
+
             status_code = Status.INTERNAL_ERROR
             msg = 'Внутренняя ошибка при отправке запроса в Росквартал'
             response = {}

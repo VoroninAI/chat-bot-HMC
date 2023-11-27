@@ -8,7 +8,7 @@ from bot.libs import logger
 def is_response_correct(response, id_user, id_chat):
     if response is None or \
        not 'ret_status' in response.keys() or \
-       response['ret_status'] != 200 or \
+       (response['ret_status'] != 200 and response['ret_status'] != 400) or \
        not 'output' in response.keys() or \
        response['output'] == {}:
 

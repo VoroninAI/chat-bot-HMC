@@ -57,6 +57,8 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         address_fields = {}
         for key in address_keys:
             address_fields[key] = None
+        
+        tbl_requests.update_fields(bot_config.session, id_chat, address_fields)
 
         text = Messages.incorrect_address.value + Messages.another_address.value
         bot_config.bot.send_message(id_user, text)
@@ -68,7 +70,10 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     
     if not is_declarant_added:
         if not field is None:
-            utils.transition_into_node(field, id_chat)
+            text = Messages.incorrect_phone_number.value
+            bot_config.bot.send_message(id_user, text)
+            node_name = bot_config.fields_system_names[field]
+            utils.transition_into_node(node_name, id_chat)
             return
         send_error_message(id_user, id_chat)
         return
@@ -119,23 +124,19 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     request_text += name_full + '.\n\n'
 
     address_full = 'Адрес: '
-    if "city" in request_fields:
-        address_full += "г. " + request_fields["city"].capitalize() + ', '
 
-    if "street" in request_fields:
-        address_full += request_fields["street"].capitalize() + ', '
+    addr_prefix = {
+        'city': "г. ",
+        "street": '',
+        "building": "д. ",
+        "apartment": "кв. ",
+        "entrance": "пд. ",
+        "floor": "эт. "
+    }
 
-    if "building" in request_fields:
-        address_full += "д. " + request_fields["building"] + ', '
-
-    if "apartment" in request_fields:
-        address_full += "кв. " + request_fields["apartment"] + ', '
-
-    if "entrance" in request_fields:
-        address_full += "пд. " + request_fields["entrance"] + ', '
-
-    if "floor" in request_fields:
-        address_full += "эт. " + request_fields["floor"]
+    for db_name, prefix in addr_prefix.items():
+        if db_name in request_fields.keys() and not request_fields[db_name] is None:
+            address_full += prefix + request_fields[db_name] + ', '
 
     request_text += address_full + '.\n\n'
 

@@ -39,6 +39,7 @@ class Messages(enum.Enum):
     check_request = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
     subclass = "Краткое описание проблемы: "
     check_request_question = 'Все поля заполнены верно?'
+    incorrect_phone_number = 'Номер телефона заполнен не корректно. Введите номер телефона в формате +79009009090.'
 
 
 class BotConfig():

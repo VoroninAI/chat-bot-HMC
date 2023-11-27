@@ -23,8 +23,9 @@ def check_address(id_user , id_chat):
         address_text = ''
 
         for field in address_fields:
-            if field in request_fields.keys():
-                
+            if field in request_fields.keys() and \
+               not request_fields[field] is None:
+
                 address_text += request_fields[field] + ', '       
 
         rk_request = {
@@ -41,6 +42,7 @@ def check_address(id_user , id_chat):
 
     try:
         response = bot_config.rk(rk_request)
+        print(f'{response=}')
     except Exception as e:
         logger.error(f'Ошибка при получении информации в РосКвартале')
         logger.error(str(e))
@@ -50,6 +52,9 @@ def check_address(id_user , id_chat):
     try:
         if not is_response_correct(response, id_user, id_chat):
             return False, True
+
+        if response['ret_status'] == 400:
+            return False, False
 
         data = response['output']
         if not data['exists']:
