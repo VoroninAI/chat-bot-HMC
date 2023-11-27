@@ -35,6 +35,9 @@ def command_start(message : dict) -> None:
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
 
+    #включаем чат
+    tbl_chats.set_status(bot_config.session, message.chat.id, 'SMART_REQUEST')
+
     # chat_stage - 0 - номер сценария в графе
     utils.add_new_user(id_user, chat_id, 0)
 

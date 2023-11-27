@@ -70,7 +70,6 @@ class Bot:
         print('message_handeler')
         if is_timeout_expired(message):
             return
-        
         chat_id = message.chat.id
         id_user = message.from_user.id
         message.text = utils.clear_text(message.text)
@@ -227,6 +226,9 @@ class Bot:
             cur_cnt_buttons_on_kb (int): количество кнопок на клавиатуре
         """
         print('button_handler')
+        status = tbl_chats.get_status(bot_config.session, 
+                                message.chat.id)
+
         tbl_messages.add(bot_config.session, 
                             id_chat = id_chat, 
                             tg_id_message = message_id, 
@@ -237,7 +239,7 @@ class Bot:
         # если уже вводили описание заявки, то не запрашиваем его снова        
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
-        if cur_node.input_type == 'SUBCLASS' and 'text' in request_fields.keys():
+        if status != 'EDIT_FORM' and  cur_node.input_type == 'SUBCLASS' and 'text' in request_fields.keys():
             utils.next_sheme(message, cur_node.id)
             return
 
@@ -254,7 +256,11 @@ class Bot:
                                 last_button_id = cur_node.id,
                                 time = message_time)
             # TODO: добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
+       
+        #мы переотправляем сообщение о адресе если передача показаний
         
+        # это условие работает только для класса показаний, 
+        # если пользователь вводит текст там, где нужно нажать кнопку
         if cur_node.class_name == Buttons.counters_text.value:
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
             answer = tbl_users.exists(bot_config.session, id_user)
@@ -262,14 +268,23 @@ class Bot:
             if answer:
                 choose_address_verification_form(id_user, message, cur_node)
                 return
-
+            
+        # это условие работает для всех остальных классов, кроме показаний, 
+        # если пользователь вводит текст там, где нужно нажать кнопку
+        if status == 'EDIT_FORM' and cur_node.class_name != Buttons.counters_text.value:
+            answer = tbl_users.exists(bot_config.session, id_user)
+            
+            if answer:
+                choose_address_verification_form(id_user, message, cur_node)
+                return
+            
         if not cur_node.class_number is None:
             tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
         cur_node, is_node_changed = utils.skip_non_empty_fields(cur_node, id_chat)
         
-        if is_node_changed:                
+        if is_node_changed:             
             # прошли все сценарии
             if cur_node is None:
                 check_request_verification_form(id_user, id_chat, message)
@@ -295,7 +310,6 @@ class Bot:
         add_return_button = True
         if cur_node.id == bot_config.start_node_id:
             add_return_button = False
-
         utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
 
@@ -374,7 +388,6 @@ class Bot:
 
         self.button_handler(self, cur_node, cur_cnt_buttons_on_kb, message.from_user.id, 
                             message.text, message.id, message_time, message.chat.id)
-
 
     def class_verification_answer(self, call):
         print('class_verification_answer')
