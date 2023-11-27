@@ -11,7 +11,7 @@ url = URL.create(
     username="postgres",
     password='postgres',
     port='5433',
-    host="localhost",
+    host="0.0.0.0",
     database="postgres"
 )
 

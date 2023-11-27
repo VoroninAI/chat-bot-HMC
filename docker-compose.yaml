@@ -5,29 +5,20 @@ services:
     container_name: db
     user: postgres
     ports:
-      - 5433:5432
+      - 5432:5432
     environment:
       POSTGRES_PASSWORD: postgres
     image: postgres
 
-  rabbitmq:
-    container_name: rabbitmq
-    image: rabbitmq:v5
-    ports:
-      - 5672:5672
-      - 5671:5671
-      - 15672:15672
 
   bot:
-    container_name: bot_module
-    restart: always
-    image: bot:v2
+    container_name: bot
+    image: bot
     build:
-      context: ./src/bot/
-      dockerfile: ./docker/Dockerfile
+      context: ./src/bot/docker
+      dockerfile: ./Dockerfile
     depends_on:
       - db
-      - rabbitmq
     ports:
       - 80:5000
     volumes:

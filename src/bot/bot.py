@@ -1,9 +1,10 @@
 from db.crud import *
 from libs import *
-
+from libs import logger
 
 class Bot:
     def __init__(self):
+        logger.info('Started bot')
         @bot_config.bot.message_handler(commands=['start'])
         def command_start_handle(message: dict) -> None:
             command_start(message)
@@ -475,6 +476,5 @@ class Bot:
             text = 'продолжается заполнение заявки. ' + cur_node.text
             utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
             return
-
 
 bot = Bot()

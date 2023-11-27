@@ -53,7 +53,15 @@ class BotConfig():
             username="postgres",
             password='postgres',
             port='5432',
+<<<<<<< Updated upstream
+<<<<<<< Updated upstream
             host="localhost",
+=======
+            host="172.20.6.160",
+>>>>>>> Stashed changes
+=======
+            host="172.20.6.160",
+>>>>>>> Stashed changes
             database="postgres"
         )
         engine = create_engine(url)
