@@ -89,19 +89,19 @@ class Bot:
 
         # ввод текстового ответа
         if node is None:
-            # status = tbl_chats.get_status(bot_config.session, 
-            #                     message.chat.id)
-            # if status == 'EDIT_FORM':
-            #     chat_id = message.chat.id
-            #     id_user = message.from_user.id
-            #     message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
-            #     message_time = utils.message_datatime(message)
-            #     tbl_messages.add(bot_config.session, 
-            #                     id_chat = chat_id, 
-            #                     tg_id_message = message.message_id, 
-            #                     message_text = message_text, 
-            #                     last_button_id = last_button_id,
-            #                     time = utils.message_datatime(message))
+            status = tbl_chats.get_status(bot_config.session, 
+                                message.chat.id)
+            if status == 'EDIT_FORM':
+                chat_id = message.chat.id
+                id_user = message.from_user.id
+                message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
+                message_time = utils.message_datatime(message)
+                tbl_messages.add(bot_config.session, 
+                                id_chat = chat_id, 
+                                tg_id_message = message.message_id, 
+                                message_text = message_text, 
+                                last_button_id = last_button_id,
+                                time = utils.message_datatime(message))
                 
             #     utils.send_message(id_user, message_text, [])
             #     self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)

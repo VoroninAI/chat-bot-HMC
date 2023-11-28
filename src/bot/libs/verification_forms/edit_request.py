@@ -20,29 +20,63 @@ def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
     
     # markup = types.InlineKeyboardMarkup()
     request_fields = utils.get_all_request_fields(chat_id)
-    print(request_fields)
+
     tree_in_row = 0
     _list = []
     keyboard = []
-    for i, field in enumerate(request_fields):
-        if field in bot_config.fields_users_names.keys() and \
-            not request_fields[field] is None and \
-            field != 'subclass':
-            if tree_in_row < 2:  
+
+    if 'count' in request_fields:
+        _list.append(types.InlineKeyboardButton(bot_config.fields_users_names['counter_type'], 
+                                                callback_data = 'edit_field_' + 'counter_type'))
+        
+        del request_fields['counter_type']
+        _list.append(types.InlineKeyboardButton(bot_config.fields_users_names['count'], 
+                                                callback_data = 'edit_field_' + 'count'))
+        
+        del request_fields['count']
+        keyboard.append(_list)
+        _list = []
+        for i, field in enumerate(request_fields):
+            if field in bot_config.fields_users_names.keys() and \
+                not request_fields[field] is None and \
+                field != 'subclass':
                 
-                _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
-                                            callback_data = 'edit_field_' + field))
-                tree_in_row += 1
-            else: 
-                #создаем новую строку, чтобы потом добавлять в нее кнопки
-                tree_in_row = 0
+                if tree_in_row < 2:  
+                    
+                    _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                                callback_data = 'edit_field_' + field))
+                    tree_in_row += 1
+                else: 
+                    #создаем новую строку, чтобы потом добавлять в нее кнопки
+                    tree_in_row = 0
+                    keyboard.append(_list)
+                    _list = []
+                    _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                                callback_data = 'edit_field_' + field))
+                    tree_in_row += 1
+            if i == len(request_fields)-1:
                 keyboard.append(_list)
-                _list = []
-                _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
-                                            callback_data = 'edit_field_' + field))
-                tree_in_row += 1
-        if i == len(request_fields)-1:
-            keyboard.append(_list)
+    else:
+        for i, field in enumerate(request_fields):
+            if field in bot_config.fields_users_names.keys() and \
+                not request_fields[field] is None and \
+                field != 'subclass':
+                
+                if tree_in_row < 2:  
+                    
+                    _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                                callback_data = 'edit_field_' + field))
+                    tree_in_row += 1
+                else: 
+                    #создаем новую строку, чтобы потом добавлять в нее кнопки
+                    tree_in_row = 0
+                    keyboard.append(_list)
+                    _list = []
+                    _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+                                                callback_data = 'edit_field_' + field))
+                    tree_in_row += 1
+            if i == len(request_fields)-1:
+                keyboard.append(_list)
     reply_markup = types.InlineKeyboardMarkup(keyboard)
     reply_message = "Выберите поле которое хотите отредактировать:"
     bot_config.bot.send_message(id_user, reply_message, reply_markup=reply_markup) 
