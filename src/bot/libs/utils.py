@@ -93,26 +93,6 @@ class Utils:
         return buttons
 
 
-    def get_phone_number(self, id_user):
-        declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
-        if not declarant_id is None:
-            # TODO: переход на следующий шаг
-            return
-
-        markup = types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
-        key = types.KeyboardButton('Поделиться своим номером телефона', request_contact=True)
-        markup.add(key)
-        bot_config.bot.send_message(id_user, 'Укажите номер телефона', reply_markup=markup)
-
-
-    def contact_handler(self, message):
-        from .RK_requests import get_user_info
-        tbl_requests.set_fields(bot_config.session, message.chat.id, 
-                                message.from_user.id, 'phone_number', message.contact.phone_number)
-        get_user_info(message.chat.id, message.from_user.id)
-        # TODO: переход на start
-
-
     def get_cur_node_by_text(self, text: str, id_chat: int):
         """Поиск состояния (вершины графа) по тексту сообщения
 
@@ -310,8 +290,7 @@ class Utils:
 
 
     def add_new_user(self, id_user, id_chat, stage = None):
-        print('add_new_user')
-        # добавляем пользователя, если еще не добавляли
+        logger.info(f'Добавление пользователя {id_user} в БД')
         tbl_users.add(bot_config.session, id_user)
         tbl_chats.add(bot_config.session, id_chat, id_user, 'IDLE', stage)
 

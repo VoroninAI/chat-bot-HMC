@@ -23,4 +23,21 @@ class CRUD_tblCounterdata:
             return counter_list
 
 
+    def add(self, 
+            session: Session,
+            meter: dict) -> None:
+
+        with session.begin() as db:
+            new_row = self.model(id_homedata = meter['id_homedata'], 
+                                id_meter = meter['id_meter'],
+                                counter_type = meter['counter_type'],
+                                type_description = meter['type_description'],
+                                name = meter['name'], 
+                                location = meter['location'])
+            db.add(new_row)
+            session.flush()
+            session.refresh(new_row)
+            return new_row.id_counterdata
+
+
 tbl_counterdata = CRUD_tblCounterdata(tblCounterdata)

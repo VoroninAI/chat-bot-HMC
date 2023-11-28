@@ -34,7 +34,7 @@ class Bot:
 
         @bot_config.bot.message_handler(content_types=['contact'])
         def contact_handle(message):
-            utils.contact_handler(message)
+            contact_handler(message)
             return
 
         @bot_config.bot.message_handler(content_types=['text'])

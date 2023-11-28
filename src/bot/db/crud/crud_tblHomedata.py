@@ -74,7 +74,7 @@ class CRUD_tblHomedata:
             db.add(new_row)
             session.flush()
             session.refresh(new_row)
-            return new_row.id
+            return new_row.id_homedata
 
 
     def get_addresses_for_user(self, session: Session, id_user: int) -> list:

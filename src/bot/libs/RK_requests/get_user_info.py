@@ -2,23 +2,20 @@ from bot.libs import logger
 from ..config import bot_config
 from db.crud import *
 from .procces_response import *
+from .add_declarant import add_declarant
 
 
-
-def get_user_info(id_user , id_chat):
+def get_user_info(id_user , id_chat, phone_number = None):
     print('get_user_info')
     try:
-        declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
-        
-        if not declarant_id is None:
-            return
+        if phone_number is None:
+            request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
-        request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+            if not 'phone_number' in request_fields.keys():
+                # TODO: обработка этой ситуации
+                return
 
-        if not 'phone_number' in request_fields.keys():
-            return
-
-        phone_number = request_fields['phone_number']
+            phone_number = request_fields['phone_number']
 
         rk_request = {
             'ticket_id': 'def',
@@ -49,6 +46,7 @@ def get_user_info(id_user , id_chat):
 
         data = response['output']
         if not data['Exists']:
+            add_declarant(id_user, id_chat) # TODO: написать обработку ответа от функции
             # TODO:  получить ФИО добавить пользователя
             #TODO: вывод сообщения
             return
@@ -100,6 +98,15 @@ def get_user_info(id_user , id_chat):
                     'name': meter_data['Name'],
                     'location': meter_data['Location']
                 }
+
+                id_meter = tbl_counterdata.add(bot_config.session, id_homedata, meter)
+
+                for value_data in meter_data['Values']:
+                    value = {
+                        'tariff_type': value_data['TariffType'],
+                        'previous_value': value_data['PreviousValue'],
+                        'current_value': value_data['CurrentValue']
+                    }
 
     
     except Exception as e:
