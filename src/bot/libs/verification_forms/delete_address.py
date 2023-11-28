@@ -61,7 +61,7 @@ def delete_address_verification_form(call):
                     message_text = message_text,
                     last_button_id = node.id,
                     time = utils.message_datatime(call.message))
-    #включаем чатик
+    #включаем чат
     tbl_chats.set_status(bot_config.session, call.message.chat.id, 'EDIT_FORM')
     bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
     bot_config.bot.register_callback_query_handler(call.message, delete_address_verification_answer)
@@ -73,9 +73,8 @@ def delete_address_verification_answer(call):
     Определяется по кнопке, какой адрес хочет удалить пользователь
     Получается id выбранного адреса, и по id в таблице homedata деактивируется адрес
     """
-    
     id_chat = call.message.chat.id
-    #выключаем чатик
+    #выключаем чат
     tbl_chats.set_status(bot_config.session, call.message.chat.id, 'SMART_REQUEST')
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session,id_chat)
     if call.data.startswith('do_del_'):

@@ -36,12 +36,10 @@ def counters_verification_form(id_user, id_home, message, node = None):
     message_text = 'Выберите один из существующих счетчиков: '
     for key in counters.keys():
         message_text += f'\n {key + 1}) {counters[key]}.'
-    
-    # markup = types.InlineKeyboardMarkup()
+
     tree_in_row = 0
     _list = []
     keyboard = []
-    # print(addr_number)
     counter_number = len(counters_list)
     for i in range(counter_number):
         print(counter_number)
@@ -59,11 +57,8 @@ def counters_verification_form(id_user, id_home, message, node = None):
             keyboard.append(_list)
 
     _list = []
-    # _list.append(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
     keyboard.append(_list)
     reply_markup = types.InlineKeyboardMarkup(keyboard)
-    # for i in range(counter_number):
-    #     markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data = f'counters_{i}'))
 
     bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
 
