@@ -20,7 +20,7 @@ def edit_request_field_verification_form(id_user: int, chat_id: int) -> None:
     
     # markup = types.InlineKeyboardMarkup()
     request_fields = utils.get_all_request_fields(chat_id)
-    # print(request_fields)
+
     tree_in_row = 0
     _list = []
     keyboard = []

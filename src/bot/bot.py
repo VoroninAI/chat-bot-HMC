@@ -282,7 +282,7 @@ class Bot:
         # пропускаем вопросы, ответы на которые уже в БД
         cur_node, is_node_changed = utils.skip_non_empty_fields(cur_node, id_chat)
         
-        if is_node_changed:              
+        if is_node_changed:
             # прошли все сценарии
             if cur_node is None:
                 check_request_verification_form(id_user, id_chat, message)
