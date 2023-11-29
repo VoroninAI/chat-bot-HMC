@@ -289,7 +289,16 @@ class Utils:
         return text
 
 
-    def add_new_user(self, id_user, id_chat, stage = None):
+    def add_new_user(self, id_user: int, id_chat: int, stage: int = 0):
+        """Добавление пользователя в tbl_chat, tbl_user
+
+        Args:
+            id_user (int): идентификатор пользователя в телеграмме
+            
+            id_chat (int): идентификатор чата в телеграмме
+
+            stage (int): номер сценария в графе
+        """
         logger.info(f'Добавление пользователя {id_user} в БД')
         tbl_users.add(bot_config.session, id_user)
         tbl_chats.add(bot_config.session, id_chat, id_user, 'IDLE', stage)

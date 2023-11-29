@@ -5,6 +5,18 @@ from bot.libs import logger
 
 
 def check_address(id_user , id_chat):
+    """Запрос: проверка адреса.
+     Составление зарпоса для отправки в RK-модуль.
+     Обработка ответа от RK-модуля.
+
+    Args:
+        id_user (int): идентификатор пользователя в телеграмме
+        id_chat (int): идентификатор чата в телеграмме
+
+    Returns:
+        bool: True, если адрес относится к управляющей компании, False иначе
+        bool: True, если выведенно сообщение об ошибке, False иначе
+    """
     logger.info('Проверка адреса в РосКвартале')
     try:
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)

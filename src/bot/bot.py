@@ -103,14 +103,6 @@ class Bot:
 
         if not parent_node is None and not parent_node.db_field_name is None:
             tbl_requests.set_fields(bot_config.session, id_user, id_chat, parent_node.db_field_name, message.text)
-        
-        if parent_node.id == bot_config.start_node_id:
-            utils.create_ask_phone_kb(id_user)
-            return
-
-        # if parent_node.class_name == 'телефон':
-        #     get_user_info(id_user, id_chat)
-        #     return
 
         # ввод текстового ответа
         if node is None:
@@ -120,7 +112,7 @@ class Bot:
 
             # если сообщение - ответ на вопрос из сценария
             if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
-                tbl_requests.subclass_append(bot_config.session, id_chat, message.text)
+                    tbl_requests.subclass_append(bot_config.session, id_chat, message.text)
 
             # пропускаем текстовые сообщения в сценарии по кнопкам
             elif not bot_config.verification_started and (parent_node.input_type == "BUTTOMS" or parent_node.input_type == "BUTTOM"):

@@ -4,7 +4,17 @@ from .procces_response import *
 from bot.libs import logger
 
 
-def add_declarant(id_user , id_chat):
+def add_declarant(id_user: int, id_chat: int) -> (bool, str):
+    """Составление запроса для отправки в RK-модуль.
+
+    Args:
+        id_user (int): идентификатор пользователя в телеграмме
+        id_chat (int): идентификатор чата в телеграмме
+
+    Returns:
+        bool: True, если удалось добавить пользователя, False иначе
+        str: phone_number, если неверный формат телефона, None иначе
+    """
     logger.info(f'Добавление пользователя {id_user} к адресу в РосКвартале')
     try:
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)

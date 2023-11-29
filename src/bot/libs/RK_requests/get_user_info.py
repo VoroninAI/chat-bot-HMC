@@ -5,15 +5,15 @@ from .procces_response import *
 from .add_declarant import add_declarant
 
 
-def get_user_info(id_user , id_chat, phone_number = None):
-    print('get_user_info')
+def get_user_info(id_user, id_chat, phone_number = None):
+    logger.info(f'Получение информации о пользователе {id_user} в РосКвартале')
     try:
         if phone_number is None:
             request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
             if not 'phone_number' in request_fields.keys():
                 # TODO: обработка этой ситуации
-                return
+                return False
 
             phone_number = request_fields['phone_number']
 
@@ -29,7 +29,7 @@ def get_user_info(id_user , id_chat, phone_number = None):
         logger.error(str(e))
         request_fields = None
         send_error_message(id_chat, id_user)
-        return
+        return False
 
     try:
         response = bot_config.rk(rk_request)
@@ -37,47 +37,35 @@ def get_user_info(id_user , id_chat, phone_number = None):
         logger.error(f'Ошибка при получении информации в РосКвартале')
         logger.error(str(e))
         send_error_message(id_chat, id_user)
-        return
+        return False
 
     try:
         if not is_response_correct(response, id_user, id_chat):
             send_error_message(id_chat, id_user)
-            return
+            return False
 
         data = response['output']
-        if not data['Exists']:
-            add_declarant(id_user, id_chat) # TODO: написать обработку ответа от функции
-            # TODO:  получить ФИО добавить пользователя
-            #TODO: вывод сообщения
-            return
 
-        if request_fields is None:
-            request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+        if not data['exists']:
+            return False
 
         user_info = {
-            'declarant_id': data['Addresses'][0]['declarantId'],
-            'last_name': data['Addresses'][0]['declarantLastName'],
-            'first_name': data['Addresses'][0]['declarantFirstName'],
-            'middle_name': data['Addresses'][0]['declarantMiddleName']
+            'declarant_id': data['addresses'][0]['declarantId'],
+            'last_name': data['addresses'][0]['declarantLastName'],
+            'first_name': data['addresses'][0]['declarantFirstName'],
+            'middle_name': data['addresses'][0]['declarantMiddleName']
         }
 
-        for key, val in user_info.keys():
+        for key, val in user_info.items():
             tbl_users.update_field(bot_config.session, id_user, key, val)
-            
-            if not request_fields in None and \
-                (not key in request_fields.keys() or \
-                 request_fields[key] == '' or \
-                 request_fields[key] is None):
+            tbl_requests.set_fields(bot_config.session, id_chat, id_user, key, val)
 
-                tbl_requests.set_fields(bot_config.session, id_chat, id_user, key, val)
-        
-
-        for data_address in data['Addresses']:
+        for data_address in data['addresses']:
             address = {
                 'is_active': True,
                 'id_house': data_address['houseId'],
                 'id_premise': data_address['premiseId'],
-                'is_residential': data_address['isResidential'],         
+                'is_residential': data_address['isResidential'],
                 'city': data_address['city'],
                 'locality': data_address['locality'],
                 'street': data_address['street'],
@@ -87,30 +75,26 @@ def get_user_info(id_user , id_chat, phone_number = None):
                 'floor': data_address['floorNumber'],
             }
             id_homedata = tbl_homedata.add_dict(bot_config.session, id_user, address)
-            print(f'{id_homedata=}')
 
-            for meter_data in data_address['Meters']:
-                # TODO: прасить и записывать в БД Values
+            for meter_data in data_address['meters']:
                 meter = {
-                    'id_meter': meter_data['MeterId'],
-                    'counter_type': meter_data['Type'],
-                    'type_description': meter_data['TypeDescription'],
-                    'name': meter_data['Name'],
-                    'location': meter_data['Location']
+                    'id_meter': meter_data['meterId'],
+                    'counter_type': str(meter_data['type']),
+                    'type_description': meter_data['typeDescription'],
+                    'name': meter_data['name'],
+                    'location': meter_data['location']
                 }
 
-                id_meter = tbl_counterdata.add(bot_config.session, id_homedata, meter)
+                for value_data in meter_data['values']:
+                    meter['tariff_type'] = str(value_data['tariffType'])
+                    meter['previos_value'] = value_data['previousValue']
+                    meter['current_value'] = value_data['currentValue']
+                    tbl_counterdata.add(bot_config.session, id_homedata, meter)
 
-                for value_data in meter_data['Values']:
-                    value = {
-                        'tariff_type': value_data['TariffType'],
-                        'previous_value': value_data['PreviousValue'],
-                        'current_value': value_data['CurrentValue']
-                    }
-
-    
+        return True
+        
     except Exception as e:
         logger.error(f'Ошибка при обработке ответа от RK модуля')
         logger.error(str(e))
         send_error_message(id_chat, id_user)
-        return
+        return False

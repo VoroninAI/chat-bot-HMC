@@ -36,18 +36,30 @@ def command_start(message : dict) -> None:
     id_chat = message.chat.id
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
-
-    # chat_stage - 0 - номер сценария в графе
+    
     utils.add_new_user(id_user, id_chat, 0)
-    declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
 
-    if declarant_id is None:
+    phone_number = tbl_users.get_phone_number(bot_config.session, id_user)
+
+    if phone_number is None:        
+        request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+        if not request_fields is None and 'phone_number' in request_fields.keys():
+            phone_number = request_fields['phone_number']
+
+    if phone_number is None:
         get_phone_number(message)
         return
 
     logger.info(f'Заполнение информациио пользователе из БД в tbl_requests')
     tbl_requests.close_requests(bot_config.session, id_chat)
     user_data = tbl_users.get_user_data(bot_config.session, id_user)
+
+    if (not user_data is None and 
+       (not 'phone_number' in user_data.keys() or user_data['phone_number'] is None)):
+
+        user_data['phone_number'] = phone_number
+
     tbl_requests.update_fields(bot_config.session, id_user, user_data)
 
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
@@ -81,9 +93,19 @@ def get_phone_number(message):
 
 
 def contact_handler(message):
+    bot_config.bot.send_message(message.from_user.id, Messages.waiting_phone_check.value)
+
     tbl_requests.set_fields(bot_config.session, message.chat.id, 
                             message.from_user.id, 'phone_number', message.contact.phone_number)
-    get_user_info(message.from_user.id, message.chat.id, message.contact.phone_number)
+
+    
+    is_user_info_received = get_user_info(message.from_user.id, 
+                                          message.chat.id, message.contact.phone_number)
+
+    if not is_user_info_received:
+        tbl_requests.update_fields(
+                    bot_config.session, id_chat, {'phone_number': phone_number})
+
     message.text = '/start'
     command_start(message)
 
