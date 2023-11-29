@@ -17,7 +17,7 @@ def check_address(id_user , id_chat):
         bool: True, если адрес относится к управляющей компании, False иначе
         bool: True, если выведенно сообщение об ошибке, False иначе
     """
-    logger.info('Проверка адреса в РосКвартале')
+    logger.info(f'Проверка адреса в РосКвартале для пользователя {id_user} (check_address)')
     try:
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
@@ -54,7 +54,6 @@ def check_address(id_user , id_chat):
 
     try:
         response = bot_config.rk(rk_request)
-        print(f'{response=}')
     except Exception as e:
         logger.error(f'Ошибка при получении информации в РосКвартале')
         logger.error(str(e))

@@ -77,10 +77,12 @@ class CRUD_tblMessages:
         """
         with session.begin() as db:
             query = db.query(self.model) \
-                      .filter(self.model.id_chat == id_chat) \
-                      .order_by(self.model.id_message.desc()) \
-                      .first()
-
+                    .filter(self.model.id_chat == id_chat) \
+                    .order_by(self.model.time.desc()) \
+                    .order_by(self.model.last_button_id.desc()) \
+                    .first()
+            #   .order_by(self.model.id_message.desc()) \
+                    
             # выводится не последний записанный класс
             if query is not None and query.last_button_id is not None:
                 last_button_id = int(query.last_button_id)

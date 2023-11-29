@@ -43,6 +43,7 @@ class Messages(enum.Enum):
     start = 'Здравствуйте, это ЖКХ бот!\n\nДля начала работы с ботом необходимо указать свой номер телефона и ФИО.\n' + \
             'Для этого нажмите на кнопку \"Передать номер телефона\"'
     waiting_phone_check = 'Идет поиск информации о пользователе по номеру телефона. Подождите, пожалуйста.'
+    buttons_error = 'Пожалуйста, выберите один из предложенных вариантов.'
 
 
 class BotConfig():
@@ -62,8 +63,9 @@ class BotConfig():
 
         self.start_node_id = 0
         self.graph = Graph()
-        self.graph.make_graph_by_configs(["configs/classifier1.json", 
-                                          "configs/personal_data1.json"])
+        self.graph.make_graph_by_configs(["configs/personal_data.json",
+                                          "configs/classifier.json",
+                                          "configs/address.json"])
 
         with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)

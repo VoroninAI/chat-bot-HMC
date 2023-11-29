@@ -235,16 +235,18 @@ class Graph:
         
 
     def make_graph_by_configs(self, configs_paths: List[str]):  
-        # для каждого сценария строим граф      
+        # для каждого сценария строим граф
         for path in configs_paths:
             self.make_graph(path)
 
 
 
 # graph = Graph()
-# graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
+# graph.make_graph_by_configs(["../../configs/classifier.json", "../../configs/personal_data.json", "../../configs/address.json"])
 
 # pprint.pprint(graph.graph)
 # pprint.pprint(graph.lst_nodes)
+
+# print(graph.starts_nodes_id)
 
 # pprint.pprint(graph.get_parent_path(66))

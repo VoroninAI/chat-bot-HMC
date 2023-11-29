@@ -6,7 +6,7 @@ from .add_declarant import add_declarant
 
 
 def get_user_info(id_user, id_chat, phone_number = None):
-    logger.info(f'Получение информации о пользователе {id_user} в РосКвартале')
+    logger.info(f'Получение информации о пользователе {id_user} в РосКвартале (get_user_info)')
     try:
         if phone_number is None:
             request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
