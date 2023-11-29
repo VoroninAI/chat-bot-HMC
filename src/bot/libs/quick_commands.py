@@ -1,8 +1,8 @@
-from .utils import utils
-from .config import bot_config
+from libs.utils import utils
+from libs.config import bot_config
 from db.crud import tbl_messages, tbl_requests, tbl_users, tbl_chats
 from telebot import types
-from .verification_forms import *
+from libs.verification_forms._class import start_after_verification_message_object
 
 
 def command_help(message : dict) -> None:

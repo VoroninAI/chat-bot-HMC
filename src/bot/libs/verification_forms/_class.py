@@ -1,8 +1,8 @@
-from ..graph import Node
+from libs.graph.graph import Node
 from telebot import types
-from db.crud import *
-from ..config import bot_config
-from ..utils import utils
+from db.crud import tbl_messages
+from libs.config import bot_config
+from libs.utils import utils
 
 
 def class_verification_form(message: dict, node: Node) -> None:

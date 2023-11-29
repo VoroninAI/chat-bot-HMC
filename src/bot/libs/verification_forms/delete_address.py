@@ -1,9 +1,9 @@
-from db.crud import *
-from ..config import bot_config
-from ..utils import utils
+from db.crud import tbl_homedata, tbl_chats, tbl_messages
+from libs.config import bot_config
+from libs.utils import utils
 from telebot import types
 import telebot
-from .choose_address import choose_address_verification_form
+from libs.verification_forms.choose_address import choose_address_verification_form
 
 def delete_address_verification_form(call):
     """

@@ -1,6 +1,6 @@
-from .utils import utils
+from libs.utils import utils
 from db.crud import tbl_users, tbl_homedata, tbl_requests
-from .config import bot_config
+from libs.config import bot_config
 
 
 def send_request_to_RK_module(id_user , chat_id):

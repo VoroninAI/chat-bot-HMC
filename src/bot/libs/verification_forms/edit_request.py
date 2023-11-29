@@ -1,8 +1,8 @@
-from ..config import bot_config
-from ..utils import utils
+from libs.config import bot_config
+from libs.utils import utils
 from telebot import types
 from db.crud import *
-from .counters import counters_verification_form
+from libs.verification_forms.counters import counters_verification_form
 import re
 
 

@@ -1,11 +1,11 @@
 import json
 import time
-import logger
+from libs import logger
 # from libs import logger
 from uuid import uuid4
 from typing import Union, Any
 # from libs.config import bot_config
-from config import bot_config
+from libs.config import bot_config
 
 # -----
 # типы запросов:

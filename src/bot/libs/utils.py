@@ -3,11 +3,11 @@ import re
 from telebot import types
 import telebot
 from libs.config import Buttons, bot_config
-from .graph import Node
+from libs.graph.graph import Node
 from libs import logger
 from typing import Any
-from db.crud import *
-from .number_extractor.extractor import number_extractor
+from db.crud import tbl_messages, tbl_chats, tbl_requests, tbl_users
+from libs.number_extractor.extractor import number_extractor
 
 
 class Checker:
@@ -30,7 +30,7 @@ class Checker:
     
     @staticmethod
     def address(address: str) -> bool:
-        if re.search(r'^[А-ЯЁа-яё][\d,\.\/\\\sА-ЯЁа-яё]+$|^[\d,\.\/\\\sА-ЯЁа-яё]+[А-ЯЁа-яё]$', address) is None:
+        if re.search(r'^[\d,\.\/\\\sА-ЯЁа-яё]+$', address) is None:
             err = 'Введенные данные некорректны. Попробуйте еще раз.'
             return Checker.err_dict(err)
         return Checker.ok_dict()

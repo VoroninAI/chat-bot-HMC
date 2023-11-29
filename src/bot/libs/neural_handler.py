@@ -1,11 +1,9 @@
 import json
 from libs.config import bot_config
-from .verification_forms._class import class_verification_form
+from libs.verification_forms._class import class_verification_form
 from db.crud import tbl_requests
 import random
 import hashlib
-from pymorphy2 import MorphAnalyzer
-
 
 def neural_handler(message) -> None:
     

@@ -1,5 +1,40 @@
-from db.crud import *
-from libs import *
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import logging
+logging.getLogger('pika').setLevel(logging.CRITICAL)
+logging.getLogger('telebot').setLevel(logging.CRITICAL)
+logging.getLogger('urllib3').setLevel(logging.CRITICAL)
+import requests
+requests.packages.urllib3.disable_warnings() 
+
+from db.crud import (
+    tbl_requests, tbl_chats,
+    tbl_messages, tbl_users
+)
+from libs.config import bot_config, Buttons
+from libs.quick_commands import (
+    command_start,
+    command_about_company,
+    command_help, 
+    is_timeout_expired
+)
+from libs.neural_handler import neural_handler
+from libs.utils import utils
+from libs.verification_forms.check_request import (
+    request_confirm_verification_answer, 
+    check_request_verification_answer, 
+    check_request_verification_form
+)
+from libs.verification_forms._class import start_after_verification
+from libs.verification_forms.counters import counters_verification_answer
+from libs.verification_forms.choose_address import (
+    choose_address_verification_form,
+    choose_address_verification_answer
+)
+from libs.verification_forms.delete_address import delete_address_verification_answer
+from libs.verification_forms.edit_request import edit_request_field_verification_answer
 from libs import logger
 from telebot import types
 

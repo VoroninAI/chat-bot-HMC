@@ -1,4 +1,3 @@
-import json
 from typing import Union
 from pydantic import ValidationError
 from uuid import UUID

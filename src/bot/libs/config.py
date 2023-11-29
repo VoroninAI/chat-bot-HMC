@@ -1,13 +1,12 @@
 import enum
 import json
-from db.crud import tbl_users, tbl_chats
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 from sqlalchemy.engine.url import URL
 
 from telebot import TeleBot
 from rabbitmq import RabbitMQ
-from .graph import Graph
+from libs.graph.graph import Graph
 
 
 class Buttons(enum.Enum):
@@ -18,6 +17,29 @@ class Buttons(enum.Enum):
     send_text_to_nn = 'Текст будет отправлен на обработку'
     output_full_list = 'Выведен полный список классов'
     counters_text = 'Передача показаний'
+
+class Messages(enum.Enum):
+    start_command = '/start'
+    error = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
+            'Информация об ошибке отправлена в РосКвартал.\n\n' + \
+            'Для отправки заявки или передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
+            'Для начала нового диалога введите команду ' + start_command
+    request_sended = 'Заявка успешно отправлена в управляющую компанию!'
+    request_number = 'Номер заявки: '
+    RK_phone_error = 'Ошибка валидации. Номер телефона заполнен некорректно'
+    class_verification = 'Вы хотите сообщить о проблеме класса: '
+    choose_address = 'Выберите один из существующих адресов: '
+    coosen_address = 'Выбран адрес '
+    incorrect_address = 'Данный адрес не относится к тестовой управляющей компаннии.\n'
+    another_address = 'Введите другой адрес.'
+    declarant = 'Заявитель: '
+    check_request = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
+    subclass = "Краткое описание проблемы: "
+    check_request_question = 'Все поля заполнены верно?'
+    incorrect_phone_number = 'Номер телефона заполнен не корректно. Введите номер телефона в формате +79009009090.'
+    start = 'Здравствуйте, это ЖКХ бот!\n\nДля начала работы с ботом необходимо указать свой номер телефона и ФИО.\n' + \
+            'Для этого нажмите на кнопку \"Передать номер телефона\"'
+    waiting_phone_check = 'Идет поиск информации о пользователе по номеру телефона. Подождите, пожалуйста.'
 
 
 class BotConfig():
@@ -35,16 +57,16 @@ class BotConfig():
 
         self.start_node_id = 0
         self.graph = Graph()
-        self.graph.make_graph_by_configs(["configs/classifier1.json", 
-                                          "configs/personal_data1.json"])
+        self.graph.make_graph_by_configs(["/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/classifier1.json", 
+                                          "/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/personal_data1.json"])
 
-        with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
+        with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)
 
-        with open('configs/node_by_fields.json', encoding="utf-8") as f:
+        with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/node_by_fields.json', encoding="utf-8") as f:
             self.node_by_field = json.load(f)
         
-        with open('configs/fields_db_names.json', encoding="utf-8") as f:
+        with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/fields_db_names.json', encoding="utf-8") as f:
             fields_names = json.load(f)
             self.fields_system_names = fields_names['system_names']
             self.fields_users_names = fields_names['user_names']

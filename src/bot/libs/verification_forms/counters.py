@@ -1,6 +1,6 @@
-from db.crud import *
-from ..config import bot_config
-from ..utils import utils
+from db.crud import tbl_counterdata, tbl_messages, tbl_requests
+from libs.config import bot_config
+from libs.utils import utils
 from telebot import types
 
 

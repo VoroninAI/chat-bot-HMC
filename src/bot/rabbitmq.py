@@ -4,9 +4,7 @@ import pika
 from pika.exchange_type import ExchangeType
 from pika.exceptions import AMQPConnectionError, ConnectionClosed, UnroutableError, StreamLostError
 import ssl
-from sshtunnel import BaseSSHTunnelForwarderError, HandlerSSHTunnelForwarderError, SSHTunnelForwarder
 from pathlib import Path
-import json
 import time
 
 
