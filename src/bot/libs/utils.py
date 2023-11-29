@@ -118,7 +118,7 @@ class Utils:
             markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
             markup.add(*buttons)
 
-        bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+        bot_config.bot.send_message(id_user, message_text, reply_markup=markup, parse_mode="HTML")
 
 
     def message_datatime(self, message: dict) -> datetime:

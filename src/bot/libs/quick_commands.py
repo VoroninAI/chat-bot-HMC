@@ -1,6 +1,6 @@
 from .utils import utils
 from .config import bot_config
-from db.crud import tbl_messages, tbl_requests, tbl_users
+from db.crud import tbl_messages, tbl_requests, tbl_users, tbl_chats
 from telebot import types
 from .verification_forms import *
 
@@ -16,7 +16,10 @@ def command_help(message : dict) -> None:
     if is_timeout_expired(message):
         return
     id_user = message.from_user.id
-    text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
+    text = '/about_company - информация об управляющей компании\n\n' + \
+           '/start - начать новый диалог\n\n' + \
+           '/help - информация о командах командах\n\n' + \
+           '/cancel - завершить диалог'
     utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 
@@ -31,6 +34,9 @@ def command_start(message : dict) -> None:
     chat_id = message.chat.id
     id_user = message.from_user.id
     message_dt = utils.message_datatime(message)
+
+    #включаем чат
+    tbl_chats.set_status(bot_config.session, message.chat.id, 'SMART_REQUEST')
 
     # chat_stage - 0 - номер сценария в графе
     utils.add_new_user(id_user, chat_id, 0)
@@ -48,6 +54,9 @@ def command_start(message : dict) -> None:
                         time = message_dt)
 
     #TODO поменять на TIMEOUT после обновления миграции
+    # tbl_chats.set_status(bot_config.session, 
+    #                         message.chat.id, 
+    #                         'SMART_REQUEST')
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)
 
@@ -66,8 +75,23 @@ def command_about_company(message : dict) -> None:
     if is_timeout_expired(message):
         return
     id_user = message.from_user.id
-    text = 'время работы УК. \n Место работы УК'
-    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    text = 'Тестовая управляющая компания\n\n' + \
+            '<b>Часы работы:</b> \n\n' + \
+            '             понедельник  09:00–18:00\n' + \
+            '             вторник         09:00–18:00\n' + \
+            '             среда            09:00–18:00\n' + \
+            '             четверг         09:00–18:00\n' + \
+            '             пятница         09:00–18:00\n' + \
+            '             суббота         Закрыто\n' + \
+            '             воскресенье  Закрыто\n\n' + \
+            '<b>Адрес:</b> 185035, г. Петрозаводск, ул. Шотмана, д. 13, офис 20.\n\n' + \
+            '<b>Телефон:</b> +7 900-900-90-90\n\n' + \
+            '<b>Сайт:</b> <a>https://roskvartal.ru/</a>'
+    markup = types.InlineKeyboardMarkup()
+    # button = types.InlineKeyboardButton(text='Открыть сайт', url='https://roskvartal.ru/')
+    # markup.add(button)
+    bot_config.bot.send_message(id_user, text, reply_markup=markup, parse_mode="HTML")
+    # utils.send_message(id_user, text, [], reply_markup=markup)
 
 
 # def cancel_verification_form(message) -> None:

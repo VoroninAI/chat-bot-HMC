@@ -45,6 +45,10 @@ class CRUD_tblHomedata:
             entrance: int = None,
             floor: int = None) -> None:
 
+        if self.address_exists(session, city, street, building, 
+                               apartment, entrance, floor):
+            return
+
         with session.begin() as db:
             new_row = self.model(tag = tag, 
                                 is_active = True,

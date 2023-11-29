@@ -100,10 +100,12 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
         address_full += "кв. " + request_fields["apartment"] + ', '
 
     if "entrance" in request_fields:
-        address_full += "пд. " + request_fields["entrance"] + ', '
+        if request_fields["entrance"] !='' and request_fields["entrance"] is not None:
+            address_full += "пд. " + request_fields["entrance"] + ', '
 
     if "floor" in request_fields:
-        address_full += "эт. " + request_fields["floor"]
+        if request_fields["floor"] !='' and request_fields["floor"] is not None:
+            address_full += "эт. " + request_fields["floor"]
 
     request_text += address_full + '.\n\n'
 

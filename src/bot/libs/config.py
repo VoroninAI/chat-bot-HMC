@@ -17,6 +17,7 @@ class Buttons(enum.Enum):
     intermediat_button = 'INTERMEDIAT'
     send_text_to_nn = 'Текст будет отправлен на обработку'
     output_full_list = 'Выведен полный список классов'
+    counters_text = 'Передача показаний'
 
 
 class BotConfig():

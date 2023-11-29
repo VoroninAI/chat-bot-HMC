@@ -14,6 +14,9 @@ def choose_address_verification_form(id_user, message, node = None):
         id_user (int): id пользователя
     """
     print('choose_address_verification_form')
+
+
+    # получаем и выводим список адресов
     address = address_search(message.chat.id)
 
     if not address is None:
@@ -43,28 +46,43 @@ def choose_address_verification_form(id_user, message, node = None):
     
     for key in dict_addresses.keys():
         message_text+= f'\n {key + 1}) {dict_addresses[key]}.'
-
-    markup = types.InlineKeyboardMarkup()
     
+    tree_in_row = 0
+    _list = []
+    keyboard = []
     for i in range(addr_number):
-        markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
-    markup.add(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
-    markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
-    
-    # tbl_messages.add(bot_config.session,
-    #                 id_chat = message.chat.id,
-    #                 tg_id_message = message.message_id, 
-    #                 message_text = message_text,
-    #                 last_button_id = node.id,
-    #                 time = message_time)
-    
-    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+        #добавляем в одну строку кнопки (максимум 2 в строке)
+
+        if tree_in_row < 2:         
+           _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
+           tree_in_row += 1
+        else: 
+            #создаем новую строку, чтобы потом добавлять в нее кнопки
+            tree_in_row = 0
+            keyboard.append(_list)
+            _list = []
+            _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
+            tree_in_row += 1
+
+        if i == addr_number-1:
+            keyboard.append(_list)
+
+    _list = []
+    _list.append(types.InlineKeyboardButton(f"удалить один из адресов", callback_data='del_addr'))
+    _list.append(types.InlineKeyboardButton(f"добавить новый адрес", callback_data='other_addr'))
+    keyboard.append(_list)
+    reply_markup = types.InlineKeyboardMarkup(keyboard)
+    #выключаем чат
+    tbl_chats.set_status(bot_config.session, message.chat.id, 'EDIT_FORM')
+    bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
 
 
 def choose_address_verification_answer(call):
     from .delete_address import delete_address_verification_form
-    print('choose_address_verification_answer')
     id_chat = call.message.chat.id
+    print('choose_address_verification_answer')
+    #включаем чат
+    tbl_chats.set_status(bot_config.session, call.message.chat.id, 'SMART_REQUEST')
     id_user = call.from_user.id
     address = tbl_homedata.get_addresses_for_user(
                                 bot_config.session, id_chat)

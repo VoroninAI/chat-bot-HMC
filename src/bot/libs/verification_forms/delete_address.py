@@ -26,25 +26,44 @@ def delete_address_verification_form(call):
                                 ', дом '        + str(addr_dict['building']) + \
                                 ', квартира '   + str(addr_dict['apartment'])
     
-    message_text = 'Выберите какой адрес удалить: '
+    message_text = 'Выберите адрес, который хотите удалить. После выбора адреса, он будет удален. '
 
     for key, _ in enumerate(dict_addresses):
         message_text+= f'\n {key+1}) {dict_addresses[key]}.'
 
-    markup = types.InlineKeyboardMarkup()
-
+    tree_in_row = 0
+    _list = []
+    keyboard = []
+    # print(addr_number)
     for i in range(addr_number):
-        markup.add(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+        #добавляем в одну строку кнопки (максимум 2 в строке)
+        if tree_in_row < 2:         
+           _list.append(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+           tree_in_row += 1
+        else: 
+            #создаем новую строку, чтобы потом добавлять в нее кнопки
+            tree_in_row = 0
+            keyboard.append(_list)
+            _list = []
+            _list.append(types.InlineKeyboardButton(f"{i+1}", callback_data=f'do_del_{i}'))
+            tree_in_row += 1
+        if i == addr_number-1:
+            keyboard.append(_list)
 
-    markup.add(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
+    _list = []
+    _list.append(types.InlineKeyboardButton(f"Отмена", callback_data='cancel_del_addr'))
+    keyboard.append(_list)
+
+    reply_markup = types.InlineKeyboardMarkup(keyboard)
     tbl_messages.add(bot_config.session,
                     id_chat = call.message.chat.id,
                     tg_id_message = call.message.message_id, 
                     message_text = message_text,
                     last_button_id = node.id,
                     time = utils.message_datatime(call.message))
-    
-    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+    #включаем чат
+    tbl_chats.set_status(bot_config.session, call.message.chat.id, 'EDIT_FORM')
+    bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
     bot_config.bot.register_callback_query_handler(call.message, delete_address_verification_answer)
 
 
@@ -55,8 +74,9 @@ def delete_address_verification_answer(call):
     Получается id выбранного адреса, и по id в таблице homedata деактивируется адрес
     """
     id_chat = call.message.chat.id
+    #выключаем чат
+    tbl_chats.set_status(bot_config.session, call.message.chat.id, 'SMART_REQUEST')
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session,id_chat)
-
     if call.data.startswith('do_del_'):
         choice = call.data.split('_')[2]
         
@@ -66,6 +86,6 @@ def delete_address_verification_answer(call):
             tbl_homedata.deactivate_addr_by_id(bot_config.session,remove_home_id)
 
             markup = telebot.types.ReplyKeyboardRemove()
-            bot_config.bot.send_message(id_chat, f'Адрес номер {int_choice + 1} удален', reply_markup = markup)
+            bot_config.bot.send_message(id_chat, f'Адрес был удален.', reply_markup = markup)
 
     choose_address_verification_form(call.from_user.id, call.message)
