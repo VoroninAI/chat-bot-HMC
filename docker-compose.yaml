@@ -15,16 +15,15 @@ services:
     container_name: bot
     image: bot
     build:
-      context: ./src/bot/docker
-      dockerfile: ./Dockerfile
+      context: ./src/bot
+      dockerfile: ./docker/Dockerfile
     depends_on:
       - db
     ports:
       - 80:5000
     volumes:
-      - ./src/bot:/app
-      - ../.tls/:/app/.tls
-      - ../.env/:/app/.env
+      - ./src/bot/.tls/:/app/.tls
+      - ./src/bot/.env/:/app/.env
     stdin_open: true # docker run -i
     tty: true        # docker run -t
     environment:
@@ -40,66 +39,67 @@ services:
       BC_TIMEOUT: 300
     command: bash -i /app/docker/entrypoint.sh
 
-  nn:
-    container_name: nn
-    restart: always
-    image: nn_module:v2
-    build:
-      context: src/neuro_module/
-      dockerfile: docker/Dockerfile
-      args:
-        BASE_IMAGE: gitlab-ai.petrsu.ru:50501/n.semenov/chatbot-nn_env/stage:latest
-    depends_on:
-      - rabbitmq
-    environment:
-      RMQ_HOST: rabbitmq
-      RMQ_VHOST: /
-      RMQ_USER: developer
-      RMQ_PWD: 55919de757a4
-      RMQ_TCP_PORT: 5672
-      TLS_SECURE: 1
-      TLS_CN: rk23.hcs.chatbot
-      RMQ_TLS_PORT: 5671 
-      HB_TIMEOUT: 0
-      BC_TIMEOUT: 300
-    volumes:
-      # - ./src/bot:/app
-      - ./src/neuro_module/models/:/app/models/
-      - ./src/neuro_module/.env:/app/.env
-    stdin_open: true # docker run -i
-    tty: true        # docker run -t
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    command: bash -i /app/docker/entrypoint.sh
 
-  rk:
-    container_name: rk_module
-    restart: always
-    image: rk:v2
-    build:
-      context: ./src/rk_module/
-      dockerfile: ./docker/Dockerfile
-    depends_on:
-      - rabbitmq
-    volumes:
-      - ../.tls/:/app/utils/.tls
-      - ./src/rk_module/.env:/app/.env
-    stdin_open: true # docker run -i
-    tty: true        # docker run -t
-    environment:
-      RMQ_HOST: rabbitmq
-      RMQ_VHOST: /
-      RMQ_USER: developer
-      RMQ_PWD: 55919de757a4
-      RMQ_TCP_PORT: 5672
-      TLS_SECURE: 1 
-      TLS_CN: rk23.hcs.chatbot
-      RMQ_TLS_PORT: 5671 
-      HB_TIMEOUT: 0
-      BC_TIMEOUT: 300
-    command: bash -i /app/docker/entrypoint.sh
+  # nn:
+  #   container_name: nn
+  #   restart: always
+  #   image: nn_module:v2
+  #   build:
+  #     context: src/neuro_module/
+  #     dockerfile: docker/Dockerfile
+  #     args:
+  #       BASE_IMAGE: gitlab-ai.petrsu.ru:50501/n.semenov/chatbot-nn_env/stage:latest
+  #   depends_on:
+  #     - rabbitmq
+  #   environment:
+  #     RMQ_HOST: rabbitmq
+  #     RMQ_VHOST: /
+  #     RMQ_USER: developer
+  #     RMQ_PWD: 55919de757a4
+  #     RMQ_TCP_PORT: 5672
+  #     TLS_SECURE: 1
+  #     TLS_CN: rk23.hcs.chatbot
+  #     RMQ_TLS_PORT: 5671 
+  #     HB_TIMEOUT: 0
+  #     BC_TIMEOUT: 300
+  #   volumes:
+  #     # - ./src/bot:/app
+  #     - ./src/neuro_module/models/:/app/models/
+  #     - ./src/neuro_module/.env:/app/.env
+  #   stdin_open: true # docker run -i
+  #   tty: true        # docker run -t
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: all
+  #             capabilities: [gpu]
+  #   command: bash -i /app/docker/entrypoint.sh
+
+  # rk:
+  #   container_name: rk_module
+  #   restart: always
+  #   image: rk:v2
+  #   build:
+  #     context: ./src/rk_module/
+  #     dockerfile: ./docker/Dockerfile
+  #   depends_on:
+  #     - rabbitmq
+  #   volumes:
+  #     - ../.tls/:/app/utils/.tls
+  #     - ./src/rk_module/.env:/app/.env
+  #   stdin_open: true # docker run -i
+  #   tty: true        # docker run -t
+  #   environment:
+  #     RMQ_HOST: rabbitmq
+  #     RMQ_VHOST: /
+  #     RMQ_USER: developer
+  #     RMQ_PWD: 55919de757a4
+  #     RMQ_TCP_PORT: 5672
+  #     TLS_SECURE: 1 
+  #     TLS_CN: rk23.hcs.chatbot
+  #     RMQ_TLS_PORT: 5671 
+  #     HB_TIMEOUT: 0
+  #     BC_TIMEOUT: 300
+  #   command: bash -i /app/docker/entrypoint.sh

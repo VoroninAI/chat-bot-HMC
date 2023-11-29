@@ -1,5 +1,9 @@
 FROM python:3.11.6
-WORKDIR /app
-COPY . . 
 
-RUN pip install -r requirements.txt
+RUN mkdir /app
+WORKDIR /app
+
+COPY ./ /app
+
+RUN chmod +x /app/docker/entrypoint.sh
+RUN pip install -r /app/docker/req.txt

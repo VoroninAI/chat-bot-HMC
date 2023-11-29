@@ -30,14 +30,14 @@ class Checker:
     
     @staticmethod
     def address(address: str) -> bool:
-        if re.search(r'^[\d,\.\/\\\sА-ЯЁа-яё]+$', address) is None:
+        if re.search(r'^[А-ЯЁа-яё][\d,\.\/\\\sА-ЯЁа-яё]+$|^[\d,\.\/\\\sА-ЯЁа-яё]+[А-ЯЁа-яё]$', address) is None:
             err = 'Введенные данные некорректны. Попробуйте еще раз.'
             return Checker.err_dict(err)
         return Checker.ok_dict()
 
     @staticmethod
     def base_check(text: str) -> bool:
-        if re.search(r'\d|[A-Za-z]', text):
+        if re.search(r'[^А-ЯЁа-яё\-\s]', text):
             err = 'Введенные данные некорректны. Попробуйте еще раз.'
             return Checker.err_dict(err)
         return Checker.ok_dict()
