@@ -4,11 +4,76 @@ from telebot import types
 import telebot
 from libs.config import Buttons, bot_config
 from .graph import Node
+from libs import logger
+from typing import Any
 from db.crud import *
 from .number_extractor.extractor import number_extractor
 
 
+class Checker:
+    @staticmethod
+    def ok_dict() -> dict[str, Any]:
+        logger.info('Данные прошли проверку')
+        return {'flag': True, 'msg': ''}
+    
+    @staticmethod
+    def err_dict(err: str) -> dict[str, Any]:
+        logger.info('Данные не прошли проверку')
+        return {'flag': False, 'msg': err}
+
+    @staticmethod
+    def phone_number(number: str) -> bool:
+        if re.search(r'^\+?7?-?(\d-?){10}|8-?(\d-?){10}', number) is None:
+            err = 'Номер телефона может состоять только из цифр и "+". Попробуйте еще раз.'
+            return Checker.err_dict(err)
+        return Checker.ok_dict()
+    
+    @staticmethod
+    def address(address: str) -> bool:
+        if re.search(r'^[\d,\.\/\\\sА-ЯЁа-яё]+$', address) is None:
+            err = 'Введенные данные некорректны. Попробуйте еще раз.'
+            return Checker.err_dict(err)
+        return Checker.ok_dict()
+
+    @staticmethod
+    def base_check(text: str) -> bool:
+        if re.search(r'\d|[A-Za-z]', text):
+            err = 'Введенные данные некорректны. Попробуйте еще раз.'
+            return Checker.err_dict(err)
+        return Checker.ok_dict()
+    
+    @staticmethod
+    def apartment(apart: str) -> bool:
+        if re.search(r'\d+\s?\w?', apart) is None:
+            err = 'Введенные данные некорректны. Попробуйте еще раз.'
+            return Checker.err_dict(err)
+        return Checker.ok_dict()
+    
+    @staticmethod
+    def numbers(number: str) -> bool:
+        if re.search(r'[^\d]', number):
+            err = 'Введенные данные могут быть только цифрами. Попробуйте еще раз.'
+            return Checker.err_dict(err)
+            
+        return Checker.ok_dict()
+    
+
 class Utils:
+    def __init__(self) -> None:
+        self.type_correspondance = {
+            "phone_number": Checker.phone_number,
+            "name": Checker.base_check,
+            "city": Checker.base_check,
+            "street": Checker.address,
+            "building": Checker.address,
+            "apartment": Checker.apartment,
+            "entrance": Checker.numbers,
+            "floor": Checker.numbers,
+            "SCORE": Checker.numbers,
+            "ENTRANCE": Checker.numbers,
+        }
+
+
     def send_message(self, 
                      id_user: int, 
                      message_text: str, 
@@ -314,5 +379,26 @@ class Utils:
         print('get_messages')
         ...
 
+
+    def validate_input(self, in_type: str, msg: str) -> dict[str, Any]:
+        if in_type not in self.type_correspondance.keys():
+            logger.debug(f'Неизвестный тип поля "input_type": {in_type} type={type(in_type)}')
+            return Checker.ok_dict()
+        
+        return self.type_correspondance[in_type](msg)
+
+
+    def transition_into_node(self, node_name, id_chat):
+        node = bot_config.graph.get_node_by_name(node_name)
+
+        tbl_messages.add(bot_config.session,
+                    id_chat = id_chat,
+                    tg_id_message = 1, 
+                    message_text = node.text, 
+                    last_button_id = node.id,
+                    time = datetime.now())
+        
+        buttons = utils.make_buttons(node)        
+        utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
 
 utils = Utils()

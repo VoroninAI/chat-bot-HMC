@@ -97,3 +97,14 @@ def rk_handler(message) -> None:
         ...
 
     return response # ?
+
+def cur_rk_handler(r_type, r_data):
+    logger.info('abs')
+    response = {'tiket_id': 1,
+            'output' :{'AppealNumber':1456},
+            'msg': '',
+            'ret_status': 200}
+    
+    return response
+
+cur_rk_handler(1, 2)
