@@ -153,6 +153,7 @@ class Graph:
             
             cur_node = self.create_node(q_content['text'], parent_id, q_class_name, 
                                         q_content['node_type'], buttons, 
+                                        input_type=q_content['input_type'],
                                         db_field_name = db_field_name)
             self.add_node(cur_node, False)
             parent_id = cur_node.id

@@ -58,12 +58,12 @@ class Bot:
         def edit_request_field_verification_answer_handler(call)-> None:
             edit_request_field_verification_answer(call)
 
-        while True:
-            try:
-                bot_config.bot.polling(none_stop=True, interval=0)
-            except Exception as e:
-                logger.critical('Критическая ошибка, рестартую бота')
-                logger.critical(str(e))
+        # while True:
+        #     try:
+        bot_config.bot.polling(none_stop=True, interval=0)
+            # except Exception as e:
+            #     logger.critical('Критическая ошибка, рестартую бота')
+            #     logger.critical(str(e))
 
     def message_handeler(self, message: dict) -> None:
         """Обработка сообщений
@@ -93,9 +93,24 @@ class Bot:
             if not parent_node is None and not parent_node.db_field_name is None:
                 tbl_requests.set_fields(bot_config.session, id_user, chat_id, parent_node.db_field_name, message.text)
 
+            if parent_node is not None and parent_node.input_type is not None:
+                output = utils.validate_input(
+                    parent_node.input_type,
+                    message.text
+                )
+
+                if not output['flag']:
+                    utils.send_message(id_user, output['msg'], [])
+                
+                    # валидация входного текста
+                    utils.transition_into_node(
+                        parent_node.class_name, 
+                        message.from_user.id
+                    )
+                    return
+
             # ввод текстового ответа
             if node is None:
-
                 # ввод текста вне сценария по кнопкам
                 self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
                 # bot_config.verification_started = False
@@ -105,21 +120,21 @@ class Bot:
                     tbl_requests.subclass_append(bot_config.session, chat_id, message.text)
 
                 elif not bot_config.verification_started and (parent_node.input_type == "BUTTOMS" or parent_node.input_type == "BUTTOM"):
-                        chat_id = message.chat.id
+                    chat_id = message.chat.id
 
-                        id_user = message.from_user.id
-                        message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
-                        message_time = utils.message_datatime(message)
-                        tbl_messages.add(bot_config.session, 
-                                        id_chat = chat_id, 
-                                        tg_id_message = message.message_id, 
-                                        message_text = message_text, 
-                                        last_button_id = last_button_id,
-                                        time = utils.message_datatime(message))
-                        
-                        utils.send_message(id_user, message_text, [])
-                        self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
-                        return
+                    id_user = message.from_user.id
+                    message_text = 'Пожалуйста, выберите один из предложенных вариантов.'
+                    message_time = utils.message_datatime(message)
+                    tbl_messages.add(bot_config.session, 
+                                    id_chat = chat_id, 
+                                    tg_id_message = message.message_id, 
+                                    message_text = message_text, 
+                                    last_button_id = last_button_id,
+                                    time = utils.message_datatime(message))
+                    
+                    utils.send_message(id_user, message_text, [])
+                    self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, chat_id, message)
+                    return
                 bot_config.verification_started = False
                 return
                 
