@@ -51,6 +51,19 @@ class CRUD_tblUsers:
                                      phone_number=phone_number)
                 db.add(new_row)
     
+
+    def get_declarant_id(self, session: Session, id_user: int) -> None:
+        with session.begin() as db:
+            request = db.query(self.model.declarant_id) \
+                        .filter_by(id_user = id_user) \
+                        .first()
+            
+            if request is None:
+                return None
+
+            return request.declarant_id
+
+
     def get_user_data(self, 
             session: Session, 
             id_user: int) -> None:

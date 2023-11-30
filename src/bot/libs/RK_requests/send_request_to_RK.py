@@ -1,8 +1,10 @@
+import uuid
 from libs.config import bot_config
 from libs.utils import utils
 from db.crud import tbl_homedata, tbl_users
 from libs.RK_requests.procces_response import *
 from libs import logger
+from libs.RK_requests.md_record import form_request_md_record
 
 def error_wrapper(message):
     def decorator(function):
@@ -11,6 +13,7 @@ def error_wrapper(message):
                 result = function(*args, **kwargs)
                 return result
             except Exception as e:
+                raise
                 logger.error(message)
                 logger.error(str(e))
             return None
@@ -43,38 +46,25 @@ def form_request(id_user, request):
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
 
-    if request['_class'] == 5:
-        request_type = 'addMeteringDevicesRecord'
-
-    homedata = tbl_homedata.get_addresses(bot_config.session, request['city'], request['street'],
-                                        request['building'], request['apartment'],
-                                        request['entrance'], request['floor'])
-
-    declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
+    match request['_class']:
+        case 5:
+            request_body = form_request_md_record(id_user)
+            request_type = 'addMeteringDevicesRecord'
+        case _:
+            ...
 
     rk_request = {
-        'ticket_id': 'def',
-        'request_type': 'addAppeal',
-        'request_data': {
-            'tag': None,
-            'HouseId': int(homedata['id_house']),
-            'PremiseId' : int(homedata['id_premise']),
-            'IsResidental' : homedata['is_residential'],
-            'DeclarantId' : int(declarant_id),
-            'PhoneNumber' : request['phone_number'],
-            'Description' : '', # TODO: записать историю сообщений.
-            'AiDescription' : '',
-            'AppealWorkGroupName' : request['_class'],
-            'AppealWorkName' : request['subclass'],
-        }
+        'ticket_id': str(uuid.uuid4()),
+        'request_type': request_type,
+        'request_data': request_body
     }
 
-    for key, value in rk_request['request_data'].items():
+    for key, value in request_body['request_data'].items():
         if value is None:
             # TODO: возвращать на заполнение поля
             ...
     
-    return rk_request
+    return request_body
 
 @error_wrapper(message=f'Ошибка при отправке заявки в РК модуля')
 def send_request(rk_request):
