@@ -110,35 +110,18 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
 
     request_fields = utils.get_all_request_fields(id_chat)
     request_text = Messages.check_request.value + Messages.declarant.value
-    name_full = ''
 
-    if "last_name" in request_fields:
-        name_full += request_fields["last_name"].capitalize() + ' '
+    for field in bot_config.name_fields:
+        if field in request_fields:
+            request_text += request_fields[field].capitalize() + ' '
 
-    if "first_name" in request_fields:
-        name_full += request_fields["first_name"].capitalize() + ' '
+    request_text += '.\n\nАдрес: '
 
-    if "first_name" in request_fields:
-        name_full += request_fields["middle_name"].capitalize() + ' '
-
-    request_text += name_full + '.\n\n'
-
-    address_full = 'Адрес: '
-
-    addr_prefix = {
-        'city': "г. ",
-        "street": '',
-        "building": "д. ",
-        "apartment": "кв. ",
-        "entrance": "пд. ",
-        "floor": "эт. "
-    }
-
-    for db_name, prefix in addr_prefix.items():
+    for db_name, prefix in bot_config.prefix.items():
         if db_name in request_fields.keys() and not request_fields[db_name] is None:
-            address_full += prefix + request_fields[db_name] + ', '
+            request_text += prefix + request_fields[db_name] + ', '
 
-    request_text += address_full + '.\n\n'
+    request_text += '.\n\n'
 
     if 'phone_number' in request_fields:
         request_text += "Номер телефона: " + request_fields['phone_number'] +".\n\n"
@@ -198,7 +181,7 @@ def check_request_verification_answer(call) -> None:
     Args:
         call (object): telegram-response body
     """
-    id_user , id_chat = call.from_user.id, call.json['message']['chat']['id']
+    id_user, id_chat = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
     # то подтверждаем у пользователя отправку заявки

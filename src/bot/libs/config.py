@@ -90,6 +90,7 @@ class BotConfig():
         
         self.address_fields = ['city', 'street', 'building', 'apartment', 'floor', 'entrance']
         self.counter_fields = ['type_description', 'name', 'location']
+        self.name_fields = ['last_name', 'first_name', 'middle_name']
 
         url = URL.create(
             drivername="postgresql",

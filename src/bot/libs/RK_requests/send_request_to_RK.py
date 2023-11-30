@@ -31,9 +31,6 @@ def send_request_to_RK_module(id_user , id_chat):
         return
 
     try:
-        text = 'Отправка заявки в RK модуль'
-        utils.send_message(id_user, text, [])
-
         node = bot_config.graph.get_node_by_name(request['_class'])
         class_name_for_appeal = node.rk_name
         subclass_name_for_appeal = request['subclass']
