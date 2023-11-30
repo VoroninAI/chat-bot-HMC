@@ -40,7 +40,6 @@ def get_phone_number(message):
     bot_config.bot.send_message(message.from_user.id, Messages.start.value, reply_markup=markup)
 
 
-
 def command_about_company(message: dict) -> None:
     """Обработка команды "/about_company". Выводится информация 
     о работе управляющей компании.

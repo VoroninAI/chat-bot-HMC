@@ -151,7 +151,7 @@ class Bot:
 
         if node.class_name == 'город':
             choose_address_verification_form(id_user, message, node)
-            return
+            return        
 
         message_time = utils.message_datatime(message)
         self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)

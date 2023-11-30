@@ -54,8 +54,8 @@ class Messages(enum.Enum):
 class BotConfig():
     def __init__(self):
         # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
-        self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3
+        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        # self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3
         self.verification_started = False
 
         self.rmq = RabbitMQ()

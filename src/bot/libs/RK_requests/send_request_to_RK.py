@@ -13,13 +13,14 @@ def send_request_to_RK_module(id_user , id_chat):
         user_fields = ['first_name', 'last_name', 'middle_name', 'phone_number']
 
         for key in user_fields:
-            if key in request.keys():
+            if key in request.keys() and not request[key] is None:
                 tbl_users.update_field(bot_config.session, id_user, key, request[key])
         
+        # home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
         home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
 
         for key in home_fields:
-            if key in request.keys():
+            if key in request.keys() and not request[key] is None:
                 tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
         
         # TODO: добавить историю сообщений в словарь
@@ -35,32 +36,42 @@ def send_request_to_RK_module(id_user , id_chat):
         text = 'Отправка заявки в RK модуль'
         utils.send_message(id_user, text, [])
 
+
+        node = bot_config.graph.get_node_by_name(request['_class'])
+        class_name_for_appeal = node.rk_name
+        subclass_name_for_appeal = request['subclass']
+
+        # Удаление пробелов в начале и конце строки
+        subclass_name_for_appeal = subclass_name_for_appeal.strip()
+        node = bot_config.graph.get_node_by_name(request['_class'])
+        
+        
         if request['_class'] == 5:
             request_type = 'addMeteringDevicesRecord'
 
-        homedata = tbl_homedata.get_addresses(bot_config.session, request['city'], request['street'],
-                                            request['building'], request['apartment'],
-                                            request['entrance'], request['floor'])
+        homedata = tbl_homedata.get_addresses_1(bot_config.session, request['city'], request['street'],
+                                            request['building'], request['apartment'])
+                                            # request['entrance'], request['floor'])
 
         declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
-
+        
         rk_request = {
             'ticket_id': 'def',
             'request_type': 'addAppeal',
             'request_data': {
                 'tag': None,
-                'HouseId': int(homedata['id_house']),
-                'PremiseId' : int(homedata['id_premise']),
-                'IsResidental' : homedata['is_residential'],
-                'DeclarantId' : int(declarant_id),
-                'PhoneNumber' : request['phone_number'],
-                'Description' : '', # TODO: записать историю сообщений.
-                'AiDescription' : '',
-                'AppealWorkGroupName' : request['_class'],
-                'AppealWorkName' : request['subclass'],
+                "HouseId": int(homedata['id_house']),
+                "PremiseId" : int(homedata['id_premise']),
+                "IsResidential" : homedata['is_residential'],
+                "DeclarantId" : int(declarant_id),
+                "PhoneNumber" : request['phone_number'],
+                "Description" : 'цкпк', # TODO: записать историю сообщений.
+                "AiDescription" : 'куцпц',
+                "AppealWorkGroupName" : class_name_for_appeal,
+                "AppealWorkName" : subclass_name_for_appeal,
             }
         }
-
+        print(rk_request)
         for key, value in rk_request['request_data'].items():
             if value is None:
                 # TODO: возвращать на заполнение поля
@@ -82,14 +93,14 @@ def send_request_to_RK_module(id_user , id_chat):
     try:
         if not is_response_correct(response, id_user, id_chat):
             return
-        
+
         data = response['output']
 
-        tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'AppealNumber', data['AppealNumber'])
+        tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'appealNumber', data['appealNumber'])
         tbl_requests.close_requests(bot_config.session, id_chat, 'ACCEPTED')
 
         message_text = Messages.request_sended.value + '\n' + \
-                       Messages.request_number.value + str(data['AppealNumber']) + '.\n'
+                       Messages.request_number.value + str(data['appealNumber']) + '.\n'
 
         bot_config.bot.send_message(id_user, message_text)
     
