@@ -34,21 +34,11 @@
         "subclass" : "start"
     },
     "prefix":{
-        "counter_type" : "Тип",
-        "type_description": "Тип",
-        "location" : "Расположение",
-        "count" : "Передача показаний",
-        "city" : "город",
-        "street" : "улица",
-        "building" : "дом",
-        "apartment" : "кавартира",
-        "entrance" : "подъезд",
-        "floor" : "этаж",
-        "last_name" : "фамилия",
-        "first_name" : "имя",
-        "middle_name" : "отчество",
-        "phone_number" : "телефон",
-        "_class" : "start",
-        "subclass" : "start"
+        "city" : "г.",
+        "street" : "",
+        "building" : "д.",
+        "apartment" : "кв.",
+        "entrance" : "пд.",
+        "floor" : "эт."
     }
 }

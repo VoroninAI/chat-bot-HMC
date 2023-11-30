@@ -31,7 +31,7 @@ class Messages(enum.Enum):
     request_number = 'Номер заявки: '
     RK_phone_error = 'Ошибка валидации. Номер телефона заполнен некорректно'
     class_verification = 'Вы хотите сообщить о проблеме класса: '
-    choose_address = 'Выберите один из существующих адресов: '
+    choose_address = 'Выберите один из существующих адресов:\n\n'
     coosen_address = 'Выбран адрес '
     incorrect_address = 'Данный адрес не относится к тестовой управляющей компаннии.\n'
     another_address = 'Введите другой адрес.'
@@ -82,9 +82,13 @@ class BotConfig():
             fields_names = json.load(f)
             self.fields_system_names = fields_names['system_names']
             self.fields_users_names = fields_names['user_names']
+            self.prefix = fields_names['prefix']
 
         with open('configs/counter_type.json', encoding="utf-8") as f:
             self.counter_type = json.load(f)
+        
+        self.address_fields = ['city', 'street', 'building', 'apartment', 'floor', 'entrance']
+        self.counter_fields = ['type_description', 'name', 'location']
 
         url = URL.create(
             drivername="postgresql",

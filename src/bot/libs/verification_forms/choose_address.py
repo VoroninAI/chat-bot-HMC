@@ -14,45 +14,51 @@ def choose_address_verification_form(id_user, message, node = None):
     Args:
         id_user (int): id пользователя
     """
-    print('choose_address_verification_form')
+    logger.debug(f'Выбор адреса пользователем {id_user}')
     address = address_search(message.chat.id)
 
     if not address is None:
         check_class(message.chat.id, id_user, address['id_homedata'], message)
         return
 
-    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
-    message_time = utils.message_datatime(message)
+    addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
 
-    if len(list_of_address_for_user) < 1:
+    if len(addresses) < 1:
+        logger.debug(f'У пользователя {id_user} нет сохранненых адресов')
+        message_time = utils.message_datatime(message)
+        # TODO: поменять на transition
         add_adress(id_user, message.chat.id, message.message_id, message_time)
         return
     
-    if len(list_of_address_for_user) > 5:
-        list_of_address_for_user = list_of_address_for_user[:5] 
-
-    dict_addresses = {}
-    addr_number = len(list_of_address_for_user)
-    
-    for index, addr_dict in enumerate(list_of_address_for_user):
-        dict_addresses[index] = 'Адрес: город ' + str(addr_dict['city']) + \
-                                ', улица ' + str(addr_dict['street']) + \
-                                ', дом '        + str(addr_dict['building']) + \
-                                ', квартира '   + str(addr_dict['apartment'])
+    # if len(addresses) > 5:
+    #     addresses = addresses[:5] 
 
     message_text = Messages.choose_address.value
-    
-    for key in dict_addresses.keys():
-        message_text+= f'\n {key + 1}) {dict_addresses[key]}.'
+    buttons = []
+
+    for index, address in enumerate(addresses):
+        message_text += str(index + 1) + ') '
+
+        for field in bot_config.address_fields:
+            if field in address.keys() and \
+                not address[field] is None and address[field] != '':
+
+                message_text += bot_config.prefix[field] + ' ' + address[field] + ', '
+
+        message_text += '\n\n'
+        buttons.append(index + 1)
+
+    keyboard = utils.make_markup_buttons(buttons, 'do_choice_')
+
+    keyboard.append([
+        types.InlineKeyboardButton(f"удалить", callback_data = 'del_addr'),
+        types.InlineKeyboardButton(f"другой", callback_data = 'other_addr')
+    ])
 
     markup = types.InlineKeyboardMarkup()
+    markup = types.InlineKeyboardMarkup(keyboard)
     
-    for i in range(addr_number):
-        markup.add(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
-    markup.add(types.InlineKeyboardButton(f"удалить", callback_data='del_addr'))
-    markup.add(types.InlineKeyboardButton(f"другой", callback_data='other_addr'))
-    
-    bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+    bot_config.bot.send_message(id_user, message_text, reply_markup = markup)
 
 
 def choose_address_verification_answer(call):
@@ -60,8 +66,7 @@ def choose_address_verification_answer(call):
     print('choose_address_verification_answer')
     id_chat = call.message.chat.id
     id_user = call.from_user.id
-    address = tbl_homedata.get_addresses_for_user(
-                                bot_config.session, id_chat)
+    address = tbl_homedata.get_addresses_for_user(bot_config.session, id_chat)
     message_time = utils.message_datatime(call.message)
 
     if call.data.startswith('do_choice_'):
@@ -84,8 +89,7 @@ def choose_address_verification_answer(call):
         delete_address_verification_form(call)
 
     elif call.data == 'other_addr':
-        address_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
-        tbl_requests.clear_fields(bot_config.session, call.from_user.id, address_fields)
+        tbl_requests.clear_fields(bot_config.session, call.from_user.id, bot_config.address_fields)
         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 

@@ -384,7 +384,7 @@ class Bot:
         id_user = call.from_user.id
         message_time = utils.message_datatime(call.message)
         
-        address = tbl_homedata.get_addresses_for_user(
+        address = tbl_homedata.get_addresses(
                                     bot_config.session, id_chat)
         
         node = bot_config.graph.get_node_by_class_number(5)

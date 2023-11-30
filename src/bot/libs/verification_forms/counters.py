@@ -15,7 +15,6 @@ def counters_verification_form(id_user, id_home):
         bot_config.bot.send_message(id_user, message_text)
         return
 
-    counter_fields = ['type_description', 'name', 'location']
     message_text = Messages.choose_counters.value
     buttons = []
 
@@ -23,7 +22,7 @@ def counters_verification_form(id_user, id_home):
         counter_text = str(index) + ') '
         buttons.append(index + 1)
 
-        for field in counter_fields:
+        for field in bot_config.counter_fields:
             if field in counter.keys() and \
                not counter[field] is None and counter[field] != '':
     

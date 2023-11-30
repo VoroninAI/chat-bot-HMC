@@ -13,7 +13,7 @@ def delete_address_verification_form(call):
     """
     id_user = call.from_user.id
     node = bot_config.graph.get_node_by_class_number(5)
-    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
+    list_of_address_for_user = tbl_homedata.get_addresses(bot_config.session, id_user)
 
     if len(list_of_address_for_user) < 1:
         return None
@@ -56,7 +56,7 @@ def delete_address_verification_answer(call):
     Получается id выбранного адреса, и по id в таблице homedata деактивируется адрес
     """
     id_chat = call.message.chat.id
-    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session,id_chat)
+    list_of_address_for_user = tbl_homedata.get_addresses(bot_config.session,id_chat)
 
     if call.data.startswith('do_del_'):
         choice = call.data.split('_')[2]
