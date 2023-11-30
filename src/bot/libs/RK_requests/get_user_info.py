@@ -49,18 +49,16 @@ def get_user_info(id_user , id_chat):
 
         data = response['output']
         if not data['Exists']:
-            # TODO:  получить ФИО добавить пользователя
-            #TODO: вывод сообщения
             return
 
         if request_fields is None:
             request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
         user_info = {
-            'declarant_id': data['Addresses'][0]['declarantId'],
-            'last_name': data['Addresses'][0]['declarantLastName'],
-            'first_name': data['Addresses'][0]['declarantFirstName'],
-            'middle_name': data['Addresses'][0]['declarantMiddleName']
+            'declarant_id': data['declarantId'],
+            'last_name': data['declarantLastName'],
+            'first_name': data['declarantFirstName'],
+            'middle_name': data['declarantMiddleName']
         }
 
         for key, val in user_info.keys():
@@ -72,34 +70,25 @@ def get_user_info(id_user , id_chat):
                  request_fields[key] is None):
 
                 tbl_requests.set_fields(bot_config.session, id_chat, id_user, key, val)
-        
 
-        for data_address in data['Addresses']:
-            address = {
-                'is_active': True,
-                'id_house': data_address['houseId'],
-                'id_premise': data_address['premiseId'],
-                'is_residential': data_address['isResidential'],         
-                'city': data_address['city'],
-                'locality': data_address['locality'],
-                'street': data_address['street'],
-                'building': data_address['houseNumber'],
-                'apartment': data_address['premiseNumber'],
-                'entrance': data_address['entranceNumber'],
-                'floor': data_address['floorNumber'],
-            }
-            id_homedata = tbl_homedata.add_dict(bot_config.session, id_user, address)
-            print(f'{id_homedata=}')
+        # for data_address in data['Addresses']:
+        #     address = {
+        #         'is_active': True,
+        #         'id_house': data_address['houseId'],
+        #         'id_premise': data_address['premiseId'],
+        #         'is_residential': data_address['isResidential'],         
+        #         'city': data_address['city'],
+        #         'locality': data_address['locality'],
+        #         'street': data_address['street'],
+        #         'building': data_address['houseNumber'],
+        #         'apartment': data_address['premiseNumber'],
+        #         'entrance': data_address['entranceNumber'],
+        #         'floor': data_address['floorNumber'],
+        #     }
+        #     tbl_homedata.add_dict(bot_config.session, id_user, address)
 
-            for meter_data in data_address['Meters']:
-                # TODO: прасить и записывать в БД Values
-                meter = {
-                    'id_meter': meter_data['MeterId'],
-                    'counter_type': meter_data['Type'],
-                    'type_description': meter_data['TypeDescription'],
-                    'name': meter_data['Name'],
-                    'location': meter_data['Location']
-                }
+        #     for meter in data_address['Meters']:
+        #         meter
 
     
     except Exception as e:

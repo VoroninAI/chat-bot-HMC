@@ -92,10 +92,14 @@ def neural_handler(message) -> None:
                 _class = i['params']['class']
             if 'features' in i['params']:
                 ner_json = i['params']['features']
-   
-    if 'phone_number' in ner_json:
-        if ner_json['phone_number'] != '':
-            ner_json['phone_number'] = ner_json['phone_number'][0]
+
+    ner_request = {}
+    for key, val in ner_json.items():
+        if not val is None and val != '':
+            if key == 'phone_number':
+                ner_request[key] = ner_json[key][0]
+            else:
+                ner_request[key] = val
 
     bot_config.verification_started = True
 

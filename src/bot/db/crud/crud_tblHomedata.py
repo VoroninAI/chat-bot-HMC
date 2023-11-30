@@ -72,9 +72,6 @@ class CRUD_tblHomedata:
                                 entrance = address['entrance'],
                                 floor = address['floor'])
             db.add(new_row)
-            session.flush()
-            session.refresh(new_row)
-            return new_row.id
 
 
     def get_addresses_for_user(self, session: Session, id_user: int) -> list:
@@ -131,18 +128,18 @@ class CRUD_tblHomedata:
             return address_dict
 
 
-    def get_addresses(self, session: Session, city: str, street: str, building: str, 
-                        apartment: str, entrance: str = None, floor: str = None) -> list:
+    def get_addresses_1(self, session: Session, city: str, street: str, building: str, 
+                        apartment: str) -> list:
         with session.begin() as db:
             addresse = db.query(tblHomedata) \
                          .filter_by(is_active = True,
                                     city = city,
                                     street = street,
                                     building = building,
-                                    apartment = apartment,
-                                    entrance = entrance,
-                                    floor = floor) \
-                         .first()
+                                    apartment = apartment).first()
+                                    # entrance = entrance,
+                                    # floor = floor) \
+                        #  
 
             if addresse is None:
                 return None

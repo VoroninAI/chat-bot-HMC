@@ -32,11 +32,6 @@ class Bot:
         def cancel_handle(message: dict) -> None:
             self.cancel_verification_form(message)
 
-        @bot_config.bot.message_handler(content_types=['contact'])
-        def contact_handle(message):
-            utils.contact_handler(message)
-            return
-
         @bot_config.bot.message_handler(content_types=['text'])
         def text_message_handeler(message: dict) -> None:
             self.message_handeler(message)
@@ -103,14 +98,9 @@ class Bot:
 
         if not parent_node is None and not parent_node.db_field_name is None:
             tbl_requests.set_fields(bot_config.session, id_user, id_chat, parent_node.db_field_name, message.text)
-        
-        if parent_node.id == bot_config.start_node_id:
-            utils.create_ask_phone_kb(id_user)
-            return
 
         # if parent_node.class_name == 'телефон':
         #     get_user_info(id_user, id_chat)
-        #     return
 
         # ввод текстового ответа
         if node is None:
@@ -120,7 +110,10 @@ class Bot:
 
             # если сообщение - ответ на вопрос из сценария
             if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
-                tbl_requests.subclass_append(bot_config.session, id_chat, message.text)
+                node1 = bot_config.graph.get_node_by_name(parent_node.class_name)
+          
+               
+                tbl_requests.subclass_append(bot_config.session, id_chat, node1.rk_name)
 
             # пропускаем текстовые сообщения в сценарии по кнопкам
             elif not bot_config.verification_started and (parent_node.input_type == "BUTTOMS" or parent_node.input_type == "BUTTOM"):
@@ -149,7 +142,7 @@ class Bot:
 
         if node.class_name == 'город':
             choose_address_verification_form(id_user, message, node)
-            return
+            return        
 
         message_time = utils.message_datatime(message)
         self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
@@ -226,10 +219,15 @@ class Bot:
                             last_button_id = cur_node.id,
                             time = message_time)
 
+        # if cur_node.input_type == 'SUBCLASS':
+        #         # node1 = bot_config.graph.get_node_by_name(parent_node.class_name)
+        #         print(cur_node.rk_name)
+                # tbl_requests.subclass_append(bot_config.session, id_chat, node1.rk_name)
         # если уже вводили описание заявки, то не запрашиваем его снова        
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
-
+        
         if cur_node.input_type == 'SUBCLASS' and 'text' in request_fields.keys():
+
             utils.next_sheme(message, cur_node.id)
             return
 
