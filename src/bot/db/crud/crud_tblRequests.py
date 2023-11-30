@@ -66,32 +66,51 @@ class CRUD_tblRequests:
                 .update({'fields': fields})
 
 
-    def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
+    def set_subclass(self, session: Session, id_chat: int, subclass: str) -> None:
+        print('set_subclass')
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
             with session.begin() as db:
-                new_row = self.model(id_chat=id_chat, 
-                                     status='DEFINING',
-                                     subclass=subclass)
+                new_row = self.model(id_chat = id_chat, 
+                                     status = 'DEFINING',
+                                     subclass = subclass)
                 db.add(new_row)
-        else:
-            cur_subclass = self.get_subclass(session, id_chat)
-            
-            if cur_subclass is None:
-                cur_subclass = ''
-            
-            new_subclass = cur_subclass + '. ' + subclass
-            new_subclass = new_subclass.split('start. ')
-            new_subclass = new_subclass[0]
-            new_subclass = re.sub('^\s+', '', new_subclass)
-            new_subclass = re.sub('^\.+', '', new_subclass)
+            return
 
-            with session.begin() as db:
-                db.query(self.model) \
-                .filter(tblRequests.id_chat==id_chat) \
-                .filter(tblRequests.status=='DEFINING') \
-                .update({'subclass': new_subclass})
+        with session.begin() as db:
+            db.query(self.model) \
+                .filter(tblRequests.id_chat == id_chat) \
+                .filter(tblRequests.status == 'DEFINING') \
+                .update({'subclass': subclass})
+
+
+    # def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
+    #     request_exists = self.exists(session, id_chat, 'DEFINING')
+
+    #     if not request_exists:
+    #         with session.begin() as db:
+    #             new_row = self.model(id_chat=id_chat, 
+    #                                  status='DEFINING',
+    #                                  subclass=subclass)
+    #             db.add(new_row)
+    #     else:
+    #         cur_subclass = self.get_subclass(session, id_chat)
+            
+    #         if cur_subclass is None:
+    #             cur_subclass = ''
+            
+    #         new_subclass = cur_subclass + '. ' + subclass
+    #         new_subclass = new_subclass.split('start. ')
+    #         new_subclass = new_subclass[0]
+    #         new_subclass = re.sub('^\s+', '', new_subclass)
+    #         new_subclass = re.sub('^\.+', '', new_subclass)
+
+    #         with session.begin() as db:
+    #             db.query(self.model) \
+    #             .filter(tblRequests.id_chat==id_chat) \
+    #             .filter(tblRequests.status=='DEFINING') \
+    #             .update({'subclass': new_subclass})
 
 
     def get_subclass(self, session: Session, id_chat: str):

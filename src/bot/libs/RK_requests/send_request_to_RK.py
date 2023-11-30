@@ -6,6 +6,7 @@ from bot.libs import logger
 
 
 def send_request_to_RK_module(id_user , id_chat):
+    # TODO: обработать return
     logger.info(f'Отправка заявки в РосКвартал от пользователя {id_user}')
     try:
         # обновление данных о пользователе в БД
@@ -15,11 +16,8 @@ def send_request_to_RK_module(id_user , id_chat):
         for key in user_fields:
             if key in request.keys() and not request[key] is None:
                 tbl_users.update_field(bot_config.session, id_user, key, request[key])
-        
-        # home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
-        home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
 
-        for key in home_fields:
+        for key in bot_config.address_fields:
             if key in request.keys() and not request[key] is None:
                 tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
         
@@ -35,7 +33,6 @@ def send_request_to_RK_module(id_user , id_chat):
     try:
         text = 'Отправка заявки в RK модуль'
         utils.send_message(id_user, text, [])
-
 
         node = bot_config.graph.get_node_by_name(request['_class'])
         class_name_for_appeal = node.rk_name
@@ -65,13 +62,12 @@ def send_request_to_RK_module(id_user , id_chat):
                 "IsResidential" : homedata['is_residential'],
                 "DeclarantId" : int(declarant_id),
                 "PhoneNumber" : request['phone_number'],
-                "Description" : 'цкпк', # TODO: записать историю сообщений.
-                "AiDescription" : 'куцпц',
+                "Description" : '', # TODO: записать историю сообщений.
+                "AiDescription" : '',
                 "AppealWorkGroupName" : class_name_for_appeal,
                 "AppealWorkName" : subclass_name_for_appeal,
             }
         }
-        print(rk_request)
         for key, value in rk_request['request_data'].items():
             if value is None:
                 # TODO: возвращать на заполнение поля
@@ -81,6 +77,7 @@ def send_request_to_RK_module(id_user , id_chat):
         logger.error(str(e))
         send_error_message(id_chat, id_user)
         return
+
     try:
         response = bot_config.rk(rk_request)
 
@@ -99,11 +96,14 @@ def send_request_to_RK_module(id_user , id_chat):
         tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'appealNumber', data['appealNumber'])
         tbl_requests.close_requests(bot_config.session, id_chat, 'ACCEPTED')
 
+        request_number = str(data['appealNumber'])
         message_text = Messages.request_sended.value + '\n' + \
-                       Messages.request_number.value + str(data['appealNumber']) + '.\n'
+                        Messages.request_number.value + request_number + '.\n\n' + \
+                        Messages.new_dialog.value
 
         bot_config.bot.send_message(id_user, message_text)
-    
+        logger.info(f'Заявка {request_number}, отправлена в РосКвартал от пользователя {id_user}')
+
     except Exception as e:
         logger.error(f'Ошибка при обработке ответа от RK модуля')
         logger.error(str(e))

@@ -120,7 +120,9 @@ class Bot:
                     bot_config.verification_started = False
                     return
 
-                tbl_requests.subclass_append(bot_config.session, id_chat, message.text)
+                # if parent_node.db_field_name == 'text':
+                #     tbl_requests.set_fields(bot_config.session, id_chat, message.text, parent_node.db_field_name, )
+
                 node = bot_config.graph.get_child_node(parent_node.id)
                 self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                 return
@@ -145,6 +147,10 @@ class Bot:
             bot_config.verification_started = False
             return
         
+
+        if node.db_field_name == 'subclass':
+            tbl_requests.set_subclass(bot_config.session, id_chat, node.rk_name)
+
         # # если сообщение - ответ на вопрос из сценария
         # if message.text in parent_node.buttons or parent_node.input_type == 'SUBCLASS':
         #     tbl_requests.subclass_append(bot_config.session, id_chat, message.text)
@@ -641,7 +647,7 @@ class Bot:
 
         tbl_requests.update_fields(bot_config.session, id_user, user_data)
 
-        start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
+        start_node = bot_config.graph.get_node_by_id(0)
 
         if start_node.node_type == 'SKIP':
             # пропускаем эту вершину, переходим к списку вопросов

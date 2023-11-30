@@ -22,7 +22,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Вывоз растительных отходов"
                             },
                             "Покос растительности":
@@ -31,7 +31,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Покос растительности"
                             }, 
                             "Уборка":
@@ -40,7 +40,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Уборка двора"
                             },
                             "Другое":
@@ -49,7 +49,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Другое"
                             }
                         }
@@ -67,7 +67,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Засор"
                             },
                             "ХВС":
@@ -76,7 +76,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "ХВС"
                             },
                             "ГВС":
@@ -85,7 +85,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "ГВС"
                             },
                             "Отопление (сантехника)":
@@ -94,7 +94,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Отопление"
                             },
                             "Течь":
@@ -103,7 +103,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Течь"
                             }, 
                             "Другое":
@@ -112,7 +112,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Другое"
                             }
                         }
@@ -130,7 +130,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Демонтаж труб водопровода, канализации"
                             }, 
                             "Замена смесителя":
@@ -139,7 +139,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Замена смесителя в ванной"
                             },
                             "Замена счетчика":
@@ -148,7 +148,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Замена счётчика водяного (стандарт) ХВС, ГВС"
                             },
                             "Установка счетчика":
@@ -157,7 +157,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Установка счетчика ХВС. ГВС"
                             }, 
                             "Прочистка канализации":
@@ -166,23 +166,24 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Прочистка внутренней канализации"
                             },
                             "Другое":
                             {
+                                "text" : "Опишите вашу проблему:",
                                 "rk_name" : "Прочистка унитаза",
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text"
+                                "db_field_name":"subclass"
                             }
                         }
                     },
                     "Диагностика неисправностей":{
                         "text" : "Опишите вашу проблему:",
                         "input_type" : "TEXT",
-                        "db_field_name":"text",
+                        "db_field_name":"subclass",
                         "node_type" : "END",
                         "class_number": 7,
                         "rk_name" : "Диагностика неисправностей",
@@ -201,7 +202,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Замена/установка элементов системы электроснабжения"
                             }, 
                             "Проверка электроснабжения":
@@ -210,7 +211,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Проверка работы системы электроснабжения"
                             }, 
                             "Восстановление электроснабжения":
@@ -219,7 +220,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Восстановление работы электроснабжения"
                             }, 
                             "Другое":
@@ -228,7 +229,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Замена/установка элементов системы электроснабжения"
                             }
                         }
@@ -246,7 +247,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Сверление отверстий до 16 мм"
                             }, 
                             "Установка (элекстроснабжение)":
@@ -255,7 +256,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Установка розетки накладной (с монтажом)"
                             },
                             "Прокладка кабеля":
@@ -264,7 +265,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Прокладка кабеля сечением до 4 мм2"
                             }, 
                             "Другое":
@@ -273,7 +274,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Установка электросчетчика (5-60А однофазный)"
                             }
                         }
@@ -291,7 +292,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "ГВС (5-ти этажный дом)"
                             }, 
                             "ХВС":
@@ -300,7 +301,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "ХВС (5-ти этажный дом)"
                             }, 
                             "Отопление":
@@ -309,7 +310,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Отопления (5-ти этажный дом)"
                             }
                         }
@@ -327,7 +328,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Двери"
                             }, 
                             "Стены":
@@ -336,7 +337,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Стены"
                             }, 
                             "Подъезд":
@@ -345,7 +346,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Подъезд"
                             }, 
                             "Подвал":
@@ -354,7 +355,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Подвал"
                             }, 
                             "Другое":
@@ -363,7 +364,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Окна"
                             }
                         }
@@ -381,7 +382,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Повреждение водостока"
                             }, 
                             "Протечка кровли":
@@ -390,7 +391,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Протечка кровли"
                             }, 
                             "Ремонт элементов кровли":
@@ -399,7 +400,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Ремонт элементов кровли"
                             }, 
                             "Другое":
@@ -408,7 +409,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Другое"                          
                             }
                         }
@@ -426,7 +427,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Газ"
                             }, 
                             "Дератизация":
@@ -435,7 +436,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Дератизация"
                             }, 
                             "Домофон":
@@ -443,7 +444,8 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "ENTRANCE",
+                                "input_type" : "TEXT",
+                                "db_field_name": "subclass",
                                 "rk_name" : "Домофон"
                             }, 
                             "Завоз материалов":
@@ -452,7 +454,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Завоз материалов"
                             },
                             "Лифт":
@@ -460,7 +462,8 @@
                                 "text" : "Опишите вашу проблему:",
                                 "buttons" : [],
                                 "node_type" : "END",
-                                "input_type" : "ENTRANCE",
+                                "input_type" : "TEXT",
+                                "db_field_name": "subclass",
                                 "rk_name" : "Лифт"
                             },
                             "Другое":
@@ -469,7 +472,7 @@
                                 "buttons" : [],
                                 "node_type" : "END",
                                 "input_type" : "TEXT",
-                                "db_field_name":"text",
+                                "db_field_name":"subclass",
                                 "rk_name" : "Другое"
                             }
                         }

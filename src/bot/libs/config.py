@@ -23,10 +23,11 @@ class Buttons(enum.Enum):
 
 class Messages(enum.Enum):
     start_command = '/start'
+    new_dialog = 'Для начала нового диалога введите команду ' + start_command
     error = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
             'Информация об ошибке отправлена в РосКвартал.\n\n' + \
             'Для отправки заявки или передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
-            'Для начала нового диалога введите команду ' + start_command
+            new_dialog
     request_sended = 'Заявка успешно отправлена в управляющую компанию!'
     request_number = 'Номер заявки: '
     RK_phone_error = 'Ошибка валидации. Номер телефона заполнен некорректно'
@@ -48,14 +49,14 @@ class Messages(enum.Enum):
     null_counters = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
                     'Добавить счетчики может только управляющая компания.\n\n' + \
                     'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
-                    'Для начала нового диалога введите команду ' + start_command
+                    new_dialog
 
 
 class BotConfig():
     def __init__(self):
         # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1
-        self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
-        # self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3
+        # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2
+        self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3
         self.verification_started = False
 
         self.rmq = RabbitMQ()
@@ -66,7 +67,7 @@ class BotConfig():
         self.INF = 1000
         self.MAX_CNT_BUTTOMS_ON_KEYBOARD = 3
 
-        self.start_node_id = 0
+        self.start_node_id = 55
         self.graph = Graph()
         self.graph.make_graph_by_configs(["configs/personal_data.json",
                                           "configs/classifier.json",

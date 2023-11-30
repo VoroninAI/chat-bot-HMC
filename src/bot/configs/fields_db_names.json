@@ -34,7 +34,7 @@
         "subclass" : "start"
     },
     "prefix":{
-        "city" : "г.",
+        "city" : "",
         "street" : "",
         "building" : "д.",
         "apartment" : "кв.",

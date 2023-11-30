@@ -157,17 +157,17 @@ class RK_Pipeline:
                         self.log.error(msg)
                         self.log.error(str(e))
                 # data error
-                case Status.VALIDATION_ERROR:
-                    # msg = 'Переданные входные данные не прошли валидацию Росквартала'
-                    self.log.error(msg)
-                # api-key error
-                case Status.API_KEY_ERROR:
-                    # msg = 'Произошла ошибка при использовании API-KEY для соединения с Роскварталом'
-                    self.log.error(msg)
-                # api error
-                case Status.HCS_ERROR:
-                    # msg = 'Произошла ошибка на стороне Росквартала'
-                    self.log.error(str(e))
+                # case Status.VALIDATION_ERROR:
+                #     # msg = 'Переданные входные данные не прошли валидацию Росквартала'
+                #     self.log.error(msg)
+                # # api-key error
+                # case Status.API_KEY_ERROR:
+                #     # msg = 'Произошла ошибка при использовании API-KEY для соединения с Роскварталом'
+                #     self.log.error(msg)
+                # # api error
+                # case Status.HCS_ERROR:
+                #     # msg = 'Произошла ошибка на стороне Росквартала'
+                #     self.log.error(str(e))
 
             response['msg'] = msg
             response['ret_status'] = status_code.value
