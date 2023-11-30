@@ -94,6 +94,25 @@ class Utils:
         return buttons
 
 
+    def make_markup_buttons(self, buttons: list, callback_prefix: str):
+        buttons_in_row = 0
+        inline_buttons = []
+        keyboard = []
+
+        for i in range(len(buttons)):
+            if buttons_in_row % 2 == 0:
+                keyboard.append(inline_buttons)
+                inline_buttons = []
+
+            inline_buttons.append(types.InlineKeyboardButton(str(buttons[i]), 
+                                                            callback_data = callback_prefix + str(i)))
+            
+            buttons_in_row += 1
+            
+        keyboard.append(inline_buttons)
+        return keyboard
+
+
     def get_cur_node_by_text(self, text: str, id_chat: int):
         """Поиск состояния (вершины графа) по тексту сообщения
 

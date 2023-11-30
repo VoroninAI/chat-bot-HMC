@@ -33,17 +33,24 @@ class CRUD_tblCounterdata:
         return q is not None
 
 
-    def get_counters_by_home_id(self, session: Session, id_homedata: int) -> list:
+    def get_counters(self, session: Session, id_homedata: int) -> list:
         with session.begin() as db:
             counters = db.query(tblCounterdata) \
                 .filter_by(id_homedata=id_homedata) \
                 .all()
+
             counter_list = []
             for counter in counters:
                 counter_dict = {
                     'id_counterdata': counter.id_counterdata,
+                    'id_meter' : counter.id_meter,
                     'counter_type': counter.counter_type,
-                    'location': counter.location
+                    'type_description': counter.type_description,
+                    'name': counter.name,
+                    'location': counter.location,
+                    'tariff_type': counter.tariff_type,
+                    'previos_value': counter.previos_value,
+                    'current_value': counter.current_value                    
                 }
                 counter_list.append(counter_dict)
             return counter_list

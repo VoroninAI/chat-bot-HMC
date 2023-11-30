@@ -42,7 +42,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     Если “Нет” предложить редактировать поля заявки.
     В качестве тестового адреса можно использовать
     """
-    
+    # TODO: написать проверку на заполнение всех полей заявки
     text = 'Идет проверка введеного адреса. Пожалуйста, подождите'
     bot_config.bot.send_message(id_user, text)
 

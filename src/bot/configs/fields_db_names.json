@@ -1,7 +1,9 @@
 {
     "user_names":{
         "counter_type" : "Счетчик",
-        "counter_place" : "Расположение счетчика",
+        "type_description": "Тип",
+        "name": "Название",
+        "location" : "Расположение",
         "count" : "Показания",
         "city" : "Город",
         "street" : "Улица",
@@ -17,8 +19,24 @@
         "subclass" : "Краткое описание"
     },
     "system_names":{
-        "counter_type" : "",
-        "counter_place" : "",
+        "count" : "Передача показаний",
+        "city" : "город",
+        "street" : "улица",
+        "building" : "дом",
+        "apartment" : "кавартира",
+        "entrance" : "подъезд",
+        "floor" : "этаж",
+        "last_name" : "фамилия",
+        "first_name" : "имя",
+        "middle_name" : "отчество",
+        "phone_number" : "телефон",
+        "_class" : "start",
+        "subclass" : "start"
+    },
+    "prefix":{
+        "counter_type" : "Тип",
+        "type_description": "Тип",
+        "location" : "Расположение",
         "count" : "Передача показаний",
         "city" : "город",
         "street" : "улица",

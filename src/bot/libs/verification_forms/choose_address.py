@@ -94,7 +94,7 @@ def check_class(id_chat, id_user, home_id, message):
         
     if _class == 5:
         node = bot_config.graph.get_node_by_class_number(5)
-        counters_verification_form(id_user, home_id, message, node)
+        counters_verification_form(id_user, home_id)
     else:
         check_request_verification_form(id_user, id_chat)
 

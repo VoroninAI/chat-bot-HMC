@@ -44,6 +44,11 @@ class Messages(enum.Enum):
             'Для этого нажмите на кнопку \"Передать номер телефона\"'
     waiting_phone_check = 'Идет поиск информации о пользователе по номеру телефона. Подождите, пожалуйста.'
     buttons_error = 'Пожалуйста, выберите один из предложенных вариантов.'
+    choose_counters = 'Выберите один из существующих счетчиков:\n\n'
+    null_counters = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
+                    'Добавить счетчики может только управляющая компания.\n\n' + \
+                    'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
+                    'Для начала нового диалога введите команду ' + start_command
 
 
 class BotConfig():
@@ -77,6 +82,9 @@ class BotConfig():
             fields_names = json.load(f)
             self.fields_system_names = fields_names['system_names']
             self.fields_users_names = fields_names['user_names']
+
+        with open('configs/counter_type.json', encoding="utf-8") as f:
+            self.counter_type = json.load(f)
 
         url = URL.create(
             drivername="postgresql",

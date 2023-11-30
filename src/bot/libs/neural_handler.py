@@ -84,24 +84,28 @@ def neural_handler(message) -> None:
             bot_config.rmq.channel.stop_consuming()
             break
 
-    ner_json = {}
+    ner = {}
 
     for i in responses:
         if 'params' in i:
             if 'class' in i['params']:
                 _class = i['params']['class']
             if 'features' in i['params']:
-                ner_json = i['params']['features']
+                ner = i['params']['features']
    
-    if 'phone_number' in ner_json:
-        if ner_json['phone_number'] != '':
-            ner_json['phone_number'] = ner_json['phone_number'][0]
+    ner_request = {}
+    for key, val in ner.items():
+        if not val is None and val != '':
+            if key == 'phone_number':
+                ner_request[key] = ner[key][0]
+            else:
+                ner_request[key] = val
 
     bot_config.verification_started = True
 
-    ner_json['text'] = message.text
+    ner_request['text'] = message.text
 
-    tbl_requests.update_fields(bot_config.session, message.chat.id, ner_json)
+    tbl_requests.update_fields(bot_config.session, message.chat.id, ner_request)
     if _class == 6:
         _class = 1
     node = bot_config.graph.get_node_by_class_number(_class)
