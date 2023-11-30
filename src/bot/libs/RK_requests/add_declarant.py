@@ -48,12 +48,10 @@ def add_declarant(id_user , id_chat):
         logger.error(str(e))
         return False, None
     try:
-        print(f'{response=}')
-        if response['ret_status'] == 400 and \
-           response['msg'] == Messages.RK_phone_error.value:
-            return False, 'phone_number'
-
         if not is_response_correct(response, id_user, id_chat):
+            if response['ret_status'] == 400 and \
+                response['msg'] == Messages.RK_phone_error.value:
+                    return False, 'phone_number'
             return False, None
 
         data = response['output']

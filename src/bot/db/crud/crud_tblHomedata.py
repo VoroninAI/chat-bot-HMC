@@ -128,28 +128,27 @@ class CRUD_tblHomedata:
             return address_dict
 
 
-    def get_addresses_1(self, session: Session, city: str, street: str, building: str, 
-                        apartment: str) -> list:
-        with session.begin() as db:
-            addresse = db.query(tblHomedata) \
-                         .filter_by(is_active = True,
-                                    city = city,
-                                    street = street,
-                                    building = building,
-                                    apartment = apartment).first()
-                                    # entrance = entrance,
-                                    # floor = floor) \
-                        #  
+    # def get_addresses_1(self, session: Session, city: str, street: str, building: str, apartment: str, entrance: str = None, floor: str = None) -> list:
+    #     with session.begin() as db:
+    #         addresse = db.query(tblHomedata) \
+    #                      .filter_by(is_active = True,
+    #                                 city = city,
+    #                                 street = street,
+    #                                 building = building,
+    #                                 apartment = apartment).first()
+    #                                 # entrance = entrance,
+    #                                 # floor = floor) \
+    #                     #  
 
-            if addresse is None:
-                return None
+    #         if addresse is None:
+    #             return None
         
-            addr = {
-                        'id_house' : addresse.id_house,
-                        'id_premise' : addresse.id_premise,
-                        'is_residential' : addresse.is_residential,
-                    }
-            return addr
+    #         addr = {
+    #                     'id_house' : addresse.id_house,
+    #                     'id_premise' : addresse.id_premise,
+    #                     'is_residential' : addresse.is_residential,
+    #                 }
+    #         return addr
 
 
     def delete_address_by_id(self, session: Session, id_homedata: int) -> bool:

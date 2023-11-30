@@ -254,3 +254,12 @@ class Graph:
         # для каждого сценария строим граф      
         for path in configs_paths:
             self.make_graph(path)
+
+
+# graph = Graph()
+# graph.make_graph_by_configs(["configs/classifier.json", "configs/personal_data.json"])
+
+# pprint.pprint(graph.graph)
+# pprint.pprint(graph.lst_nodes)
+
+# pprint.pprint(graph.get_parent_path(66))

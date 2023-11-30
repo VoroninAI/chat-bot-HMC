@@ -8,7 +8,7 @@ from bot.libs import logger
 def is_response_correct(response, id_user, id_chat):
     if response is None or \
        not 'ret_status' in response.keys() or \
-       (response['ret_status'] != 200 and response['ret_status'] != 400) or \
+       (response['ret_status'] != 200) or \
        not 'output' in response.keys() or \
        response['output'] == {}:
 
@@ -38,4 +38,3 @@ def start_after_RK(id_chat, id_user):
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)        
     utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
-
