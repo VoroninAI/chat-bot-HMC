@@ -124,45 +124,30 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
     request_text += '.\n\n'
 
     if 'phone_number' in request_fields:
-        request_text += "Номер телефона: " + request_fields['phone_number'] +".\n\n"
+        request_text += bot_config.fields_users_names['phone_number'] + ": " + \
+                        request_fields['phone_number'] + ".\n\n"
 
     if '_class' in request_fields:
         if request_fields['_class'] == 'Передача показаний':
-            type_counters = ''
-
-            if request_fields['counter_type'] == 'COLD_WATER':
-                type_counters = 'холодной воде'
-
-            if request_fields['counter_type'] == 'HOT_WATER':
-                type_counters = 'горячей воде'
-
-            if request_fields['counter_type'] == 'ELECTRICITY':
-                type_counters = 'электричеству'
-
-            if 'location' in request_fields and 'location' != '':
-                request_text += "Передача показаний по " + type_counters + \
-                                ".\nРасположение счетчика: " + request_fields['location'] + \
-                                ".\nПоказания по "+ type_counters + \
-                                "составляют: " + request_fields["count"]+ '.\n\n'
-            else:
-                request_text += "Передать показания по " + type_counters + \
-                                ".\nПоказания по "+ type_counters + \
-                                " составляют: " + request_fields["count"]+ '.\n'
+            for field in bot_config.counter_fields:
+                if field in request_fields.keys() and \
+                not request_fields[field] is None and request_fields[field] != '':
+        
+                    request_text +=  bot_config.fields_users_names[field] + ': ' + request_fields[field] + '\n'
+            request_text += '\n'
         else:
-            request_text += "Класс проблемы: " + request_fields['_class'] + ".\n\n"
-    
-    if not ('_class' in request_fields and request_fields['_class'] == 'Передача показаний') and \
-        ('subclass' in request_fields and not request_fields['subclass'] is None) or \
-        ('text' in request_fields and not request_fields['text'] is None):
-        request_text += Messages.subclass.value
+            request_text += bot_config.fields_users_names['class'] + ': ' + request_fields['_class'] + ".\n\n"
 
-        if 'subclass' in request_fields and not request_fields['subclass'] is None:
-            request_text += request_fields['subclass'] + ". "
-        
-        if 'keywords' in request_fields:
-            request_text += request_fields['keywords'] + "."
-        
-        request_text += '\n\n'
+            fields = ['subclass', 'keywords', 'text']
+            description = ''
+
+            for field in fields:
+                if field in request_fields.keys() and \
+                   not request_fields[field] is None and request_fields[field] != '':
+
+                    description += request_fields[field]
+
+            request_text += 'Краткое описание заявки: ' + description + '.\n\n'
     
     request_text += Messages.check_request_question.value
 

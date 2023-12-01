@@ -42,6 +42,8 @@ def send_request_to_RK_module(id_user , id_chat):
         
         if request['_class'] == 5:
             request_type = 'addMeteringDevicesRecord'
+            bot_config.bot.send_message('Заглушка. Отправка показаний', id_user)
+            return
 
         homedata = tbl_homedata.get_addresses_1(bot_config.session, request['city'], request['street'],
                                             request['building'], request['apartment'])

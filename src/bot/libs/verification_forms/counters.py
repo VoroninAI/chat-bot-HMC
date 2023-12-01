@@ -40,7 +40,7 @@ def counters_verification_form(id_user, id_home):
 def counters_verification_answer(call):
     print('counters_verification_answer')
     id_chat = call.message.chat.id
-    cur_req = tbl_requests.get_fields(bot_config.session,id_chat)
+    request_fields = tbl_requests.get_fields(bot_config.session,id_chat)
 
     if not call.data.startswith('counters_'):
         # TODO: сообщение об ошибке, возврат к предыдущему вопросу
@@ -53,25 +53,14 @@ def counters_verification_answer(call):
         return None
 
     choosen_count = int(choice) + 1
-    node = bot_config.graph.get_node_by_class_number(5)
-    message_text = f'вы выбрали {choosen_count} счетчик'
+    message_text = f'Выбран счетчик: {choosen_count}'
     bot_config.bot.send_message(id_chat, message_text)
 
-    tbl_messages.add(bot_config.session,
-            id_chat = call.message.chat.id,
-            tg_id_message = call.message.message_id, 
-            message_text = message_text,
-            last_button_id = node.id,
-            time = utils.message_datatime(call.message))
-
-    counters = tbl_counterdata.get_counters(bot_config.session, cur_req['id_homedata'])
+    counters = tbl_counterdata.get_counters(bot_config.session, request_fields['id_homedata'])
     counter = counters[int(choice)]
-    # request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
-
-    # for key, value in counter.items():
-    #     request_fields[key] = value
-
     tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
-    from .check_request import check_request_verification_form
-    check_request_verification_form(id_chat, id_chat)
+    utils.transition_into_node('Передача показаний', call.message.chat.id)
+
+    # from .check_request import check_request_verification_form
+    # check_request_verification_form(id_chat, id_chat)

@@ -565,7 +565,7 @@ class Bot:
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            from .verification_forms.check_request import check_request_verification_form
+            from libs.verification_forms.check_request import check_request_verification_form
             check_request_verification_form(id_user, id_chat, message)
             # TODO: chat.stage = 0 in db
             return
@@ -581,7 +581,7 @@ class Bot:
             #     return
 
         if new_start_node.class_name == 'город':
-            from .verification_forms.choose_address import choose_address_verification_form
+            from libs.verification_forms.choose_address import choose_address_verification_form
             choose_address_verification_form(id_user, message, new_start_node)
             return
 
