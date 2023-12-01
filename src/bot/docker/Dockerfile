@@ -1,5 +1,6 @@
-FROM python:3.11.6
+FROM python:latest
 WORKDIR /app
+COPY . . 
 
 COPY ./docker/requirements.txt /tmp/requirements.txt
 

@@ -1,6 +1,6 @@
 from ..config import bot_config
 from telebot import types
-from db.crud import *
+from bot.libs import logger
 
 
 def send_request_verification_form(id_user: int, chat_id: int) -> None:
@@ -19,7 +19,6 @@ def send_request_verification_form(id_user: int, chat_id: int) -> None:
         types.InlineKeyboardButton("Нет", callback_data='confirm_no'))
 
     reply_message = "Вы уверены, что хотите отправить заявку?"
-
 
     bot_config.bot.send_message(id_user, reply_message,
                             reply_markup=markup)

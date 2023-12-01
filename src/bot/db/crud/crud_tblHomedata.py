@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
-from datetime import datetime
 from ..models.tblHomedata import tblHomedata
+from sqlalchemy.orm import scoped_session
 
 
 class CRUD_tblHomedata:
@@ -26,12 +26,15 @@ class CRUD_tblHomedata:
                        floor: str) -> bool:
 
         with session.begin() as db:
-            q = db.query(self.model.id_user) \
+            q = db.query(self.model.id_homedata) \
                   .filter_by(city=city, street=street, 
                              building=building, apartment=apartment,
                              entrance=entrance, floor=floor) \
                   .first()
-        return q is not None
+        if q is None:
+            return None
+
+        return q.id_homedata
 
 
     def add(self, 
@@ -45,8 +48,13 @@ class CRUD_tblHomedata:
             entrance: int = None,
             floor: int = None) -> None:
 
+<<<<<<< HEAD
         if self.address_exists(session, city, street, building, 
                                apartment, entrance, floor):
+=======
+        if not self.address_exists(session, city, street, building, 
+                                   apartment, entrance, floor) is None:
+>>>>>>> send_request
             return
 
         with session.begin() as db:
@@ -60,6 +68,35 @@ class CRUD_tblHomedata:
                                 entrance = entrance,
                                 floor = floor)
             db.add(new_row)
+
+
+    def add_dict(self, session: Session, id_user: int, address: dict) -> None:
+        id_homedata = self.address_exists(session, address['city'], address['street'],
+                                   address['building'], address['apartment'], 
+                                   address['entrance'], address['floor'])
+        if not id_homedata is None:
+            return id_homedata
+
+        new_row = self.model(tag = None,
+                            is_active = address['is_active'],
+                            id_house = address['id_house'],
+                            id_premise = address['id_premise'],
+                            is_residential = address['is_residential'],
+                            id_user = id_user,
+                            city = address['city'],
+                            street = address['street'],
+                            building = address['building'], 
+                            apartment = address['apartment'],
+                            entrance = address['entrance'],
+                            floor = address['floor'])
+        session = scoped_session(session)
+        session.add(new_row)
+        session.commit()
+        session.flush()
+        session.refresh(new_row)
+        session.close()
+
+        return new_row.id_homedata
 
 
     def get_addresses_for_user(self, session: Session, id_user: int) -> list:
@@ -114,6 +151,29 @@ class CRUD_tblHomedata:
                 'floor': address.floor
             }
             return address_dict
+
+
+    def get_addresses_1(self, session: Session, city: str, street: str, building: str, apartment: str, entrance: str = None, floor: str = None) -> list:
+        with session.begin() as db:
+            addresse = db.query(tblHomedata) \
+                         .filter_by(is_active = True,
+                                    city = city,
+                                    street = street,
+                                    building = building,
+                                    apartment = apartment).first()
+                                    # entrance = entrance,
+                                    # floor = floor) \
+                        #  
+
+            if addresse is None:
+                return None
+        
+            addr = {
+                        'id_house' : addresse.id_house,
+                        'id_premise' : addresse.id_premise,
+                        'is_residential' : addresse.is_residential,
+                    }
+            return addr
 
 
     def delete_address_by_id(self, session: Session, id_homedata: int) -> bool:

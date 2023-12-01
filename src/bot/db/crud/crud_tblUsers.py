@@ -51,10 +51,7 @@ class CRUD_tblUsers:
                                      phone_number=phone_number)
                 db.add(new_row)
     
-    def get_user_data(self, 
-            session: Session, 
-            id_user: int) -> None:
-
+    def get_user_data(self, session: Session, id_user: int) -> None:
         user_exists = self.exists(session, id_user)
         
         if not user_exists:
@@ -63,17 +60,41 @@ class CRUD_tblUsers:
         with session.begin() as db:
             request = db.query(self.model.last_name, self.model.first_name, 
                                self.model.middle_name, self.model.phone_number) \
-                        .filter_by(id_user=id_user) \
+                        .filter_by(id_user = id_user) \
                         .first()
             
             if request is None:
                 return {}
 
-            user_data = {'last_name' : request.last_name, 
-                        'first_name' : request.first_name,
-                        'middle_name' : request.middle_name,
-                        'phone_number' : request.phone_number}
+            user_data = {'last_name': request.last_name, 
+                        'first_name': request.first_name,
+                        'middle_name': request.middle_name,
+                        'phone_number': request.phone_number}
             return user_data
+
+
+    def get_declarant_id(self, session: Session, id_user: int) -> None:
+        with session.begin() as db:
+            request = db.query(self.model.declarant_id) \
+                        .filter_by(id_user = id_user) \
+                        .first()
+            
+            if request is None:
+                return None
+
+            return request.declarant_id
+
+
+    def get_phone_number(self, session: Session, id_user: int) -> None:
+        with session.begin() as db:
+            request = db.query(self.model.phone_number) \
+                        .filter_by(id_user = id_user) \
+                        .first()
+            
+            if request is None:
+                return None
+
+            return request.phone_number
 
 
     def update_field(self, session: Session, id_user: int, field_name: str, content: str) -> None:

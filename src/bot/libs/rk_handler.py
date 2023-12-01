@@ -1,11 +1,12 @@
 import json
 import time
-import logger
-# from libs import logger
+from libs import logger
 from uuid import uuid4
 from typing import Union, Any
-# from libs.config import bot_config
-from config import bot_config
+from .config import bot_config
+from db.crud import *
+from .config import bot_config
+
 
 # -----
 # типы запросов:
@@ -21,27 +22,21 @@ from config import bot_config
 # тело ответа от РК
 # TODO (Никита)
 
-def collect_data_for_rk() -> tuple[str, dict[str, Any]]:
-    r_type = ''
-    r_data = dict()
 
-    # TODO: ...
-
-    return r_type, r_data
-
-def rk_handler(message) -> None:
+def rk_handler(r_type, r_data) -> None:
+    print('rk_handler')
     # уникальный id запроса в rabbitmq
     ticket_uuid = uuid4()
-    # тип запроса, тело запроса для модуля РК
-    r_type, r_data = collect_data_for_rk()
+
     # тело запроса для кролика
     request_body = {
-        'ticket_id': uuid4(),
+        'ticket_id': str(uuid4()),
         'request_type': r_type,
         'request_data': r_data
     }
 
     # Отправка сформированных запросов в РК модуль
+    print('отправка запроса')
     logger.debug(f'Отправка запроса (uuid = {ticket_uuid} в модуль РК)')
     bot_config.rmq.publish_data(
         bot_config.rmq.REQUEST_E_NAME,
@@ -50,14 +45,16 @@ def rk_handler(message) -> None:
 
     # Получение ответа на запрос
     response = None
-    timeout = 15
+    timeout = 100
     start = time.time()
 
+    print('ожидание ответа')
     logger.debug(f'Ожидание ответа от модуля РК (uuid = {ticket_uuid})')
     for method, properties, body in bot_config.rmq.channel.consume(
-        bot_config.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
+        bot_config.rmq.RK_REQUEST_Q_NAME, auto_ack=False, exclusive=True):
         # Превышен таймаут ответа от РК
         if time.time() - start > timeout:
+            print(f'Ожидание ответа от модуля РК превысило таймаут в {timeout} секунд (uuid = {ticket_uuid}) ')
             logger.warning(f'Ожидание ответа от модуля РК превысило таймаут в {timeout} секунд (uuid = {ticket_uuid}) ')
             break
 
@@ -68,32 +65,51 @@ def rk_handler(message) -> None:
             if type(formated_body) is not dict:
                 raise TypeError
         except (json.JSONDecodeError, TypeError) as e:
-            bot_config.rmq.channel.acknowledge(
+            print(f'Ошибка при валидации ответа RK модуля {e}')
+            logger.debug(f'Ошибка при валидации ответа RK модуля {e}')
+            bot_config.rmq.acknowledge(
                 method, 'nack', {'multiple':False, 'requeue':False})
 
         # Валидация 2: в ответе присутствуют все поля
-        expected_keys = set('ticket_id', 'output', 'ret_status', 'msg')
+        expected_keys = set(['ticket_id', 'output', 'ret_status', 'msg'])
         if len(expected_keys.difference(set(formated_body.keys()))) > 0:
-            bot_config.rmq.channel.acknowledge(
+            bot_config.rmq.acknowledge(
                 method, 'nack', {'multiple':False, 'requeue':False})
         
         # Валидация 3: в ответе указан ожидаемый тикет
         if formated_body['ticket_id'] != ticket_uuid:
-            bot_config.rmq.channel.acknowledge(
+            bot_config.rmq.acknowledge(
                 method, 'nack', {'multiple':False, 'requeue':False})
         else:
             # Сохраняем валидный ответ
-            bot_config.rmq.channel.acknowledge(method, 'ack')
+            bot_config.rmq.acknowledge(method, 'ack')
             response = formated_body
             bot_config.rmq.channel.stop_consuming()
             break
-    
+
+    print(response)
     # не удалось получить ответ
     if response is None:
+        print(f'Не удалось получить ответ от РК модуля (uuid = {ticket_uuid})')
         logger.error(f'Не удалось получить ответ от РК модуля (uuid = {ticket_uuid})')
     # удалось получить ответ
     else:
+        print(f'Получен ответ от РК модуля (uuid = {ticket_uuid})')
         logger.debug(f'Получен ответ от РК модуля (uuid = {ticket_uuid})')
         ...
+    
+    response = {'tiket_id': 1,
+                'output' :{},
+                'msg': '',
+                'ret_status': 200}
 
     return response # ?
+
+
+def cur_rk_handler(r_type, r_data):
+    response = {'tiket_id': 1,
+            'output' :{'AppealNumber':1456},
+            'msg': '',
+            'ret_status': 200}
+    
+    return response

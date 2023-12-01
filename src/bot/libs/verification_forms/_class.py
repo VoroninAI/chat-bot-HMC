@@ -1,8 +1,9 @@
 from ..graph import Node
 from telebot import types
 from db.crud import *
-from ..config import bot_config
+from ..config import bot_config, Messages
 from ..utils import utils
+from bot.libs import logger
 
 
 def class_verification_form(message: dict, node: Node) -> None:
@@ -13,14 +14,14 @@ def class_verification_form(message: dict, node: Node) -> None:
 
         node (Node): вершина для перехода
     """
-    print('class_verification_form')
+    logger.info(f'Подтверждение класса заявки {node.class_name} у пользователя {message.from_user.id}')
     bot_config.verification_started = True
     markup = types.InlineKeyboardMarkup()
     markup.add(
         types.InlineKeyboardButton("Да", callback_data='class_yes'),
         types.InlineKeyboardButton("Нет", callback_data='class_no'))
     
-    message_text = f'Вы хотите сообщить о проблеме класса: {node.class_name}?'
+    message_text = Messages.class_verification.value + node.class_name + '?'
     tbl_messages.add(bot_config.session,
                     id_chat = message.chat.id,
                     tg_id_message = message.message_id, 
@@ -37,7 +38,7 @@ def start_after_verification(call, text):
     tbl_messages.add(bot_config.session,
                         id_chat = call.message.chat.id,
                         tg_id_message = call.message.message_id, 
-                        message_text = '/start', 
+                        message_text = Messages.start_command.value, 
                         last_button_id = bot_config.start_node_id,
                         time = utils.message_datatime(call.message))
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
@@ -51,7 +52,7 @@ def start_after_verification_message_object(message, text):
     tbl_messages.add(bot_config.session,
                         id_chat = message.chat.id,
                         tg_id_message = message.message_id, 
-                        message_text = '/start', 
+                        message_text = Messages.start_command.value, 
                         last_button_id = bot_config.start_node_id,
                         time = utils.message_datatime(message))
         

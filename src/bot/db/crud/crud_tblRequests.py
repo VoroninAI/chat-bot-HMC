@@ -39,6 +39,7 @@ class CRUD_tblRequests:
 
     
     def set_fields(self, session: Session, id_chat: int, id_user: int, field_name: str, content: str) -> None:
+        print('set_fields')
         # TODO: заполнение полей заявки
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
@@ -65,50 +66,51 @@ class CRUD_tblRequests:
                 .update({'fields': fields})
 
 
-    def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
+    def set_subclass(self, session: Session, id_chat: int, subclass: str) -> None:
+        print('set_subclass')
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
             with session.begin() as db:
-                new_row = self.model(id_chat=id_chat, 
-                                     status='DEFINING',
-                                     subclass=subclass)
+                new_row = self.model(id_chat = id_chat, 
+                                     status = 'DEFINING',
+                                     subclass = subclass)
                 db.add(new_row)
-        else:
-            cur_subclass = self.get_subclass(session, id_chat)
-            
-            if cur_subclass is None:
-                cur_subclass = ''
-            
-            new_subclass = cur_subclass + '. ' + subclass
-            new_subclass = new_subclass.split('start. ')
-            new_subclass = new_subclass[0]
-            new_subclass = re.sub('^\s+', '', new_subclass)
-            new_subclass = re.sub('^\.+', '', new_subclass)
+            return
 
-            with session.begin() as db:
-                db.query(self.model) \
-                .filter(tblRequests.id_chat==id_chat) \
-                .filter(tblRequests.status=='DEFINING') \
-                .update({'subclass': new_subclass})
+        with session.begin() as db:
+            db.query(self.model) \
+                .filter(tblRequests.id_chat == id_chat) \
+                .filter(tblRequests.status == 'DEFINING') \
+                .update({'subclass': subclass})
 
 
-    # def set_ner(self, session: Session, id_chat: int, ner_json: json) -> None:
+    # def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
     #     request_exists = self.exists(session, id_chat, 'DEFINING')
-    #     # TODO: заменить затирание полей на обновление не пустых полей
 
     #     if not request_exists:
     #         with session.begin() as db:
     #             new_row = self.model(id_chat=id_chat, 
     #                                  status='DEFINING',
-    #                                  fields=ner_json)
+    #                                  subclass=subclass)
     #             db.add(new_row)
     #     else:
+    #         cur_subclass = self.get_subclass(session, id_chat)
+            
+    #         if cur_subclass is None:
+    #             cur_subclass = ''
+            
+    #         new_subclass = cur_subclass + '. ' + subclass
+    #         new_subclass = new_subclass.split('start. ')
+    #         new_subclass = new_subclass[0]
+    #         new_subclass = re.sub('^\s+', '', new_subclass)
+    #         new_subclass = re.sub('^\.+', '', new_subclass)
+
     #         with session.begin() as db:
-    #             q = db.query(self.model) \
-    #                 .filter(tblRequests.id_chat==id_chat) \
-    #                 .filter(tblRequests.status=='DEFINING') \
-    #                 .update({'fields': ner_json})
+    #             db.query(self.model) \
+    #             .filter(tblRequests.id_chat==id_chat) \
+    #             .filter(tblRequests.status=='DEFINING') \
+    #             .update({'subclass': new_subclass})
 
 
     def get_subclass(self, session: Session, id_chat: str):
@@ -159,6 +161,7 @@ class CRUD_tblRequests:
 
 
     def update_fields(self, session: Session, id_chat: int, fields: dict):
+        print('update_fields')
         request_fields = self.get_fields(session, id_chat)
         
         if request_fields is None:
@@ -171,8 +174,8 @@ class CRUD_tblRequests:
             return
         
         for key, value in fields.items():
-            if value == '' or value is None:
-                continue
+            # if value == '' or value is None:
+            #     continue
             request_fields[key] = value
 
         with session.begin() as db:
