@@ -9,11 +9,11 @@ logging.getLogger('urllib3').setLevel(logging.CRITICAL)
 import requests
 requests.packages.urllib3.disable_warnings() 
 
-
 from db.crud import *
 from libs import *
 from libs import logger
 from telebot import types
+
 
 class Bot:
     def __init__(self):
@@ -83,6 +83,7 @@ class Bot:
             #     logger.critical('Критическая ошибка, рестартую бота')
             #     logger.critical(str(e))
 
+
     def message_handeler(self, message: dict) -> None:
         """Основная функция обработки сообщений.
 
@@ -92,7 +93,6 @@ class Bot:
         try:
             logger.info(f'Обработка сообщения от пользователя {message.from_user.id} в message_handeler')
             logger.info(f'Сообщение: \"{message.text}\"')
-
 
             if is_timeout_expired(message):
                 return
@@ -127,7 +127,7 @@ class Bot:
                 
                     # валидация входного текста
                     utils.transition_into_node(
-                        parent_node.class_name, 
+                        parent_node.class_name,
                         message.from_user.id
                     )
                     return
@@ -135,19 +135,15 @@ class Bot:
             # ввод текстового ответа
             if node is None:
                 status = tbl_chats.get_status(bot_config.session, 
-                                        message.chat.id)
+                                              message.chat.id)
 
-                if status == 'EDIT_FORM':
-                    chat_id = message.chat.id
-                    id_user = message.from_user.id
-                    message_text = Messages.buttons_error.value
-                    message_time = utils.message_datatime(message)
-                    tbl_messages.add(bot_config.session, 
-                                    id_chat = chat_id, 
-                                    tg_id_message = message.message_id, 
-                                    message_text = message_text, 
-                                    last_button_id = last_button_id,
-                                    time = utils.message_datatime(message))
+                # if status == 'EDIT_FORM':
+                #     tbl_messages.add(bot_config.session, 
+                #                     id_chat = id_chat, 
+                #                     tg_id_message = message.message_id, 
+                #                     message_text = Messages.buttons_error.value, 
+                #                     last_button_id = last_button_id,
+                #                     time = utils.message_datatime(message))
 
                 # если сообщение - ответ на вопрос из сценария
                 if not parent_node is None:
@@ -193,10 +189,6 @@ class Bot:
             bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
             raise
 
-        except:
-            # TODO: поменять текст сообщения
-            bot_config.bot.send_message(message.from_user.id, 'Произошла ошибка при работе бота, попробуйте позже')
-            raise
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
         """Обработка текстовых сообщений. 
@@ -272,14 +264,13 @@ class Bot:
                             id_chat = id_chat, 
                             tg_id_message = message_id, 
                             message_text = message_text, 
-                            last_button_id = cur_node.id,
+                            last_button_id = node.id,
                             time = message_time)
-
 
         # если уже вводили описание заявки, то не запрашиваем его снова
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
-        if status != 'EDIT_FORM' and node.db_field_name == 'text' and 'text' in request_fields.keys():
+        if node.db_field_name == 'subclass' and 'text' in request_fields.keys():
             self.next_sheme(message, node.id)
             return
 
@@ -304,15 +295,15 @@ class Bot:
 
         # это условие работает для всех остальных классов, кроме показаний, 
         # если пользователь вводит текст там, где нужно нажать кнопку
-        if status == 'EDIT_FORM' and cur_node.class_name != Buttons.counters_text.value:
-            choose_address_verification_form(id_user, message, cur_node)
+        if status == 'EDIT_FORM' and node.class_name != Buttons.counters_text.value:
+            choose_address_verification_form(id_user, message, node)
             return
             
-        if not cur_node.class_number is None:
-            tbl_requests.set_class(bot_config.session, id_chat, cur_node.class_number)
+        if not node.class_number is None:
+            tbl_requests.set_class(bot_config.session, id_chat, node.class_number)
         
         # пропускаем вопросы, ответы на которые уже в БД
-        is_node_changed = utils.skip_non_empty_fields(cur_node, id_chat)
+        is_node_changed = self.skip_non_empty_fields(node, message)
 
         if is_node_changed:
             return
@@ -337,12 +328,8 @@ class Bot:
         else:
             # вывод полного списка кнопок
             message_text = Buttons.output_full_list.value
-        
-        add_return_button = True
-        if node.id == bot_config.start_node_id:
-            add_return_button = False
-        utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb, add_return_button)
 
+        utils.send_message(id_user, message_text, buttons, cur_cnt_buttons_on_kb)
 
 
     def check_fields(self, class_, id_chat) -> None:
@@ -499,7 +486,10 @@ class Bot:
 
         if call.data == 'class_no':
             text = 'Не удалось распознать класс. Опишите проблему более подробно или выберите класс при помощи кнопок'
-            start_after_verification(call, text)
+            print(call.from_user.id)
+            bot_config.bot.send_message(id_chat, text)
+            # start_after_verification(call, text)
+            utils.transition_into_node('start', id_chat, False)
 
 
     def cancel_verification_form(self, message) -> None:
@@ -652,7 +642,7 @@ class Bot:
         buttons = utils.make_buttons(new_start_node)
         message_text = new_start_node.text
 
-        utils.send_message(id_user, message_text, buttons, cnt_buttoms_on_kb, True)
+        utils.send_message(id_user, message_text, buttons, cnt_buttoms_on_kb)
 
 
     def command_start(self, message: dict) -> None:

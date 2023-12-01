@@ -129,7 +129,7 @@ class CRUD_tblRequests:
     def get_class(self, session: Session, chat_id: str):
         with session.begin() as db:
             q = db.query(self.model) \
-                  .filter(tblRequests.id_chat==chat_id) \
+                  .filter(tblRequests.id_chat == chat_id) \
                   .filter(or_(tblRequests.status == 'DEFINING', 
                               tblRequests.status == 'IN_PROGRESS_1')) \
                   .first()

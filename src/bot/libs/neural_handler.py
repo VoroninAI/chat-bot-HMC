@@ -8,7 +8,6 @@ from bot.libs import logger
 
 
 def neural_handler(message) -> None:
-    
     """Интеллектуальная обработка текста.
     Отправка текста на классификацию и извлечение именнованных сущностей.
     Валидация именованных сущностей, запись их в БД.
@@ -17,16 +16,14 @@ def neural_handler(message) -> None:
 
     Args:
         message (dict): объект сообщения из телеграмма
-    
-    Returns:
-        tuple(int, dict): 
-    """  
-    # генератор индентификаторов 
-    # для формируемых запросов
+    """
+    logger.debug(f'Отправка на нейросетевую обработку сообщения от пользователя {message.from_user.id}')
+    logger.debug(f'Сообщение: \"{message.text}\"')
+
+    # генератор индентификаторов для формируемых запросов
     generate_ticket = lambda: hashlib.md5(str(random.random()).encode()).hexdigest()
 
-    # Определяем/формируем набор запросов 
-    # для нейросетевого модуля
+    # Определяем/формируем набор запросов для нейросетевого модуля
     requests = []
     ner_request = {'ticket_id': generate_ticket(), 'cmd':'ner', 'params': {'text': message.text}}
     requests.append(ner_request)
@@ -34,8 +31,7 @@ def neural_handler(message) -> None:
     cls_request = {'ticket_id': generate_ticket(), 'cmd':'cls', 'params': {'text': message.text}}
     requests.append(cls_request)
 
-    # Отправка сформированных запросов 
-    # в нейросетевой модуль
+    # Отправка сформированных запросов в нейросетевой модуль
     for cur_request in requests:
         bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
                             bot_config.rmq.NN_REQUEST_K_NAME,
@@ -59,16 +55,14 @@ def neural_handler(message) -> None:
                                         {'multiple':False, 'requeue':False})
             continue
 
-        # Валидация 2: в ответе присутствуют 
-        # все обязательные поля
+        # Валидация 2: в ответе присутствуют все обязательные поля
         expected_keys = set(['ticket_id', 'service', 'cmd', 'params'])
         if len(expected_keys.difference(set(formated_body.keys()))) > 0:
             bot_config.rmq.acknowledge(method, 'nack', 
                                         {'multiple':False, 'requeue':False})
             continue
 
-        # Валидация 3: в ответе указан
-        # ожидаемый тикет
+        # Валидация 3: в ответе указан ожидаемый тикет
         if formated_body['ticket_id'] not in waiting_tickets:
             bot_config.rmq.acknowledge(method, 'nack', 
                                         {'multiple':False, 'requeue':False})
@@ -84,8 +78,8 @@ def neural_handler(message) -> None:
             bot_config.rmq.channel.stop_consuming()
             break
 
+    # Обработка ответа
     ner = {}
-
     for i in responses:
         if 'params' in i:
             if 'class' in i['params']:
@@ -108,6 +102,5 @@ def neural_handler(message) -> None:
     tbl_requests.update_fields(bot_config.session, message.chat.id, ner_request)
     if _class == 6:
         _class = 1
-    node = bot_config.graph.get_node_by_class_number(_class)
  
-    class_verification_form(message, node)
+    class_verification_form(message, _class)

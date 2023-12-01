@@ -54,6 +54,7 @@ def check_address(id_user , id_chat):
 
     try:
         response = bot_config.rk(rk_request)
+        print(f'{response=}')
     except Exception as e:
         logger.error(f'Ошибка при получении информации в РосКвартале')
         logger.error(str(e))

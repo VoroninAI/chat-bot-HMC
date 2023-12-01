@@ -1,9 +1,8 @@
 from .utils import utils
-from .config import bot_config
-from db.crud import tbl_messages, tbl_requests, tbl_users, tbl_chats
+from .config import bot_config, Messages
+from db.crud import tbl_messages, tbl_requests
 from telebot import types
-from .verification_forms import *
-from .RK_requests import get_user_info
+from .verification_forms import start_after_verification_message_object
 from bot.libs import logger
 
 
@@ -21,7 +20,7 @@ def command_help(message : dict) -> None:
 
     id_user = message.from_user.id
     text = 'about_company - информация о работе УК\nstart - начать новый диалог\nhelp - информация о доступных командах'
-    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
 
 
 def get_phone_number(message):
@@ -54,7 +53,7 @@ def command_about_company(message: dict) -> None:
 
     id_user = message.from_user.id
     text = 'время работы УК. \n Место работы УК'
-    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(id_user, text, [], bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
 
 
 def is_timeout_expired(message):

@@ -6,15 +6,18 @@ from ..utils import utils
 from bot.libs import logger
 
 
-def class_verification_form(message: dict, node: Node) -> None:
+def class_verification_form(message: dict, _class: int) -> None:
     """Вывод формы для подтверждения класса текста
 
     Args:
         message (dict): объект сообщения, полученный из телеграмма
 
-        node (Node): вершина для перехода
+        _class (int): класс вершины для перехода
     """
+    node = bot_config.graph.get_node_by_class_number(_class)
+    
     logger.info(f'Подтверждение класса заявки {node.class_name} у пользователя {message.from_user.id}')
+    
     bot_config.verification_started = True
     markup = types.InlineKeyboardMarkup()
     markup.add(
@@ -43,7 +46,7 @@ def start_after_verification(call, text):
                         time = utils.message_datatime(call.message))
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)        
-    utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(call.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
 
 
 def start_after_verification_message_object(message, text):
@@ -58,4 +61,4 @@ def start_after_verification_message_object(message, text):
         
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)        
-    utils.send_message(message.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(message.from_user.id, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)

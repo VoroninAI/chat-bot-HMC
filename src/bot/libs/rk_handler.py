@@ -24,7 +24,6 @@ from .config import bot_config
 
 
 def rk_handler(r_type, r_data) -> None:
-    print('rk_handler')
     # уникальный id запроса в rabbitmq
     ticket_uuid = uuid4()
 
@@ -36,7 +35,6 @@ def rk_handler(r_type, r_data) -> None:
     }
 
     # Отправка сформированных запросов в РК модуль
-    print('отправка запроса')
     logger.debug(f'Отправка запроса (uuid = {ticket_uuid} в модуль РК)')
     bot_config.rmq.publish_data(
         bot_config.rmq.REQUEST_E_NAME,
@@ -48,13 +46,11 @@ def rk_handler(r_type, r_data) -> None:
     timeout = 100
     start = time.time()
 
-    print('ожидание ответа')
     logger.debug(f'Ожидание ответа от модуля РК (uuid = {ticket_uuid})')
     for method, properties, body in bot_config.rmq.channel.consume(
         bot_config.rmq.RK_REQUEST_Q_NAME, auto_ack=False, exclusive=True):
         # Превышен таймаут ответа от РК
         if time.time() - start > timeout:
-            print(f'Ожидание ответа от модуля РК превысило таймаут в {timeout} секунд (uuid = {ticket_uuid}) ')
             logger.warning(f'Ожидание ответа от модуля РК превысило таймаут в {timeout} секунд (uuid = {ticket_uuid}) ')
             break
 
@@ -65,7 +61,6 @@ def rk_handler(r_type, r_data) -> None:
             if type(formated_body) is not dict:
                 raise TypeError
         except (json.JSONDecodeError, TypeError) as e:
-            print(f'Ошибка при валидации ответа RK модуля {e}')
             logger.debug(f'Ошибка при валидации ответа RK модуля {e}')
             bot_config.rmq.acknowledge(
                 method, 'nack', {'multiple':False, 'requeue':False})
@@ -87,14 +82,11 @@ def rk_handler(r_type, r_data) -> None:
             bot_config.rmq.channel.stop_consuming()
             break
 
-    print(response)
     # не удалось получить ответ
     if response is None:
-        print(f'Не удалось получить ответ от РК модуля (uuid = {ticket_uuid})')
         logger.error(f'Не удалось получить ответ от РК модуля (uuid = {ticket_uuid})')
     # удалось получить ответ
     else:
-        print(f'Получен ответ от РК модуля (uuid = {ticket_uuid})')
         logger.debug(f'Получен ответ от РК модуля (uuid = {ticket_uuid})')
         ...
     

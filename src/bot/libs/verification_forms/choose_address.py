@@ -114,7 +114,7 @@ def add_adress(id_user, id_chat, id_message, time):
 
     buttons = utils.make_buttons(node)
 
-    utils.send_message(id_user, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(id_user, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
 
 
 def address_search(id_chat):

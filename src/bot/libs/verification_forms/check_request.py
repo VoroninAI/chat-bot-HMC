@@ -136,7 +136,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
                     request_text +=  bot_config.fields_users_names[field] + ': ' + request_fields[field] + '\n'
             request_text += '\n'
         else:
-            request_text += bot_config.fields_users_names['class'] + ': ' + request_fields['_class'] + ".\n\n"
+            request_text += bot_config.fields_users_names['_class'] + ': ' + request_fields['_class'] + ".\n\n"
 
             fields = ['subclass', 'keywords', 'text']
             description = ''
@@ -172,7 +172,7 @@ def check_request_verification_answer(call) -> None:
     # то подтверждаем у пользователя отправку заявки
     if call.data == 'correct_yes':
         logger.info('Пользователь подтвердил правильность заполнения полей заявки')
-        send_request_verification_form(id_user , id_chat)
+        send_request_verification_form(id_user)
 
     # Если ответ  "Нет", 
     # то предложить форму с полями завки на редактирование

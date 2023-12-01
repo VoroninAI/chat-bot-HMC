@@ -7,8 +7,8 @@ from bot.libs import logger
 
 def send_request_to_RK_module(id_user , id_chat):
     # TODO: обработать return
-    logger.info(f'Отправка заявки в РосКвартал от пользователя {id_user}')
     try:
+        logger.info(f'Отправка заявки в РосКвартал от пользователя {id_user}')
         # обновление данных о пользователе в БД
         request = utils.get_all_request_fields(id_chat)
         user_fields = ['first_name', 'last_name', 'middle_name', 'phone_number']
@@ -24,13 +24,6 @@ def send_request_to_RK_module(id_user , id_chat):
         # TODO: добавить историю сообщений в словарь
         # message_history = utils.get_messages(id_chat)
 
-    except Exception as e:
-        logger.error(f'Ошибка обновлении данных пользователя в БД перед отправкой в RK модуль')
-        logger.error(str(e))
-        send_error_message(id_chat, id_user)
-        return
-
-    try:
         node = bot_config.graph.get_node_by_name(request['_class'])
         class_name_for_appeal = node.rk_name
         subclass_name_for_appeal = request['subclass']
@@ -45,21 +38,15 @@ def send_request_to_RK_module(id_user , id_chat):
             bot_config.bot.send_message('Заглушка. Отправка показаний', id_user)
             return
 
-        homedata = tbl_homedata.get_addresses_1(bot_config.session, request['city'], request['street'],
-                                            request['building'], request['apartment'])
-                                            # request['entrance'], request['floor'])
-
-        declarant_id = tbl_users.get_declarant_id(bot_config.session, id_user)
-        
         rk_request = {
             'ticket_id': 'def',
             'request_type': 'addAppeal',
             'request_data': {
                 'tag': None,
-                "HouseId": int(homedata['id_house']),
-                "PremiseId" : int(homedata['id_premise']),
-                "IsResidential" : homedata['is_residential'],
-                "DeclarantId" : int(declarant_id),
+                "HouseId": int(request['id_house']),
+                "PremiseId" : int(request['id_premise']),
+                "IsResidential" : request['is_residential'],
+                "DeclarantId" : int(request['declarant_id']),
                 "PhoneNumber" : request['phone_number'],
                 "Description" : '', # TODO: записать историю сообщений.
                 "AiDescription" : '',
@@ -67,26 +54,8 @@ def send_request_to_RK_module(id_user , id_chat):
                 "AppealWorkName" : subclass_name_for_appeal,
             }
         }
-        for key, value in rk_request['request_data'].items():
-            if value is None:
-                # TODO: возвращать на заполнение поля
-                ...
-    except Exception as e:
-        logger.error(f'Ошибка при сборке заявки для RK модуля')
-        logger.error(str(e))
-        send_error_message(id_chat, id_user)
-        return
-
-    try:
         response = bot_config.rk(rk_request)
 
-    except Exception as e:
-        logger.error(f'Ошибка при отправке заявки в RK модуль')
-        logger.error(str(e))
-        send_error_message(id_chat, id_user)
-        return
-
-    try:
         if not is_response_correct(response, id_user, id_chat):
             return
 
@@ -104,7 +73,7 @@ def send_request_to_RK_module(id_user , id_chat):
         logger.info(f'Заявка {request_number}, отправлена в РосКвартал от пользователя {id_user}')
 
     except Exception as e:
-        logger.error(f'Ошибка при обработке ответа от RK модуля')
+        logger.error(f'Ошибка при отправке запроса в RK модуль')
         logger.error(str(e))
         send_error_message(id_chat, id_user)
         return

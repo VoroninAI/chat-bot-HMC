@@ -48,13 +48,8 @@ class CRUD_tblHomedata:
             entrance: int = None,
             floor: int = None) -> None:
 
-<<<<<<< HEAD
         if self.address_exists(session, city, street, building, 
                                apartment, entrance, floor):
-=======
-        if not self.address_exists(session, city, street, building, 
-                                   apartment, entrance, floor) is None:
->>>>>>> send_request
             return
 
         with session.begin() as db:

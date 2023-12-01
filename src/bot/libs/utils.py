@@ -31,7 +31,7 @@ class Checker:
     
     @staticmethod
     def address(address: str) -> bool:
-        if re.search(r'^[А-ЯЁа-яё][\d,\.\/\\\sА-ЯЁа-яё]+$|^[\d,\.\/\\\sА-ЯЁа-яё]+[А-ЯЁа-яё]$', address) is None:
+        if re.search(r'^[\d,\.\/\\\sА-ЯЁа-яё]+$', address) is None:
             err = 'Введенные данные некорректны. Попробуйте еще раз.'
             return Checker.err_dict(err)
         return Checker.ok_dict()
@@ -57,7 +57,7 @@ class Checker:
             return Checker.err_dict(err)
             
         return Checker.ok_dict()
-    
+
 
 class Utils:
     def __init__(self) -> None:
@@ -312,18 +312,23 @@ class Utils:
         return request_fields
 
 
-    def transition_into_node(self, node_name, id_chat):
+    def transition_into_node(self, node_name, id_chat, send_node_text = True):
         node = bot_config.graph.get_node_by_name(node_name)
+
+        message_text = node.text
+
+        if not send_node_text:
+            message_text = '1'
 
         tbl_messages.add(bot_config.session,
                     id_chat = id_chat,
                     tg_id_message = 1, 
-                    message_text = node.text, 
+                    message_text = message_text, 
                     last_button_id = node.id,
                     time = datetime.now())
-        
+
         buttons = utils.make_buttons(node)        
-        utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
 
 
     def get_messages(self, chat_id) -> dict:
@@ -350,6 +355,7 @@ class Utils:
                     time = datetime.now())
         
         buttons = utils.make_buttons(node)        
-        utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+        utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
+
 
 utils = Utils()
