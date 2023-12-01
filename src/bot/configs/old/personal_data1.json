@@ -25,7 +25,7 @@
                 "db_field_name":"first_name"
             },
             "отчество" : {
-                "text" : "Укажите ваше отчество",
+                "text" : "Укажите ваше отчество ('-', если нет)",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "name",

@@ -1,7 +1,10 @@
-FROM python:latest
+FROM python:3.11.6
+
+RUN mkdir /app
 WORKDIR /app
 COPY . . 
 
-COPY ./docker/requirements.txt /tmp/requirements.txt
+COPY ./ /app
 
-RUN pip install -r /tmp/requirements.txt
+RUN chmod +x /app/docker/entrypoint.sh
+RUN pip install -r /app/docker/req.txt

@@ -12,11 +12,12 @@ requests.packages.urllib3.disable_warnings()
 
 from db.crud import *
 from libs import *
+from libs import logger
 from telebot import types
-
 
 class Bot:
     def __init__(self):
+        logger.info('Started bot')
         @bot_config.bot.message_handler(commands=['start'])
         def command_start_handle(message: dict) -> None:
             self.command_start(message)
@@ -75,8 +76,12 @@ class Bot:
         def edit_request_field_verification_answer_handler(call)-> None:
             edit_request_field_verification_answer(call)
 
+        # while True:
+        #     try:
         bot_config.bot.polling(none_stop=True, interval=0)
-
+            # except Exception as e:
+            #     logger.critical('Критическая ошибка, рестартую бота')
+            #     logger.critical(str(e))
 
     def message_handeler(self, message: dict) -> None:
         """Основная функция обработки сообщений.
@@ -188,6 +193,10 @@ class Bot:
             bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
             raise
 
+        except:
+            # TODO: поменять текст сообщения
+            bot_config.bot.send_message(message.from_user.id, 'Произошла ошибка при работе бота, попробуйте позже')
+            raise
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
         """Обработка текстовых сообщений. 
