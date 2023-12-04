@@ -11,21 +11,9 @@ def send_request_to_RK_module(id_user , id_chat):
     logger.info(f'Отправка заявки в РосКвартал от пользователя {id_user}')
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
-    user_fields = ['first_name', 'last_name', 'middle_name', 'phone_number']
-
-    for key in user_fields:
-        if key in request.keys() and not request[key] is None:
-            tbl_users.update_field(bot_config.session, id_user, key, request[key])
-
-    for key in bot_config.address_fields:
-        if key in request.keys() and not request[key] is None:
-            tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
-
-    import pprint
-    pprint.pprint(request)
 
     node = bot_config.graph.get_node_by_name(request['_class'])
     class_name_for_appeal = node.rk_name
@@ -33,9 +21,7 @@ def send_request_to_RK_module(id_user , id_chat):
 
     # Удаление пробелов в начале и конце строки
     subclass_name_for_appeal = subclass_name_for_appeal.strip()
-    node = bot_config.graph.get_node_by_name(request['_class'])
-    
-    
+
     if request['_class'] == 5:
         request_type = 'addMeteringDevicesRecord'
         bot_config.bot.send_message('Заглушка. Отправка показаний', id_user)
@@ -66,6 +52,23 @@ def send_request_to_RK_module(id_user , id_chat):
 
     tbl_requests.set_fields(bot_config.session, id_chat, id_user, 'appealNumber', data['appealNumber'])
     tbl_requests.close_requests(bot_config.session, id_chat, 'ACCEPTED')
+
+    name_fields = bot_config.name_fields
+    name_fields.append('phone_number')
+
+    for key in name_fields:
+        if key in request.keys() and not request[key] is None:
+            tbl_users.update_field(bot_config.session, id_user, key, request[key])
+
+    address_fields = ['id_house', 'id_premise', 'is_residential']
+    address_fields.extend(bot_config.address_fields)
+    address = {'is_active': True}
+
+    for key in address_fields:
+        if key in request.keys() and not request[key] is None:
+            address[key] = request[key]
+    
+    tbl_homedata.add_dict(bot_config.session, id_user, address)
 
     request_number = str(data['appealNumber'])
     message_text = Messages.request_sended.value + '\n' + \

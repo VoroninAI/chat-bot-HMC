@@ -112,6 +112,7 @@ class Bot:
             parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
             if parent_node is not None:
+                print(f'{parent_node.class_name=}')
                 if not parent_node.db_field_name is None:
                     tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
                                         parent_node.db_field_name, message.text)
@@ -153,6 +154,8 @@ class Bot:
                         return
 
                     node = bot_config.graph.get_child_node(parent_node.id)
+                    if node is not None:
+                        print(f'0 {node.class_name=}')
                     self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
 
@@ -167,6 +170,7 @@ class Bot:
                                     time = utils.message_datatime(message))
                     
                     utils.send_message(id_user, message_text, [])
+                    print(f'1 {parent_node.class_name=}')
                     self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
 
@@ -180,9 +184,11 @@ class Bot:
                 tbl_requests.set_subclass(bot_config.session, id_chat, node.rk_name)
 
             if node.class_name == 'город':
+                print('choose adr')
                 choose_address_verification_form(id_user, message, node)
                 return
 
+            print(f'2 {node.class_name=}')
             message_time = utils.message_datatime(message)
             self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
         except:
@@ -489,7 +495,6 @@ class Bot:
 
         if call.data == 'class_no':
             text = 'Не удалось распознать класс. Опишите проблему более подробно или выберите класс при помощи кнопок'
-            print(call.from_user.id)
             bot_config.bot.send_message(id_chat, text)
             # start_after_verification(call, text)
             utils.transition_into_node('start', id_chat, False)
@@ -604,7 +609,6 @@ class Bot:
         # прошли все сценарии, 
         # отправляем заявку в росквартал
         if new_start_node is None:
-            from libs.verification_forms.check_request import check_request_verification_form
             check_request_verification_form(id_user, id_chat, message)
             # TODO: chat.stage = 0 in db
             return
@@ -620,7 +624,6 @@ class Bot:
             #     return
 
         if new_start_node.class_name == 'город':
-            from libs.verification_forms.choose_address import choose_address_verification_form
             choose_address_verification_form(id_user, message, new_start_node)
             return
 
@@ -730,9 +733,10 @@ class Bot:
 
         if not is_user_info_received:
             tbl_requests.update_fields(
-                        bot_config.session, id_chat, {'phone_number': phone_number})
+                        bot_config.session, message.chat.id, {'phone_number': message.contact.phone_number})
 
         message.text = '/start'
         self.command_start(message)
+
 
 bot = Bot()

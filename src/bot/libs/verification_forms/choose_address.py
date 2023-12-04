@@ -118,7 +118,6 @@ def add_adress(id_user, id_chat, id_message, time):
 
 
 def address_search(id_chat):
-    print('address_search')
     fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
     if ('street' in fields.keys() and
