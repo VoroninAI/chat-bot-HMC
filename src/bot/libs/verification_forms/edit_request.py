@@ -55,9 +55,16 @@ def edit_request_field_verification_form(id_user: int, id_chat: int) -> None:
             if i == len(request_fields)-1:
                 keyboard.append(_list)
     else:
-        buttons = request_fields.keys()
-        buttons = buttons.remove('subclass')
-        keyboard = utils.make_markup_buttons(buttons, 'edit_field_')
+        fields = list(request_fields.keys())
+        buttons = []
+        callback_names = []
+
+        for field in fields:
+            if field in bot_config.edit_fields:
+                buttons.append(bot_config.fields_users_names[field])
+                callback_names.append(field)
+
+        keyboard = utils.make_markup_buttons(buttons, 'edit_field_', callback_names = callback_names)
         
         # for i, field in enumerate(request_fields):
         #     if field in bot_config.fields_users_names.keys() and \
@@ -79,15 +86,16 @@ def edit_request_field_verification_form(id_user: int, id_chat: int) -> None:
         #             tree_in_row += 1
         #     if i == len(request_fields)-1:
         #         keyboard.append(_list)
+
     reply_markup = types.InlineKeyboardMarkup(keyboard)
     bot_config.bot.send_message(id_user, Messages.edit_field.value, reply_markup = reply_markup) 
 
 
 def edit_request_field_verification_answer(call) -> None:
     field = re.sub('edit_field_', '', call.data)
+    id_chat = call.message.chat.id
 
     if field in ['counter_type', 'counter_place']:
-        id_chat = call.message.chat.id
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
         message = call.message
         message.from_user.id = id_chat

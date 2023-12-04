@@ -15,7 +15,8 @@ class Node:
         class_number=None,
         parent_id=None,
         db_field_name=None,
-        rk_name=None
+        rk_name=None,
+        subclass_name=None
     ):
         self.id = id
         self.text = text
@@ -26,6 +27,7 @@ class Node:
         self.class_name = class_name
         self.class_number = class_number
         self.db_field_name = db_field_name
+        self.subclass_name = subclass_name
 
         if not parent_id is None:
             self.parent_id = parent_id
@@ -135,10 +137,11 @@ class Graph:
     def create_node(self, text: str, parent_id: int, name: str, 
                     node_type: str, buttons: List[str] = None, 
                     input_type: str = None, class_number: int = None, 
-                    db_field_name: str = None, rk_name: str = None):
+                    db_field_name: str = None, rk_name: str = None, 
+                    subclass_name: str = None):
         
         node = Node(self.last_id, text, buttons, input_type, node_type,
-                        name, class_number, parent_id, db_field_name, rk_name)
+                        name, class_number, parent_id, db_field_name, rk_name, subclass_name)
         
         self.last_id += 1
         return node
@@ -156,12 +159,17 @@ class Graph:
             rk_name = None
             if 'rk_name' in q_content and q_content['rk_name'] is not None:
                 rk_name = q_content['rk_name']
+            
+            subclass_name = None
+            if 'subclass_name' in q_content and q_content['subclass_name'] is not None:
+                subclass_name = q_content['subclass_name']
 
             cur_node = self.create_node(q_content['text'], parent_id, q_class_name, 
                                         q_content['node_type'], buttons, 
                                         db_field_name = db_field_name, 
                                         input_type = q_content['input_type'],
-                                        rk_name = rk_name)
+                                        rk_name = rk_name,
+                                        subclass_name = subclass_name)
             self.add_node(cur_node, False)
             parent_id = cur_node.id
 
@@ -185,8 +193,13 @@ class Graph:
                 rk_name = None
                 if 'rk_name' in content and content['rk_name'] is not None:
                     rk_name = content['rk_name']
+                
+                subclass_name = None
+                if 'subclass_name' in content and content['subclass_name'] is not None:
+                    subclass_name = content['subclass_name']
 
-                cur_node = self.create_node(content['text'], node.id, name, content['node_type'], [],None ,None ,None ,rk_name=rk_name) 
+                cur_node = self.create_node(content['text'], node.id, name, content['node_type'], 
+                                            [], rk_name = rk_name, subclass_name = subclass_name) 
                 self.add_node(cur_node, False)
                 self.dfs(cur_node, content['buttons'])
                 continue
@@ -200,10 +213,15 @@ class Graph:
                 rk_name = None
                 if 'rk_name' in content and content['rk_name'] is not None:
                     rk_name = content['rk_name']
+                
+                subclass_name = None
+                if 'subclass_name' in content and content['subclass_name'] is not None:
+                    subclass_name = content['subclass_name']
 
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'],
                                             buttons, content['input_type'], class_number, 
-                                            db_field_name = db_field_name, rk_name=rk_name) 
+                                            db_field_name = db_field_name, rk_name = rk_name, 
+                                            subclass_name = subclass_name) 
 
             # добавляем вершину в граф
             self.add_node(cur_node, False)
@@ -242,18 +260,22 @@ class Graph:
         rk_name = None
         if 'rk_name' in json_dct and json_dct['rk_name'] is not None:
             rk_name = json_dct['rk_name']
-        # создаем стартовую вершину для сценария
+        
+        subclass_name = None
+        if 'subclass_name' in json_dct and json_dct['subclass_name'] is not None:
+            subclass_name = json_dct['subclass_name']
+    
         node = self.create_node(button_text, self.parent_id_for_start, 
                                 start_key, json_dct['node_type'], buttons, 
                                 button_input_type, db_field_name = 
-                                db_field_name, rk_name=rk_name)
+                                db_field_name, rk_name = rk_name,
+                                subclass_name = subclass_name)
 
         self.add_node(node, True)
         self.dfs(node, json_dct['buttons'])
-        
 
-    def make_graph_by_configs(self, configs_paths: List[str]):  
-        # для каждого сценария строим граф
+
+    def make_graph_by_configs(self, configs_paths: List[str]):
         for path in configs_paths:
             self.make_graph(path)
 

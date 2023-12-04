@@ -111,7 +111,7 @@ class Utils:
             markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
             markup.add(*buttons)
 
-        bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+        bot_config.bot.send_message(id_user, message_text, reply_markup=markup, parse_mode="HTML")
 
 
     def message_datatime(self, message: dict) -> datetime:
@@ -150,7 +150,10 @@ class Utils:
         return buttons
 
 
-    def make_markup_buttons(self, buttons: list, callback_prefix: str):
+    def make_markup_buttons(self, buttons: list, callback_prefix: str, callback_names: list = None):
+        if callback_names is None:
+            callback_names = [str(i) for i in range(len(buttons))]
+        
         buttons_in_row = 0
         inline_buttons = []
         keyboard = []
@@ -161,7 +164,7 @@ class Utils:
                 inline_buttons = []
 
             inline_buttons.append(types.InlineKeyboardButton(str(buttons[i]), 
-                                                            callback_data = callback_prefix + str(i)))
+                                        callback_data = callback_prefix + callback_names[i]))
             
             buttons_in_row += 1
             

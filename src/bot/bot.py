@@ -111,16 +111,16 @@ class Bot:
 
             parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
-            if not parent_node is None and not parent_node.db_field_name is None:
-                # TODO: проверку на запись в БД subclass
-                tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
+            if parent_node is not None:
+                if not parent_node.db_field_name is None:
+                    tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
                                         parent_node.db_field_name, message.text)
-            
-            if parent_node is not None and parent_node.input_type is not None:
-                output = utils.validate_input(
-                    parent_node.input_type,
-                    message.text
-                )
+                
+                if parent_node.input_type is not None:
+                    output = utils.validate_input(
+                        parent_node.input_type,
+                        message.text
+                    )
 
                 if not output['flag']:
                     utils.send_message(id_user, output['msg'], [])
@@ -191,7 +191,7 @@ class Bot:
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
-        """Обработка текстовых сообщений. 
+        """Обработка текстовых сообщений.
         Текстовое сообщение отправляется на нейросетевую обработку.
         После находим последнее состояние, в котором были, продолжаем диалог.
 
@@ -475,6 +475,9 @@ class Bot:
             node_id = tbl_messages.get_last_button_id(bot_config.session, id_chat)
             node = bot_config.graph.get_node_by_id(node_id)
             tbl_requests.set_class(bot_config.session, id_chat, node.class_number)
+            
+            if node.db_field_name == 'subclass':
+                tbl_requests.set_subclass(bot_config.session, id_chat, node.subclass_name)
 
             # переходим в нужное состояние
             cur_node = bot_config.graph.get_node_by_id(node_id)
