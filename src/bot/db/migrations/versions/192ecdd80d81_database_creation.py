@@ -63,7 +63,7 @@ def upgrade() -> None:
     sa.Column('id_counterdata', sa.Integer(), nullable=False),
     sa.Column('id_homedata', sa.Integer(), nullable=False),
     sa.Column('id_meter', sa.Integer(), nullable=False),
-    sa.Column('counter_type', postgresql.ENUM('COLD_WATER', 'HOT_WATER', 'ELECTRICITY', name='enumCtrType'), nullable=False),
+    sa.Column('counter_type', sa.Integer(), nullable=False),
     sa.Column('type_description', sa.VARCHAR(length=1024), nullable=False),
     sa.Column('name', sa.TEXT(), nullable=False),
     sa.Column('location', sa.VARCHAR(length=128), nullable=True),

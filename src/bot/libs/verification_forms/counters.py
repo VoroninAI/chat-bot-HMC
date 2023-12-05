@@ -1,20 +1,45 @@
-from db.crud import tbl_counterdata, tbl_messages, tbl_requests
+import uuid
+from db.crud import tbl_counterdata, tbl_messages, tbl_requests, tbl_users
 from libs.config import bot_config
 from libs.utils import utils
 from telebot import types
 
+_err_msg = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
+            'Добавить счетчики может только управляющая компания.\n\n' + \
+            'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
+            'Для начала нового диалога введите команду /start.'
 
 def counters_verification_form(id_user, id_home, message, node = None):
 
     counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
+    phone_number = tbl_users.get_user_data(bot_config.session, id_user)['phone_number']
+    # TODO: если номер телефона не заполнен - перейти на правильную ноду
+    if phone_number is None:
+        print('no_number')
+        bot_config.bot.send_message(id_user, _err_msg)
+        return
+
+    # формирование и отправка запроса в Росквартал на получение данных по счетчикам
+    data = {
+        'ticket_id': str(uuid.uuid4()),
+        'request_type': 'getDeclarant',
+        'request_data': {
+            'PhoneNumber': phone_number,
+        }
+    }
+    output = bot_config.RK(data)
+
+    # TODO: обновление данных счетчиков
+    md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, output['output'])
+    print(md_ids)
+    
+    # TODO: обновление показаний каждого счетчика
+    counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
 
     if len(counters_list) < 1:
-        message_text =  'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
-                        'Добавить счетчики может только управляющая компания.\n\n' + \
-                        'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
-                        'Для начала нового диалога введите команду /start.'
-        bot_config.bot.send_message(id_user, message_text)
+        bot_config.bot.send_message(id_user, _err_msg)
         return
+
 
     counters = {}
     for index, count_dict in enumerate(counters_list):

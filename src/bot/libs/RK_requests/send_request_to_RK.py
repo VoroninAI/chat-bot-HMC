@@ -1,8 +1,8 @@
 import uuid
-from libs.config import bot_config
+from libs.config import bot_config, Messages
 from libs.utils import utils
-from db.crud import tbl_homedata, tbl_users
-from libs.RK_requests.procces_response import *
+from db.crud import tbl_homedata, tbl_users, tbl_requests
+from libs.RK_requests.procces_response import send_error_message#is_response_correct#, send_error_message
 from libs import logger
 from libs.RK_requests.md_record import form_request_md_record
 
@@ -46,6 +46,8 @@ def form_request(id_user, request):
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
 
+
+    request_body, request_type = None, None
     print(request)
 
     match request['_class']:
@@ -54,6 +56,10 @@ def form_request(id_user, request):
             request_type = 'addMeteringDevicesRecord'
         case _:
             ...
+
+    if not (request_body or request_type):
+        logger.error(f'Не получен request_body или request_type, class: {request["_class"]}')
+        return
 
     rk_request = {
         'ticket_id': str(uuid.uuid4()),

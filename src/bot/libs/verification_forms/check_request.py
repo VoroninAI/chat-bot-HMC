@@ -58,7 +58,7 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
         return
 
     # не введены показания, переход на ввод показаний
-    if _class  == 5 and 'counter_type' in request_fields and 'count' not in request_fields:
+    if _class == 5 and 'counter_type' in request_fields and 'count' not in request_fields:
         node = bot_config.graph.get_node_by_name(node.class_name)
 
         tbl_messages.add(bot_config.session,

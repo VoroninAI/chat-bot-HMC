@@ -2,7 +2,7 @@ from libs.config import bot_config, Messages
 from libs.utils import utils
 from db.crud import tbl_requests, tbl_messages
 import datetime
-from bot.libs import logger
+from libs import logger
 
 
 def is_response_correct(response, id_user, id_chat):
