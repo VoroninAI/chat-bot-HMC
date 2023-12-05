@@ -158,6 +158,7 @@ class Bot:
 
             # Ввод текстового ответа
             # если сообщение - ответ на вопрос из сценария
+            print(node, parent_node.input_type)
             if node is None and parent_node is not None:
                 status = tbl_chats.get_status(bot_config.session, 
                                               message.chat.id)
@@ -185,7 +186,7 @@ class Bot:
                     self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
 
-                elif parent_node.input_type == "TEXT":
+                else:
                     self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
 
