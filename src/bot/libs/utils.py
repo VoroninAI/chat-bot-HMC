@@ -13,7 +13,7 @@ from bot.libs import logger
 
 class Checker:
     @staticmethod
-    def ok_dict() -> dict[str, Any]:
+    def ok_dict(msg = None) -> dict[str, Any]:
         logger.info('Данные прошли проверку')
         return {'flag': True, 'msg': ''}
     
@@ -70,15 +70,18 @@ class Utils:
             "apartment": Checker.apartment,
             "entrance": Checker.numbers,
             "floor": Checker.numbers,
-            "SCORE": Checker.numbers,
-            "ENTRANCE": Checker.numbers,
+            "count": Checker.numbers,
+            "BUTTOMS": Checker.ok_dict,
+            "BUTTOMS AND TEXT": Checker.ok_dict,
+            "TEXT": Checker.ok_dict
+            # "ENTRANCE": Checker.numbers,
         }
 
 
     def send_message(self, 
                      id_user: int, 
                      message_text: str, 
-                     buttons: list[str],
+                     buttons: list[str] = [],
                      cur_cnt_buttons_on_kb = 3) -> None:
         """Формирование итогового списка кнопок и 
         отправка его вместе с текстом сообщения.
@@ -347,18 +350,21 @@ class Utils:
         return self.type_correspondance[in_type](msg)
 
 
-    def transition_into_node(self, node_name, id_chat):
+    def transition_into_node(self, node_name, id_chat, text = None):
         node = bot_config.graph.get_node_by_name(node_name)
+
+        if text is None:
+            text = node.text
 
         tbl_messages.add(bot_config.session,
                     id_chat = id_chat,
                     tg_id_message = 1, 
-                    message_text = node.text, 
+                    message_text = text, 
                     last_button_id = node.id,
                     time = datetime.now())
         
         buttons = utils.make_buttons(node)        
-        utils.send_message(id_chat, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
+        utils.send_message(id_chat, text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
 
 
 utils = Utils()

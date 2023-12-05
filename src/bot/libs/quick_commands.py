@@ -62,6 +62,7 @@ def is_timeout_expired(message):
         logger.info(f'Сессия с пользователем {message.chat.id} закрыта по таймауту')
         tbl_requests.close_requests(bot_config.session, message.chat.id, 'TIMEOUT')
 
+        # TODO: вынести сообщение
         text = 'Предыдущий диалог завершен, поскольку было превышено время ожидания.\n' + \
                'Для начала нового диалога введите команду /start'
 

@@ -111,89 +111,69 @@ class Bot:
 
             parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
-            if parent_node is not None:
-                print(f'{parent_node.class_name=}')
-                if not parent_node.db_field_name is None:
-                    tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
-                                        parent_node.db_field_name, message.text)
-                
-                if parent_node.input_type is not None:
-                    output = utils.validate_input(
-                        parent_node.input_type,
-                        message.text
-                    )
+            # Валидация текста
+            if parent_node.input_type is not None:
+                output = utils.validate_input(
+                    parent_node.input_type,
+                    message.text)
 
-                if not output['flag']:
-                    utils.send_message(id_user, output['msg'], [])
-                
-                    # валидация входного текста
-                    utils.transition_into_node(
-                        parent_node.class_name,
-                        message.from_user.id
-                    )
-                    return
+            if not output['flag']:
+                bot_config.bot.send_message(id_user, output['msg'], parse_mode="HTML")
+            
+                utils.transition_into_node(
+                    parent_node.class_name,
+                    message.from_user.id)
+                return
 
-            # ввод текстового ответа
-            if node is None:
+            if not parent_node.db_field_name is None:
+                tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
+                                    parent_node.db_field_name, message.text)
+
+            # Ввод текстового ответа
+            # если сообщение - ответ на вопрос из сценария
+            if node is None and parent_node is not None:
                 status = tbl_chats.get_status(bot_config.session, 
                                               message.chat.id)
 
                 # if status == 'EDIT_FORM':
+
                 #     tbl_messages.add(bot_config.session, 
                 #                     id_chat = id_chat, 
                 #                     tg_id_message = message.message_id, 
                 #                     message_text = Messages.buttons_error.value, 
                 #                     last_button_id = last_button_id,
                 #                     time = utils.message_datatime(message))
-
-                # если сообщение - ответ на вопрос из сценария
-                if not parent_node is None:
-                    if parent_node.input_type == 'BUTTOMS AND TEXT':
-                        self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-                        bot_config.verification_started = False
-                        return
-
-                    node = bot_config.graph.get_child_node(parent_node.id)
-                    if node is not None:
-                        print(f'0 {node.class_name=}')
-                    self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
+                
+                if parent_node.input_type == 'BUTTOMS AND TEXT':
+                    self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+                    bot_config.verification_started = False
                     return
 
-                # пропускаем текстовые сообщения в сценарии по кнопкам
-                elif not bot_config.verification_started and parent_node.input_type == "BUTTOMS":
+                elif parent_node.input_type == "BUTTOMS":
                     message_text = Messages.buttons_error.value
-                    tbl_messages.add(bot_config.session, 
-                                    id_chat = id_chat, 
-                                    tg_id_message = message.message_id, 
-                                    message_text = message_text, 
-                                    last_button_id = last_button_id,
-                                    time = utils.message_datatime(message))
+                    tbl_messages.add(bot_config.session, id_chat, message.message_id, 
+                                    message_text, last_button_id, message_time)
                     
                     utils.send_message(id_user, message_text, [])
-                    print(f'1 {parent_node.class_name=}')
                     self.button_handler(parent_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
 
-                if parent_node.input_type == 'BUTTOMS AND TEXT':
-                    self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
-
-                bot_config.verification_started = False
-                return
+                elif parent_node.input_type == "TEXT":
+                    self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
+                    return
 
             if node.db_field_name == 'subclass':
                 tbl_requests.set_subclass(bot_config.session, id_chat, node.rk_name)
 
             if node.class_name == 'город':
-                print('choose adr')
                 choose_address_verification_form(id_user, message, node)
                 return
 
-            print(f'2 {node.class_name=}')
-            message_time = utils.message_datatime(message)
             self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
-        except:
+        except Exception as e:
             bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
-            raise
+            # TODO: завершение заявки
+            raise e
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
@@ -213,12 +193,8 @@ class Bot:
         id_user = message.from_user.id
         message_text = message.text
 
-        tbl_messages.add(bot_config.session, 
-                         id_chat = id_chat, 
-                         tg_id_message = message.message_id, 
-                         message_text = message.text, 
-                         last_button_id = last_button_id,
-                         time = utils.message_datatime(message))
+        tbl_messages.add(bot_config.session, id_chat, message.message_id, 
+                         message.text, last_button_id, utils.message_datatime(message))
         
         is_cls_needed = tbl_requests.get_class(bot_config.session, message.chat.id) is None
 
@@ -263,45 +239,38 @@ class Bot:
             self.next_sheme(message)
             return
 
-        status = tbl_chats.get_status(bot_config.session, 
-                                message.chat.id)
-
-        tbl_messages.add(bot_config.session, 
-                            id_chat = id_chat, 
-                            tg_id_message = message_id, 
-                            message_text = message_text, 
-                            last_button_id = node.id,
-                            time = message_time)
+        tbl_messages.add(bot_config.session, id_chat, message_id, 
+                         message_text, node.id, message_time)
 
         # если уже вводили описание заявки, то не запрашиваем его снова
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
         if node.db_field_name == 'subclass' and 'text' in request_fields.keys():
+            # TODO: сделать переход на следующую ноду
+            # node = bot_config.graph.get_child_node(node.id)
+            # button_handler(node)
             self.next_sheme(message, node.id)
             return
 
-        # вершина, которая не содержит кнопок, 
-        # вместо этого список вопросов
+        # вершина, которая не содержит кнопок, вместо этого список вопросов
         if node.node_type == 'SKIP':
             # пропускаем эту вершину, переходим к списку вопросов
             node = bot_config.graph.get_child_node(node.id)
-            
-            tbl_messages.add(bot_config.session, 
-                                id_chat = id_chat, 
-                                tg_id_message = message_id, 
-                                message_text = message_text, 
-                                last_button_id = node.id,
-                                time = message_time)
-            # TODO: добавить проверку что в реквестах есть все необходимые поля с адресом (адрес уже есть)
 
-        if node.class_name == Buttons.counters_text.value:
+            tbl_messages.add(bot_config.session, id_chat, message_id, 
+                             message_text, node.id, message_time)
+            # TODO: добавить проверку что в реквестах есть все 
+            # необходимые поля с адресом (адрес уже есть)
+
+        if node.input_type == Buttons.counters_type.value:
             tbl_requests.set_class(bot_config.session, id_chat, node.class_number)
             choose_address_verification_form(id_user, message, node)
             return
-
-        # это условие работает для всех остальных классов, кроме показаний, 
+ 
         # если пользователь вводит текст там, где нужно нажать кнопку
-        if status == 'EDIT_FORM' and node.class_name != Buttons.counters_text.value:
+        status = tbl_chats.get_status(bot_config.session, message.chat.id)
+
+        if status == 'EDIT_FORM': # and node.class_name != Buttons.counters_text.value
             choose_address_verification_form(id_user, message, node)
             return
             
@@ -313,14 +282,6 @@ class Bot:
 
         if is_node_changed:
             return
-            # # прошли все сценарии
-            # if node is None:
-            #     utils.next_sheme(message)
-            #     return
-            
-            # self.button_handler(node, cur_cnt_buttons_on_kb, id_user,
-            #                     message_text, message_id, message_time, id_chat, message)
-            # return
 
         if node.class_name == 'город':
             choose_address_verification_form(id_user, message, node)
@@ -486,18 +447,17 @@ class Bot:
                 tbl_requests.set_subclass(bot_config.session, id_chat, node.subclass_name)
 
             # переходим в нужное состояние
-            cur_node = bot_config.graph.get_node_by_id(node_id)
+            # TODO: поменять на transition_into_node
             id_user = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
             message_time = utils.message_datatime(call.message)
 
             self.button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD,
-                                id_user, cur_node.text, call.message.id, message_time, id_chat, call.message)
+                                id_user, node.text, call.message.id, message_time, id_chat, call.message)
 
         if call.data == 'class_no':
             text = 'Не удалось распознать класс. Опишите проблему более подробно или выберите класс при помощи кнопок'
-            bot_config.bot.send_message(id_chat, text)
             # start_after_verification(call, text)
-            utils.transition_into_node('start', id_chat, False)
+            utils.transition_into_node('start', id_chat, text)
 
 
     def cancel_verification_form(self, message) -> None:

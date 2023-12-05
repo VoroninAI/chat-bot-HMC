@@ -485,7 +485,7 @@
                 "class_number": 5, 
                 "buttons" : [],
                 "node_type" : "END",
-                "input_type" : "SCORE",
+                "input_type" : "count",
                 "db_field_name":"count"
             }
         }
