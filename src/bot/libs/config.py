@@ -57,16 +57,21 @@ class BotConfig():
 
         self.start_node_id = 0
         self.graph = Graph()
-        self.graph.make_graph_by_configs(["/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/classifier1.json", 
-                                          "/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/personal_data1.json"])
+       # self.graph.make_graph_by_configs(["/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/classifier1.json", 
+                        #                  "/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/personal_data1.json"])
+        self.graph.make_graph_by_configs(["configs/classifier1.json", 
+                                          "configs/personal_data1.json"])
 
-        with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/required_fields_by_class.json', encoding="utf-8") as f:
+        #with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/required_fields_by_class.json', encoding="utf-8") as f:
+        with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)
 
-        with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/node_by_fields.json', encoding="utf-8") as f:
+        #with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/node_by_fields.json', encoding="utf-8") as f:
+        with open('configs/node_by_fields.json', encoding="utf-8") as f:
             self.node_by_field = json.load(f)
         
-        with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/fields_db_names.json', encoding="utf-8") as f:
+        #with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/fields_db_names.json', encoding="utf-8") as f:
+        with open('configs/fields_db_names.json', encoding="utf-8") as f:
             fields_names = json.load(f)
             self.fields_system_names = fields_names['system_names']
             self.fields_users_names = fields_names['user_names']
