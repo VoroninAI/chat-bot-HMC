@@ -25,7 +25,7 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id_pattern')
     )
     op.create_table('tblUsers',
-    sa.Column('id_user', sa.Integer(), nullable=False),
+    sa.Column('id_user', postgresql.BIGINT, nullable=False),
     sa.Column('declarant_id', sa.VARCHAR(length=768), nullable=True),
     sa.Column('last_name', sa.VARCHAR(length=768), nullable=True),
     sa.Column('first_name', sa.VARCHAR(length=768), nullable=True),
@@ -34,8 +34,8 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id_user')
     )
     op.create_table('tblChats',
-    sa.Column('id_chat', sa.Integer(), nullable=False),
-    sa.Column('id_user', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
+    sa.Column('id_user', postgresql.BIGINT, nullable=False),
     sa.Column('status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE','EDIT_FORM', name='enumChatStatus'), nullable=False),
     sa.Column('stage', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['id_user'], ['tblUsers.id_user'], ondelete='CASCADE'),
@@ -48,7 +48,7 @@ def upgrade() -> None:
     sa.Column('id_house', sa.Integer(), nullable=True),
     sa.Column('id_premise', sa.Integer(), nullable=True),
     sa.Column('is_residential', sa.Boolean(), nullable=True),
-    sa.Column('id_user', sa.Integer(), nullable=False),
+    sa.Column('id_user', postgresql.BIGINT, nullable=False),
     sa.Column('city', sa.VARCHAR(length=512), nullable=True),
     sa.Column('locality', sa.VARCHAR(length=512), nullable=True),
     sa.Column('street', sa.VARCHAR(length=512), nullable=True),
@@ -72,7 +72,7 @@ def upgrade() -> None:
     )
     op.create_table('tblLogs',
     sa.Column('id_log', sa.Integer(), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('date', postgresql.TIMESTAMP(), nullable=False),
     sa.Column('type', postgresql.ENUM('INFO', 'WARNING', 'ERROR', 'FATAL', name='enumLogType'), nullable=False),
     sa.Column('message', sa.VARCHAR(length=1024), nullable=True),
@@ -83,7 +83,7 @@ def upgrade() -> None:
     op.create_table('tblMessages',
     sa.Column('id_message', sa.Integer(), nullable=False),
     sa.Column('tg_id_message', sa.Integer(), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('message_text', sa.VARCHAR(length=4096), nullable=True),
     sa.Column('last_button_id', sa.Integer(), nullable=True),
     sa.Column('time', postgresql.TIMESTAMP(), nullable=False),
@@ -92,7 +92,7 @@ def upgrade() -> None:
     )
     op.create_table('tblRequests',
     sa.Column('id_request', sa.Integer(), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('status', postgresql.ENUM('DEFINING', 'IN_PROGRESS_1', 'CONFIRMED', 'IN_PROGRESS_2', 'ACCEPTED', 'ERROR', 'TIMEOUT', name='enumReqStatus'), nullable=True),
     sa.Column('_class', sa.Integer(), nullable=True),
     sa.Column('subclass', sa.TEXT(), nullable=True),
@@ -106,7 +106,7 @@ def upgrade() -> None:
     op.create_table('tblTickets',
     sa.Column('id_ticket', sa.Integer(), nullable=False),
     sa.Column('ticket', sa.VARCHAR(length=16), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('expt_status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE', name='enumChatStatus'), nullable=False),
     sa.Column('expt_stage', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_chat'], ondelete='CASCADE'),

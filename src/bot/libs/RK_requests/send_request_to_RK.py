@@ -46,9 +46,11 @@ def form_request(id_user, request):
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
 
+    print(request)
+
     match request['_class']:
-        case 5:
-            request_body = form_request_md_record(id_user)
+        case 'Передача показаний':
+            request_body = form_request_md_record(id_user, request)
             request_type = 'addMeteringDevicesRecord'
         case _:
             ...
@@ -58,11 +60,12 @@ def form_request(id_user, request):
         'request_type': request_type,
         'request_data': request_body
     }
+    print(rk_request)
 
     for key, value in request_body['request_data'].items():
         if value is None:
             # TODO: возвращать на заполнение поля
-            ...
+            ...#utils.transition_into_node()
     
     return request_body
 
@@ -89,22 +92,31 @@ def postprocess_request(id_chat, id_user, response):
     return message_text
 
 def send_request_to_RK_module(id_user , id_chat):
+    logger.info('Начало сценария отправки запроса в РК модуль')
     # обновление данных пользователя
     if not (data := update_data(id_user, id_chat)):
         send_error_message(id_chat, id_user)
         return
+    
+    logger.info('Обновлены данные пользователя')
 
     # формирование тела запроса к РК
     if not (request := form_request(id_user, data)):
         send_error_message(id_chat, id_user)
         return
     
+    logger.info('Сформировано тело запроса к пользователю')
+    
     # отправка запроса к РК
     if not (response := send_request(request)):
         send_error_message(id_chat, id_user)
         return
     
+    logger.info('Получен ответ от РК модуля')
+    
     # обработка ответа от РК
     if not postprocess_request(id_chat, id_user, response):
         send_error_message(id_chat, id_user)
         return
+
+    logger.info('Успешно обработан ответ от РК модуля')

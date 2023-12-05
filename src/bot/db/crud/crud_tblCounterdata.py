@@ -21,6 +21,15 @@ class CRUD_tblCounterdata:
                 }
                 counter_list.append(counter_dict)
             return counter_list
+        
+    def get_counter_by_id(self, session: Session, id_counter: int) -> tuple:
+        with session.begin() as db:
+            counter = db.query(tblCounterdata
+                        ).filter_by(
+                            id_counterdata=id_counter
+                        ).first()
+            
+            return counter.id_counterdata
 
 
 tbl_counterdata = CRUD_tblCounterdata(tblCounterdata)
