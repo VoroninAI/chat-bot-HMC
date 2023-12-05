@@ -3,12 +3,11 @@ import re
 from telebot import types
 import telebot
 from libs.config import Buttons, bot_config
-from .graph import Node
+from libs.graph.graph import Node
 from libs import logger
 from typing import Any
-from db.crud import *
-from .number_extractor.extractor import number_extractor
-from bot.libs import logger
+from db.crud import tbl_messages, tbl_chats, tbl_requests, tbl_users
+from libs.number_extractor.extractor import number_extractor
 
 
 class Checker:

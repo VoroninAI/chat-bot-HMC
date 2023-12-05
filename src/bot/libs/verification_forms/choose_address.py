@@ -1,11 +1,10 @@
-from db.crud import *
-from ..config import bot_config, Messages
-from ..utils import utils
+from db.crud import tbl_homedata, tbl_chats, tbl_requests, tbl_messages
+from libs.config import bot_config, Messages
+from libs.utils import utils
 from telebot import types
-from .counters import counters_verification_form
-from .check_request import check_request_verification_form
-from bot.libs import logger
-
+from libs.verification_forms.counters import counters_verification_form
+from libs.verification_forms.check_request import check_request_verification_form
+from libs import logger
 
 def choose_address_verification_form(id_user, message, node = None):
     """Получение адреса по id пользователя. 

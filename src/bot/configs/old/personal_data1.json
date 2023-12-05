@@ -52,6 +52,13 @@
                 "input_type" : "building",
                 "db_field_name":"building"
             },
+            "подъезд" : {
+                "text" : "Укажите номер подъезда:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "entrance",
+                "db_field_name":"entrance"
+            },
             "кавартира" : {
                 "text" : "Укажите номер вашей квартиры:",
                 "buttons" : [],

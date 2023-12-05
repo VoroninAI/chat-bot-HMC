@@ -1,14 +1,16 @@
-from ..config import bot_config, Messages
-from ..utils import utils
-from db.crud import *
+from libs.config import bot_config, Messages
+from libs.utils import utils
+from db.crud import tbl_requests, tbl_messages
 from telebot import types
-from .send_request import send_request_verification_form
-from ..RK_requests import *
-from .edit_request import edit_request_field_verification_form
-from .counters import counters_verification_form
-from ..RK_requests import *
-from bot.libs import logger
-from ..RK_requests import send_error_message
+from libs import logger
+from libs.verification_forms.send_request import send_request_verification_form
+#from ..send_request import send_request_to_RK_module
+from libs.RK_requests.add_declarant import add_declarant
+from libs.RK_requests.procces_response import send_error_message
+from libs.RK_requests.send_request_to_RK import send_request_to_RK_module
+from libs.verification_forms.edit_request import edit_request_field_verification_form
+from libs.verification_forms.counters import counters_verification_form
+from libs.RK_requests.check_address import check_address
 
 
 def request_confirm_verification_answer(call):
@@ -95,7 +97,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         return
 
     # не введены показания, переход на ввод показаний
-    if _class  == 5 and 'counter_type' in request_fields and 'count' not in request_fields:
+    if _class == 5 and 'counter_type' in request_fields and 'count' not in request_fields:
         node = bot_config.graph.get_node_by_name(node.class_name)
 
         tbl_messages.add(bot_config.session,

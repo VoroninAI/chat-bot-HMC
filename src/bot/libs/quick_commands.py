@@ -1,10 +1,9 @@
-from .utils import utils
-from .config import bot_config, Messages
-from db.crud import tbl_messages, tbl_requests
+from libs.utils import utils
+from libs.config import bot_config, Messages
+from db.crud import tbl_messages, tbl_requests, tbl_users, tbl_chats
 from telebot import types
-from .verification_forms import start_after_verification_message_object
-from bot.libs import logger
-
+from libs.verification_forms._class import start_after_verification_message_object
+from libs import logger
 
 def command_help(message : dict) -> None:
     """Обработка кнопки "help". Выводится иноформация 

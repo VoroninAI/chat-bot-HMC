@@ -1,7 +1,6 @@
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from bot.libs import logger
 import logging
 logging.getLogger('pika').setLevel(logging.CRITICAL)
 logging.getLogger('telebot').setLevel(logging.CRITICAL)
@@ -9,10 +8,38 @@ logging.getLogger('urllib3').setLevel(logging.CRITICAL)
 import requests
 requests.packages.urllib3.disable_warnings() 
 
-from db.crud import *
-from libs import *
+from db.crud import (
+    tbl_requests, tbl_chats,
+    tbl_messages, tbl_users,
+    tbl_homedata
+)
+from libs.config import bot_config, Buttons, Messages
+from libs.quick_commands import (
+    #command_start,
+    command_about_company,
+    command_help, 
+    is_timeout_expired,
+    get_phone_number
+)
+from libs.neural_handler import neural_handler
+from libs.utils import utils
+from libs.verification_forms.check_request import (
+    request_confirm_verification_answer, 
+    check_request_verification_answer, 
+    check_request_verification_form
+)
+from libs.verification_forms._class import start_after_verification
+from libs.verification_forms.counters import counters_verification_answer, counters_verification_form
+from libs.verification_forms.choose_address import (
+    choose_address_verification_form,
+    choose_address_verification_answer,
+    add_adress
+)
+from libs.verification_forms.delete_address import delete_address_verification_answer, delete_address_verification_form
+from libs.verification_forms.edit_request import edit_request_field_verification_answer
 from libs import logger
 from telebot import types
+from libs.RK_requests.get_user_info import get_user_info
 
 
 class Bot:
@@ -451,7 +478,7 @@ class Bot:
             id_user = tbl_chats.get_user_by_chat_id(bot_config.session, id_chat)
             message_time = utils.message_datatime(call.message)
 
-            self.button_handler(cur_node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD,
+            self.button_handler(node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD,
                                 id_user, node.text, call.message.id, message_time, id_chat, call.message)
 
         if call.data == 'class_no':

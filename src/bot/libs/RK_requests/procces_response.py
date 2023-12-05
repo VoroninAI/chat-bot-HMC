@@ -1,8 +1,8 @@
-from ..config import bot_config, Messages
-from ..utils import utils
-from db.crud import *
+from libs.config import bot_config, Messages
+from libs.utils import utils
+from db.crud import tbl_requests, tbl_messages
 import datetime
-from bot.libs import logger
+from libs import logger
 
 
 def is_response_correct(response, id_user, id_chat):
@@ -37,4 +37,5 @@ def start_after_RK(id_chat, id_user):
             
     start_node = bot_config.graph.get_node_by_id(bot_config.start_node_id)
     buttons = utils.make_buttons(start_node)        
-    utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
+    utils.send_message(id_user, start_node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+

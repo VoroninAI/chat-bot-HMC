@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, ForeignKey
 from .base import DeclarativeBase
-from sqlalchemy.dialects.postgresql import JSONB, UUID, TEXT
+from sqlalchemy.dialects.postgresql import JSONB, UUID, TEXT, BIGINT
 from sqlalchemy import ForeignKey
 from .tblChats import tblChats
 from .enums import enumReqStatus
@@ -9,7 +9,7 @@ class tblRequests(DeclarativeBase):
     __tablename__ = 'tblRequests'
 
     id_request     = Column('id_request', Integer, primary_key=True)
-    id_chat        = Column('id_chat', Integer, ForeignKey(tblChats.id_chat, ondelete='CASCADE'), nullable=False)
+    id_chat        = Column('id_chat', BIGINT, ForeignKey(tblChats.id_chat, ondelete='CASCADE'), nullable=False)
     status         = Column('status', enumReqStatus, nullable=True)
     _class         = Column('_class', Integer, nullable=True)
     subclass       = Column('subclass', TEXT, nullable=True)

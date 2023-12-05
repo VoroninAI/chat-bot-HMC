@@ -1,3 +1,5 @@
+import sys
+sys.path.insert(0, '/home/chatbot/nsemenov/chatbot_nsemenov/src/bot')
 from typing import Union, Final
 from pydantic import BaseModel
 from libs.rk.request_data.meters import MetersInfo

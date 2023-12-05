@@ -1,11 +1,10 @@
 import json
 from libs.config import bot_config
-from .verification_forms._class import class_verification_form
+from libs.verification_forms._class import class_verification_form
 from db.crud import tbl_requests
 import random
 import hashlib
-from bot.libs import logger
-
+from libs import logger
 
 def neural_handler(message) -> None:
     """Интеллектуальная обработка текста.

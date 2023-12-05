@@ -1,18 +1,46 @@
-from db.crud import *
-from ..config import bot_config, Messages
-from ..utils import utils
+import uuid
+from db.crud import tbl_counterdata, tbl_messages, tbl_requests, tbl_users
+from libs.config import bot_config, Messages
+from libs.utils import utils
 from telebot import types
 from bot.libs import logger
 
+_err_msg = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
+            'Добавить счетчики может только управляющая компания.\n\n' + \
+            'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
+            'Для начала нового диалога введите команду /start.'
 
 def counters_verification_form(id_user, id_home):
     logger.debug(f'Выбор счетчиков пользователем {id_user} по адресу {id_home=}')
     counters = tbl_counterdata.get_counters(bot_config.session, id_home)
 
-    if len(counters) < 1:
-        logger.debug(f'Отсутствуют счетчики у пользователя {id_user} по адресу {id_home=}')
-        message_text = Messages.null_counters.value
-        bot_config.bot.send_message(id_user, message_text)
+    counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
+    phone_number = tbl_users.get_user_data(bot_config.session, id_user)['phone_number']
+    # TODO: если номер телефона не заполнен - перейти на правильную ноду
+    if phone_number is None:
+        print('no_number')
+        bot_config.bot.send_message(id_user, _err_msg)
+        return
+
+    # формирование и отправка запроса в Росквартал на получение данных по счетчикам
+    data = {
+        'ticket_id': str(uuid.uuid4()),
+        'request_type': 'getDeclarant',
+        'request_data': {
+            'PhoneNumber': phone_number,
+        }
+    }
+    output = bot_config.RK(data)
+
+    # TODO: обновление данных счетчиков
+    md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, output['output'])
+    print(md_ids)
+    
+    # TODO: обновление показаний каждого счетчика
+    counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
+
+    if len(counters_list) < 1:
+        bot_config.bot.send_message(id_user, _err_msg)
         return
 
     message_text = Messages.choose_counters.value
@@ -35,6 +63,7 @@ def counters_verification_form(id_user, id_home):
     markup = types.InlineKeyboardMarkup(keyboard)  
 
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
+
 
 
 def counters_verification_answer(call):

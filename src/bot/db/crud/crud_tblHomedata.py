@@ -150,6 +150,19 @@ class CRUD_tblHomedata:
                 address_list.append(address_dict)
             return address_list
     
+    def get_house_premise_ids(
+            self,
+            session: Session,
+            id_user: int,
+            homeinfo: dict[str, str]
+            ) -> tuple[int, int, bool]:
+        with session.begin() as db:
+            info = db.query(tblHomedata
+                    ).filter_by(
+                        id_user=id_user, **homeinfo
+                    ).first()
+            
+            return info.id_house, info.id_premise, info.is_residental            
 
     def get_addresses(self, session: Session, street: str, building: str, apartment: str, city: str = None) -> list:
         with session.begin() as db:
