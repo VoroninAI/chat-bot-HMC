@@ -146,28 +146,28 @@ class RK_Pipeline:
             match status_code:
                 # internal error
                 case Status.INTERNAL_ERROR:
-                    msg = 'Возникла внутренняя ошибка модуля РК'
+                    # msg = 'Возникла внутренняя ошибка модуля РК'
                     self.log.error(msg)
                 # ok
                 case Status.OK:
                     try:
-                        response['output'] = parent.Output(**output_body).model_dump_json()
+                        response['output'] = parent.Output(**output_body).model_dump()
                     except ValidationError as e:
-                        msg = 'Ответ от Росквартала некорректен'
+                        # msg = 'Ответ от Росквартала некорректен'
                         self.log.error(msg)
                         self.log.error(str(e))
                 # data error
-                case Status.VALIDATION_ERROR:
-                    msg = 'Переданные входные данные не прошли валидацию Росквартала'
-                    self.log.error(msg)
-                # api-key error
-                case Status.API_KEY_ERROR:
-                    msg = 'Произошла ошибка при использовании API-KEY для соединения с Роскварталом'
-                    self.log.error(msg)
-                # api error
-                case Status.HCS_ERROR:
-                    msg = 'Произошла ошибка на стороне Росквартала'
-                    self.log.error(str(e))
+                # case Status.VALIDATION_ERROR:
+                #     # msg = 'Переданные входные данные не прошли валидацию Росквартала'
+                #     self.log.error(msg)
+                # # api-key error
+                # case Status.API_KEY_ERROR:
+                #     # msg = 'Произошла ошибка при использовании API-KEY для соединения с Роскварталом'
+                #     self.log.error(msg)
+                # # api error
+                # case Status.HCS_ERROR:
+                #     # msg = 'Произошла ошибка на стороне Росквартала'
+                #     self.log.error(str(e))
 
             response['msg'] = msg
             response['ret_status'] = status_code.value

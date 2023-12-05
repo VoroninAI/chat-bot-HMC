@@ -74,9 +74,8 @@ def delete_address_verification_answer(call):
     Получается id выбранного адреса, и по id в таблице homedata деактивируется адрес
     """
     id_chat = call.message.chat.id
-    #выключаем чат
-    tbl_chats.set_status(bot_config.session, call.message.chat.id, 'SMART_REQUEST')
-    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session,id_chat)
+    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_chat)
+
     if call.data.startswith('do_del_'):
         choice = call.data.split('_')[2]
         
@@ -86,6 +85,6 @@ def delete_address_verification_answer(call):
             tbl_homedata.deactivate_addr_by_id(bot_config.session,remove_home_id)
 
             markup = telebot.types.ReplyKeyboardRemove()
-            bot_config.bot.send_message(id_chat, f'Адрес был удален.', reply_markup = markup)
+            bot_config.bot.send_message(id_chat, f'Адрес номер {int_choice + 1} удален', reply_markup = markup)
 
     choose_address_verification_form(call.from_user.id, call.message)

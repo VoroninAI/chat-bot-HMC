@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, ForeignKey
+from sqlalchemy import Column, Integer, ForeignKey, REAL
 from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import VARCHAR, TEXT
 from .tblHomedata import tblHomedata

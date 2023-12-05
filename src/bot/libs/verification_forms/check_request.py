@@ -1,12 +1,16 @@
-from libs.config import bot_config
+from libs.config import bot_config, Messages
 from libs.utils import utils
 from db.crud import tbl_requests, tbl_messages
 from telebot import types
+from libs import logger
 from libs.verification_forms.send_request import send_request_verification_form
 #from ..send_request import send_request_to_RK_module
+from libs.RK_requests.add_declarant import add_declarant
+from libs.RK_requests.procces_response import send_error_message
 from libs.RK_requests.send_request_to_RK import send_request_to_RK_module
 from libs.verification_forms.edit_request import edit_request_field_verification_form
 from libs.verification_forms.counters import counters_verification_form
+from libs.RK_requests.check_address import check_address
 
 
 def request_confirm_verification_answer(call):
@@ -16,34 +20,69 @@ def request_confirm_verification_answer(call):
     Args:
         call (object): telegram-response body
     """
-    print('request_confirm_verification_answer')
-    id_user, chat_id = call.from_user.id, call.json['message']['chat']['id']
+    id_user, id_chat = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
-    # то отправляем заявку
-    # в Росквартал
+    # то отправляем заявку в Росквартал
     if call.data == 'confirm_yes':
-        send_request_to_RK_module(id_user, chat_id)
+        logger.info('Пользователь подтвердил отправку заявки')
+        send_request_to_RK_module(id_user , id_chat)
 
     # Если ответ  "Нет", 
-    # то возвращаемся к состоянию
-    # редактирования полей заявки
+    # то возвращаемся к состоянию редактирования полей заявки
     elif call.data == 'confirm_no':
-        check_request_verification_form(id_user , chat_id)
+        logger.info('Пользователь не подтвердил отправку заявки')
+        check_request_verification_form(id_user , id_chat)
 
 
-def check_request_verification_form(id_user, chat_id, message=None) -> None:
+def check_request_verification_form(id_user, id_chat, message=None) -> None:
     """
     Вывод всех полей заявки, запрос у пользователя
     на подтверждение верности заполненых полей 
     с вариантами ответа “Да”/”Нет”. 
     Если “Да”, отправка в РосКвартал. 
     Если “Нет” предложить редактировать поля заявки.
+    В качестве тестового адреса можно использовать
     """
-    print('check_request_verification_form')
+    # TODO: написать проверку на заполнение всех полей заявки
+    text = 'Идет проверка введеного адреса. Пожалуйста, подождите'
+    bot_config.bot.send_message(id_user, text)
 
-    _class = tbl_requests.get_class(bot_config.session, chat_id)
-    request_fields = tbl_requests.get_fields(bot_config.session, chat_id)
+    is_address_correct, is_error_msg_sended = check_address(id_user, id_chat)
+
+    if is_error_msg_sended:
+        return
+
+    if not is_address_correct:
+        address_keys = ['city', 'locality', 'street', 'building', 
+                          'apartment', 'entrance', 'floor']
+        address_fields = {}
+        for key in address_keys:
+            address_fields[key] = None
+        
+        tbl_requests.update_fields(bot_config.session, id_chat, address_fields)
+
+        text = Messages.incorrect_address.value + Messages.another_address.value
+        bot_config.bot.send_message(id_user, text)
+
+        utils.transition_into_node('город', id_chat)
+        return
+
+    is_declarant_added, field = add_declarant(id_user, id_chat)
+    
+    if not is_declarant_added:
+        if not field is None:
+            text = Messages.incorrect_phone_number.value
+            bot_config.bot.send_message(id_user, text)
+            node_name = bot_config.fields_system_names[field]
+            utils.transition_into_node(node_name, id_chat)
+            return
+        send_error_message(id_user, id_chat)
+        return
+
+    logger.info(f'Подтверждение заполнения полей заявки у пользователя {id_user}')
+    _class = tbl_requests.get_class(bot_config.session, id_chat)
+    request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
     # не выбран счетчик, переход на выбор счетчиков
     if _class  == 5 and 'counter_type' not in request_fields:
@@ -71,87 +110,48 @@ def check_request_verification_form(id_user, chat_id, message=None) -> None:
         utils.send_message(message.chat.id, node.text, [])
         return
 
-    request_fields = utils.get_all_request_fields(chat_id)
-    request_text = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
-    request_text += 'Заявитель: '
-    name_full = ''
+    request_fields = utils.get_all_request_fields(id_chat)
+    request_text = Messages.check_request.value + Messages.declarant.value
 
-    if "last_name" in request_fields:
-        name_full += request_fields["last_name"].capitalize() + ' '
+    for field in bot_config.name_fields:
+        if field in request_fields:
+            request_text += request_fields[field].capitalize() + ' '
 
-    if "first_name" in request_fields:
-        name_full += request_fields["first_name"].capitalize() + ' '
+    request_text += '.\n\nАдрес: '
 
-    if "first_name" in request_fields:
-        name_full += request_fields["middle_name"].capitalize() + ' '
+    for db_name, prefix in bot_config.prefix.items():
+        if db_name in request_fields.keys() and not request_fields[db_name] is None:
+            request_text += prefix + request_fields[db_name] + ', '
 
-    request_text += name_full + '.\n\n'
-
-    address_full = 'Адрес: '
-    if "city" in request_fields:
-        address_full += "г. " + request_fields["city"] + ', '
-
-    if "street" in request_fields:
-        address_full += request_fields["street"] + ', '
-
-    if "building" in request_fields:
-        address_full += "д. " + request_fields["building"] + ', '
-
-    if "apartment" in request_fields:
-        address_full += "кв. " + request_fields["apartment"] + ', '
-
-    if "entrance" in request_fields:
-        if request_fields["entrance"] !='' and request_fields["entrance"] is not None:
-            address_full += "пд. " + request_fields["entrance"] + ', '
-
-    if "floor" in request_fields:
-        if request_fields["floor"] !='' and request_fields["floor"] is not None:
-            address_full += "эт. " + request_fields["floor"]
-
-    request_text += address_full + '.\n\n'
+    request_text += '.\n\n'
 
     if 'phone_number' in request_fields:
-        request_text += "Номер телефона: " + request_fields['phone_number'] +".\n\n"
+        request_text += bot_config.fields_users_names['phone_number'] + ": " + \
+                        request_fields['phone_number'] + ".\n\n"
 
     if '_class' in request_fields:
         if request_fields['_class'] == 'Передача показаний':
-            type_counters = ''
-
-            if request_fields['counter_type'] == 'COLD_WATER':
-                type_counters = 'холодной воде'
-
-            if request_fields['counter_type'] == 'HOT_WATER':
-                type_counters = 'горячей воде'
-
-            if request_fields['counter_type'] == 'ELECTRICITY':
-                type_counters = 'электричеству'
-
-            if 'location' in request_fields and 'location' != '':
-                request_text += "Передача показаний по " + type_counters + \
-                                ".\nРасположение счетчика: " + request_fields['location'] + \
-                                ".\nПоказания по "+ type_counters + \
-                                "составляют: " + request_fields["count"]+ '.\n\n'
-            else:
-                request_text += "Передать показания по " + type_counters + \
-                                ".\nПоказания по "+ type_counters + \
-                                " составляют: " + request_fields["count"]+ '.\n'
+            for field in bot_config.counter_fields:
+                if field in request_fields.keys() and \
+                not request_fields[field] is None and request_fields[field] != '':
+        
+                    request_text +=  bot_config.fields_users_names[field] + ': ' + request_fields[field] + '\n'
+            request_text += '\n'
         else:
-            request_text += "Тип проблемы: " + request_fields['_class'] + ".\n\n"
-    
-    if not ('_class' in request_fields and request_fields['_class'] == 'Передача показаний') and \
-        ('subclass' in request_fields and not request_fields['subclass'] is None) or \
-        ('text' in request_fields and not request_fields['text'] is None):
-        request_text += "Текст обращения: "
+            request_text += bot_config.fields_users_names['_class'] + ': ' + request_fields['_class'] + ".\n\n"
 
-        if 'subclass' in request_fields and not request_fields['subclass'] is None:
-            request_text += request_fields['subclass'] + ". "
-        
-        if 'keywords' in request_fields:
-            request_text += request_fields['keywords'] + "."
-        
-        request_text += '\n\n'
+            fields = ['subclass', 'keywords', 'text']
+            description = ''
+
+            for field in fields:
+                if field in request_fields.keys() and \
+                   not request_fields[field] is None and request_fields[field] != '':
+
+                    description += request_fields[field]
+
+            request_text += 'Краткое описание заявки: ' + description + '.\n\n'
     
-    request_text += 'Все поля заполнены верно?'
+    request_text += Messages.check_request_question.value
 
     markup = types.InlineKeyboardMarkup()
     markup.add(
@@ -168,17 +168,16 @@ def check_request_verification_answer(call) -> None:
     Args:
         call (object): telegram-response body
     """
-    print('check_request_verification_answer')
-    id_user , chat_id = call.from_user.id, call.json['message']['chat']['id']
+    id_user, id_chat = call.from_user.id, call.json['message']['chat']['id']
 
     # Если ответ "Да", 
-    # то подтверждаем у пользователя
-    # отправку заявки
+    # то подтверждаем у пользователя отправку заявки
     if call.data == 'correct_yes':
-        send_request_verification_form(id_user , chat_id)
+        logger.info('Пользователь подтвердил правильность заполнения полей заявки')
+        send_request_verification_form(id_user)
 
     # Если ответ  "Нет", 
-    # то предложить форму с полями завки
-    # на редактирование
+    # то предложить форму с полями завки на редактирование
     elif call.data == 'correct_no':
-        edit_request_field_verification_form(id_user , chat_id)
+        logger.info('Пользователь не подтвердил правильность заполнения полей заявки')
+        edit_request_field_verification_form(id_user , id_chat)

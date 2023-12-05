@@ -1,10 +1,10 @@
 from db.crud import tbl_homedata, tbl_chats, tbl_requests, tbl_messages
-from libs.config import bot_config
+from libs.config import bot_config, Messages
 from libs.utils import utils
 from telebot import types
 from libs.verification_forms.counters import counters_verification_form
 from libs.verification_forms.check_request import check_request_verification_form
-
+from libs import logger
 
 def choose_address_verification_form(id_user, message, node = None):
     """Получение адреса по id пользователя. 
@@ -13,84 +13,64 @@ def choose_address_verification_form(id_user, message, node = None):
     Args:
         id_user (int): id пользователя
     """
-    print('choose_address_verification_form')
-
-
-    # получаем и выводим список адресов
+    logger.debug(f'Выбор адреса пользователем {id_user}')
     address = address_search(message.chat.id)
 
     if not address is None:
-        check_class(message.chat.id, id_user, address['id_homedata'], message)
+        check_class(message.chat.id, id_user, address['id_homedata'])
         return
 
-    list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
-    message_time = utils.message_datatime(message)
+    addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
 
-    if len(list_of_address_for_user) < 1:
+    if len(addresses) < 1:
+        logger.debug(f'У пользователя {id_user} нет сохранненых адресов')
+        message_time = utils.message_datatime(message)
+        # TODO: поменять на transition
         add_adress(id_user, message.chat.id, message.message_id, message_time)
         return
     
-    if len(list_of_address_for_user) > 5:
-        list_of_address_for_user = list_of_address_for_user[:5] 
+    # if len(addresses) > 5:
+    #     addresses = addresses[:5] 
 
-    dict_addresses = {}
-    addr_number = len(list_of_address_for_user)
+    message_text = Messages.choose_address.value
+    buttons = []
+
+    for index, address in enumerate(addresses):
+        message_text += str(index + 1) + ') '
+
+        for field in bot_config.address_fields:
+            if field in address.keys() and \
+                not address[field] is None and address[field] != '':
+
+                message_text += bot_config.prefix[field] + ' ' + address[field] + ', '
+
+        message_text += '\n\n'
+        buttons.append(index + 1)
+
+    keyboard = utils.make_markup_buttons(buttons, 'do_choice_')
+
+    keyboard.append([
+        types.InlineKeyboardButton(f"удалить", callback_data = 'del_addr'),
+        types.InlineKeyboardButton(f"другой", callback_data = 'other_addr')
+    ])
+
+    markup = types.InlineKeyboardMarkup()
+    markup = types.InlineKeyboardMarkup(keyboard)
     
-    for index, addr_dict in enumerate(list_of_address_for_user):
-        dict_addresses[index] = 'Адрес: город ' + str(addr_dict['city']) + \
-                                ', улица ' + str(addr_dict['street']) + \
-                                ', дом '        + str(addr_dict['building']) + \
-                                ', квартира '   + str(addr_dict['apartment'])
-
-    message_text = 'Выберите один из существующих адресов: '
-    
-    for key in dict_addresses.keys():
-        message_text+= f'\n {key + 1}) {dict_addresses[key]}.'
-    
-    tree_in_row = 0
-    _list = []
-    keyboard = []
-    for i in range(addr_number):
-        #добавляем в одну строку кнопки (максимум 2 в строке)
-
-        if tree_in_row < 2:         
-           _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
-           tree_in_row += 1
-        else: 
-            #создаем новую строку, чтобы потом добавлять в нее кнопки
-            tree_in_row = 0
-            keyboard.append(_list)
-            _list = []
-            _list.append(types.InlineKeyboardButton(f"{i + 1}", callback_data=f'do_choice_{i}'))
-            tree_in_row += 1
-
-        if i == addr_number-1:
-            keyboard.append(_list)
-
-    _list = []
-    _list.append(types.InlineKeyboardButton(f"удалить один из адресов", callback_data='del_addr'))
-    _list.append(types.InlineKeyboardButton(f"добавить новый адрес", callback_data='other_addr'))
-    keyboard.append(_list)
-    reply_markup = types.InlineKeyboardMarkup(keyboard)
-    #выключаем чат
-    tbl_chats.set_status(bot_config.session, message.chat.id, 'EDIT_FORM')
-    bot_config.bot.send_message(id_user, message_text, reply_markup=reply_markup)
+    bot_config.bot.send_message(id_user, message_text, reply_markup = markup)
 
 
 def choose_address_verification_answer(call):
     from .delete_address import delete_address_verification_form
-    id_chat = call.message.chat.id
     print('choose_address_verification_answer')
-    #включаем чат
-    tbl_chats.set_status(bot_config.session, call.message.chat.id, 'SMART_REQUEST')
+    id_chat = call.message.chat.id
     id_user = call.from_user.id
-    address = tbl_homedata.get_addresses_for_user(
-                                bot_config.session, id_chat)
+    address = tbl_homedata.get_addresses_for_user(bot_config.session, id_chat)
     message_time = utils.message_datatime(call.message)
 
     if call.data.startswith('do_choice_'):
         addres_number = call.data.split('_')[2]
-        message_text = f'вы выбрали адрес {int(addres_number) + 1}'
+        message_text = Messages.coosen_address.value + str(int(addres_number) + 1)
         utils.send_message(id_chat, message_text, [])
         choosen_address = address[int(addres_number)]
 
@@ -101,24 +81,22 @@ def choose_address_verification_answer(call):
                                     field, 
                                     choosen_address[field])
 
-        check_class(id_chat, id_user, choosen_address['id_homedata'], call.message)
+        check_class(id_chat, id_user, choosen_address['id_homedata'])
         return
 
     elif call.data =='del_addr':
         delete_address_verification_form(call)
 
     elif call.data == 'other_addr':
-        address_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
-        tbl_requests.clear_fields(bot_config.session, call.from_user.id, address_fields)
+        tbl_requests.clear_fields(bot_config.session, call.from_user.id, bot_config.address_fields)
         add_adress(call.from_user.id, call.message.chat.id, call.message.message_id, message_time)
 
 
-def check_class(id_chat, id_user, home_id, message):
+def check_class(id_chat, id_user, home_id):
     _class = tbl_requests.get_class(bot_config.session, id_chat)
         
     if _class == 5:
-        node = bot_config.graph.get_node_by_class_number(5)
-        counters_verification_form(id_user, home_id, message, node)
+        counters_verification_form(id_user, home_id)
     else:
         check_request_verification_form(id_user, id_chat)
 
@@ -135,11 +113,10 @@ def add_adress(id_user, id_chat, id_message, time):
 
     buttons = utils.make_buttons(node)
 
-    utils.send_message(id_user, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, False)
+    utils.send_message(id_user, node.text, buttons, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD)
 
 
 def address_search(id_chat):
-    print('address_search')
     fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
     if ('street' in fields.keys() and
