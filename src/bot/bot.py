@@ -158,7 +158,6 @@ class Bot:
 
             # Ввод текстового ответа
             # если сообщение - ответ на вопрос из сценария
-            print(node, parent_node.input_type)
             if node is None and parent_node is not None:
                 status = tbl_chats.get_status(bot_config.session, 
                                               message.chat.id)
@@ -187,6 +186,9 @@ class Bot:
                     return
 
                 else:
+                    if parent_node.input_type == 'TEXT':
+                        tbl_requests.text_append(bot_config.session, id_chat, message.text)
+                    node = bot_config.graph.get_child_node(parent_node.id)
                     self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
 
@@ -666,6 +668,7 @@ class Bot:
             get_phone_number(message)
             return
 
+
         logger.info(f'Заполнение информациио пользователе из БД в tbl_requests')
         tbl_requests.close_requests(bot_config.session, id_chat)
         user_data = tbl_users.get_user_data(bot_config.session, id_user)
@@ -715,10 +718,10 @@ class Bot:
         tbl_requests.set_fields(bot_config.session, message.chat.id, 
                                 message.from_user.id, 'phone_number', message.contact.phone_number)
 
-        
         is_user_info_received = get_user_info(message.from_user.id, 
                                             message.chat.id, message.contact.phone_number)
 
+        # is_user_info_received = False
         if not is_user_info_received:
             tbl_requests.update_fields(
                         bot_config.session, message.chat.id, {'phone_number': message.contact.phone_number})

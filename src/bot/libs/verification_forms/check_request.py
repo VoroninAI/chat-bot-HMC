@@ -80,10 +80,10 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         send_error_message(id_user, id_chat)
         return
 
-    logger.info(f'Подтверждение заполнения полей заявки у пользователя {id_user}')
     _class = tbl_requests.get_class(bot_config.session, id_chat)
     request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
+    logger.info(f'Подтверждение заявки класса {_class} у пользователя {id_chat}')
     # не выбран счетчик, переход на выбор счетчиков
     if _class  == 5 and 'counter_type' not in request_fields:
         node = bot_config.graph.get_node_by_class_number(5)
@@ -147,9 +147,9 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
                 if field in request_fields.keys() and \
                    not request_fields[field] is None and request_fields[field] != '':
 
-                    description += request_fields[field]
+                    description += request_fields[field] + '. '
 
-            request_text += 'Краткое описание заявки: ' + description + '.\n\n'
+            request_text += 'Краткое описание заявки: ' + description + '\n\n'
     
     request_text += Messages.check_request_question.value
 

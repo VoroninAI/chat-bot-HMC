@@ -104,15 +104,14 @@ def error_wrapper(message):
 def update_data(id_user, id_chat):
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
-    user_fields = ['first_name', 'last_name', 'middle_name', 'phone_number']
+    user_fields = bot_config.name_fields
+    user_fields.append('phone_number')
 
     for key in user_fields:
         if key in request.keys():
             tbl_users.update_field(bot_config.session, id_user, key, request[key])
     
-    home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
-
-    for key in home_fields:
+    for key in bot_config.address_fields:
         if key in request.keys():
             tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
     
