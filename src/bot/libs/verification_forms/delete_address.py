@@ -17,6 +17,7 @@ def delete_address_verification_form(call):
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
 
     if len(list_of_address_for_user) < 1:
+        # TODO: не может быть такого варианта
         return None
 
     dict_addresses = {}
