@@ -1,26 +1,30 @@
 import uuid
-from db.crud import tbl_counterdata, tbl_messages, tbl_requests, tbl_users
+from db.crud import tbl_counterdata, tbl_messages, tbl_requests, tbl_users, tbl_homedata
 from libs.config import bot_config, Messages
 from libs.utils import utils
+from typing import Any
 from telebot import types
-from bot.libs import logger
+from libs import logger
 
 _err_msg = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
             'Добавить счетчики может только управляющая компания.\n\n' + \
             'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
             'Для начала нового диалога введите команду /start.'
 
+def get_right_address(db: list[dict[str, Any]], real: list[dict[str, Any]]):
+    # TODO:
+    comparer = lambda x, y: [ax[key] == ay[key] for ax in x for ay in y for key in set(ax.keys()).intersection(set(ay.keys()))]
+    comparements = comparer(db, real)
+    # try:
+        # i = db.
+    
+
 def counters_verification_form(id_user, id_home):
     logger.debug(f'Выбор счетчиков пользователем {id_user} по адресу {id_home=}')
-    counters = tbl_counterdata.get_counters(bot_config.session, id_home)
+    # counters = tbl_counterdata.get_counters(bot_config.session, id_home)
 
-    counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
+    counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
     phone_number = tbl_users.get_user_data(bot_config.session, id_user)['phone_number']
-    # TODO: если номер телефона не заполнен - перейти на правильную ноду
-    if phone_number is None:
-        print('no_number')
-        bot_config.bot.send_message(id_user, _err_msg)
-        return
 
     # формирование и отправка запроса в Росквартал на получение данных по счетчикам
     data = {
@@ -30,16 +34,23 @@ def counters_verification_form(id_user, id_home):
             'PhoneNumber': phone_number,
         }
     }
+
+    # TODO:
+
     output = bot_config.RK(data)
+    real_addresses = output['output']['addresses']
+    db_addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
+
+    right_address = get_right_address()
 
     # TODO: обновление данных счетчиков
     md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, output['output'])
     print(md_ids)
     
     # TODO: обновление показаний каждого счетчика
-    counters_list = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
+    counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
 
-    if len(counters_list) < 1:
+    if len(counters) < 1:
         bot_config.bot.send_message(id_user, _err_msg)
         return
 

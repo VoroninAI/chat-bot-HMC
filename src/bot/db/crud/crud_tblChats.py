@@ -1,7 +1,7 @@
 from sqlalchemy.orm import Session
 from ..models.tblChats import tblChats
 from ..models.enums import enumChatStatus
-from bot.libs import logger
+from libs import logger
 
 
 class CRUD_tblChats:

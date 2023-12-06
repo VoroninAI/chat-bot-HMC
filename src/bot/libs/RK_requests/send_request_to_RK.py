@@ -4,7 +4,62 @@ from libs.utils import utils
 from db.crud import tbl_homedata, tbl_users, tbl_requests
 from libs.RK_requests.procces_response import send_error_message, is_response_correct#, send_error_message
 from libs import logger
+from typing import Any
 from libs.RK_requests.md_record import form_request_md_record
+
+def build_homedata_by_dict(address: dict):
+    entrance = None
+    if 'entrance' in address.keys():
+        entrance = address['entrance']
+    floor = None
+    if 'floor' in address.keys():
+        floor = address['floor']
+
+    db_address = {
+        'is_active': True,
+        'id_house': address['id_house'],
+        'id_premise': address['id_premise'],
+        'is_residential': address['is_residential'],
+        'city': address['city'],
+        'street': address['street'],
+        'building': address['building'],
+        'apartment': address['apartment'],
+        'floor': floor,
+        'entrance': entrance
+    }
+
+    return db_address
+
+def get_address_by_chat_id(id_chat: int) -> dict[str, Any]:
+    full = tbl_requests.get_fields(bot_config.session, id_chat)
+    address = {
+        'city': full['city'],
+        'street': full['street'],
+        'building': full['building'],
+        'apartment': full['apartment'],
+        # 'entrance': full['entrance'],
+        # 'floor': full['floor']
+    }
+    return full, address
+
+def find_id_homedata(
+        user_request: dict[str, Any], 
+        user_addresses: list[dict[str, Any]]
+    ) -> int | None:
+
+    id_homedata = None
+    for address in user_addresses:
+        is_equal = True
+        for key in user_request.keys():
+            if address[key] != user_request[key]:
+                is_equal = False
+                id_homedata = address['id_homedata']
+                break
+
+        if is_equal:
+            break
+
+    return id_homedata
 
 def old(id_user, id_chat):
     # обновление данных о пользователе в БД
@@ -107,13 +162,29 @@ def update_data(id_user, id_chat):
     user_fields = bot_config.name_fields
     user_fields.append('phone_number')
 
+    id_homedata = None
+    full, address = get_address_by_chat_id(id_chat)
+    user_addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
+    if len(user_addresses) > 0:
+        logger.info('Поиск id_homedata в БД')
+        id_homedata = find_id_homedata(address, user_addresses)
+    
+    if id_homedata is None:
+        logger.info('У пользователя нет записей в tblHomedata')
+        db_address = build_homedata_by_dict(full)
+        id_homedata = tbl_homedata.add_dict(
+            session=bot_config.session,
+            id_user=id_user,
+            address=db_address)
+        logger.info(f'Создана запись для пользователя (id={id_user}) в tblHomedata (id={id_homedata})')
+
     for key in user_fields:
         if key in request.keys():
             tbl_users.update_field(bot_config.session, id_user, key, request[key])
     
     for key in bot_config.address_fields:
         if key in request.keys():
-            tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
+            tbl_homedata.update_field(bot_config.session, id_homedata, id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
@@ -124,7 +195,6 @@ def update_data(id_user, id_chat):
 def form_request(id_user, request):
     text = 'Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
-
 
     request_body, request_type = None, None
     print(request)
@@ -176,7 +246,7 @@ def postprocess_request(id_chat, id_user, response):
 
     return message_text
 
-def send_request_to_RK_module(id_user , id_chat):
+def send_request_to_RK_module(id_user, id_chat):
     logger.info('Начало сценария отправки запроса в РК модуль')
     # обновление данных пользователя
     if not (data := update_data(id_user, id_chat)):

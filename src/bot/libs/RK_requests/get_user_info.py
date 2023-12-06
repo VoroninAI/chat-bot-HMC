@@ -1,4 +1,4 @@
-from bot.libs import logger
+from libs import logger
 from ..config import bot_config
 from db.crud import *
 from .procces_response import *

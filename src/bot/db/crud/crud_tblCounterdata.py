@@ -35,6 +35,7 @@ class CRUD_tblCounterdata:
 
     def add_by_dict(self, session: Session, id_homedata: int, data: dict) -> list[tuple[int, str]]:
         map_id_values = []
+        print(data)
         for meter in data['meters']:
             new_row = self.model(
                 id_homedata=id_homedata,

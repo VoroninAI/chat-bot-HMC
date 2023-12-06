@@ -4,7 +4,7 @@ from telebot import types
 from db.crud import *
 from libs.verification_forms.counters import counters_verification_form
 import re
-from bot.libs import logger
+from libs import logger
 
 
 def edit_request_field_verification_form(id_user: int, id_chat: int) -> None:

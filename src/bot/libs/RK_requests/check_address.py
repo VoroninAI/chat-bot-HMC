@@ -1,7 +1,7 @@
-from ..config import bot_config
-from db.crud import *
-from .procces_response import *
-from bot.libs import logger
+from libs.config import bot_config
+from db.crud import tbl_requests
+from libs.RK_requests.procces_response import send_error_message, is_response_correct
+from libs import logger
 
 
 def check_address(id_user , id_chat):
@@ -62,11 +62,11 @@ def check_address(id_user , id_chat):
         return False, True
 
     try:
-        if not is_response_correct(response, id_user, id_chat):
-            return False, True
-
         if response['ret_status'] == 400:
             return False, False
+        
+        if not is_response_correct(response, id_user, id_chat):
+            return False, True
 
         data = response['output']
         if not data['exists']:

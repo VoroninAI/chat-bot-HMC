@@ -1,7 +1,7 @@
-from ..config import bot_config, Messages
+from libs.config import bot_config, Messages
 from db.crud import *
-from .procces_response import *
-from bot.libs import logger
+from libs.RK_requests.procces_response import is_response_correct
+from libs import logger
 
 
 def add_declarant(id_user: int, id_chat: int) -> (bool, str):
