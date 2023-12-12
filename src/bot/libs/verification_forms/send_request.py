@@ -1,7 +1,6 @@
-from ..config import bot_config, Messages
+from libs.config import bot_config, Messages
 from telebot import types
-from bot.libs import logger
-
+from libs import logger
 
 def send_request_verification_form(id_user: int) -> None:
     """Формирование и отправка сообщения в чат для пользователя

@@ -8,8 +8,9 @@ from libs.rk.request_data.add_declarant import AddDeclarant
 from libs.rk.request_data.add_appeal import AddAppeal
 from libs.rk.request_data.add_MD_record import AddMDRecord
 
+from libs import logger
 from libs.rk.utils.status import Status
-from libs.rk.utils.logger import LoggingHandler
+#from libs.rk.utils.logger import LoggingHandler
 from libs.rk.utils.sender import Sender
 
 AnyInput = Union[
@@ -30,7 +31,7 @@ AnyType = Union[
 
 class RK_Pipeline:
     def __init__(self) -> None:
-        self.log = LoggingHandler(level=10, stdout=True).log
+        #logger = LoggingHandler(level=10, stdout=True).log
         self.request_types = [
             item.PREFIX for item in (
                 GetDeclarant,
@@ -54,31 +55,31 @@ class RK_Pipeline:
         required_fields = set(['ticket_id', 'request_type', 'request_data'])
         if len(required_fields.difference(form_data.keys())) > 0:
             msg = "Отсутсвуют обязательные поля."
-            self.log.error(msg)
+            logger.error(msg)
             return False, msg, None
         
         #
         # if not self.is_valid_uuid(form_data['ticket_id']):
         #     msg = "Плохое значение идентификатора запроса"
-        #     self.log.error(msg)
+        #     logger.error(msg)
         #     return -1, msg, None
         
         #
         if type(form_data['request_type']) is not str:
             msg = "Неверный тип поля 'request_type' в запросе."
-            self.log.error(msg)
+            logger.error(msg)
             return False, msg, None
 
         #
         if form_data['request_type'] not in self.request_types:
             msg = "Несуществующий типа запроса."
-            self.log.error(msg)
+            logger.error(msg)
             return False, msg, None
 
         #
         if type(form_data['request_data']) is not dict:
             msg = "Неверный тип поля 'request_data' в запросе."
-            self.log.error(msg)
+            logger.error(msg)
             return False, msg, None
 
         #
@@ -92,7 +93,7 @@ class RK_Pipeline:
         except ValidationError as e:
             # raise
             status_code, msg = -1, 'Ошибка в формате тела запроса'
-            self.log.error(e)
+            logger.error(e)
 
         return status_code, msg, request_data, cls
 
@@ -119,7 +120,7 @@ class RK_Pipeline:
     def __call__(self, body: dict) -> dict | None:
         valid_flag, msg, form_request = self.validate_request(body)
         if not valid_flag:
-            self.log.warning(f"Структура запроса не валидна: {msg}")
+            logger.warning(f"Структура запроса не валидна: {msg}")
             return None
 
         #
@@ -133,12 +134,12 @@ class RK_Pipeline:
         #
         status_code, msg, loaded_data, parent = self.load_request(form_request)
         if status_code < 0:
-            self.log.warning(f"Отправленная структура данных в запросе не валидна: {msg}")
+            logger.warning(f"Отправленная структура данных в запросе не валидна: {msg}")
             response['ret_status'] = Status.INPUT_ERROR.value
             response['msg'] = msg
         #
         else:
-            self.log.info('Запрос валиден.')
+            logger.info('Запрос валиден.')
         
             # Отправка запроса через API
             status_code, output_body, msg = self.sender.send(loaded_data, parent.PREFIX)
@@ -147,27 +148,30 @@ class RK_Pipeline:
                 # internal error
                 case Status.INTERNAL_ERROR:
                     # msg = 'Возникла внутренняя ошибка модуля РК'
-                    self.log.error(msg)
+                    logger.error(msg)
                 # ok
                 case Status.OK:
                     try:
-                        response['output'] = parent.Output(**output_body).model_dump()
+                        if output_body == '':
+                            response['output'] = ''
+                        else:
+                            response['output'] = parent.Output(**output_body).model_dump()
                     except ValidationError as e:
                         # msg = 'Ответ от Росквартала некорректен'
-                        self.log.error(msg)
-                        self.log.error(str(e))
+                        logger.error(msg)
+                        logger.error(str(e))
                 # data error
                 # case Status.VALIDATION_ERROR:
                 #     # msg = 'Переданные входные данные не прошли валидацию Росквартала'
-                #     self.log.error(msg)
+                #     logger.error(msg)
                 # # api-key error
                 # case Status.API_KEY_ERROR:
                 #     # msg = 'Произошла ошибка при использовании API-KEY для соединения с Роскварталом'
-                #     self.log.error(msg)
+                #     logger.error(msg)
                 # # api error
                 # case Status.HCS_ERROR:
                 #     # msg = 'Произошла ошибка на стороне Росквартала'
-                #     self.log.error(str(e))
+                #     logger.error(str(e))
 
             response['msg'] = msg
             response['ret_status'] = status_code.value

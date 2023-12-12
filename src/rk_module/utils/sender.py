@@ -1,9 +1,14 @@
 import requests
 import json
 
-from utils.logger import LoggingHandler
-from utils.status import Status
-from utils.config import settings
+
+from logger import LoggingHandler
+from status import Status
+from config import settings
+
+# from utils.logger import LoggingHandler
+# from utils.status import Status
+# from utils.config import settings
 
 # from logger import LoggingHandler
 # from status import Status
@@ -39,3 +44,6 @@ class Sender(LoggingHandler):
             self.log.error(str(e))
             
         return status_code, response, msg
+
+s = Sender()
+print(s.send(data={'PhoneNumber': '89006000606'}, prefix='getDeclarant'))

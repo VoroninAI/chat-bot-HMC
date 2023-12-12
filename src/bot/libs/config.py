@@ -6,9 +6,8 @@ from sqlalchemy.engine.url import URL
 
 from telebot import TeleBot
 from rabbitmq import RabbitMQ
-from .graph import Graph
-from .rk_stub import RK_Pipeline
-
+from libs.graph.graph import Graph
+from libs.rk_stub import RK_Pipeline
 
 class Buttons(enum.Enum):
     return_button = 'Назад'
@@ -56,9 +55,9 @@ class Messages(enum.Enum):
 
 class BotConfig():
     def __init__(self):
-        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1: t.me/test_1_house_bot
+        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1: t.me/test_1_house_bot
         # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2: t.me/test_jkx_v2_bot
-        self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3: t.me/test_jkx_v3_bot
+        # self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3: t.me/test_jkx_v3_bot
         self.verification_started = False
 
         self.rmq = RabbitMQ()
@@ -105,6 +104,7 @@ class BotConfig():
         )
         engine = create_engine(url)
         self.session = sessionmaker(bind=engine)
+        self.RK = RK_Pipeline()
 
 
 bot_config = BotConfig()

@@ -1,11 +1,9 @@
-from db.crud import *
-from ..config import bot_config
-from ..utils import utils
+from db.crud import tbl_homedata, tbl_chats, tbl_messages
+from libs.config import bot_config
+from libs.utils import utils
 from telebot import types
 import telebot
-from .choose_address import choose_address_verification_form
-from bot.libs import logger
-
+from libs.verification_forms.choose_address import choose_address_verification_form
 
 def delete_address_verification_form(call):
     """
@@ -37,7 +35,6 @@ def delete_address_verification_form(call):
     tree_in_row = 0
     _list = []
     keyboard = []
-    # print(addr_number)
     for i in range(addr_number):
         #добавляем в одну строку кнопки (максимум 2 в строке)
         if tree_in_row < 2:         

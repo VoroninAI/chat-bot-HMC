@@ -1,12 +1,34 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
+from typing import Any
+from sqlalchemy.orm import scoped_session
 from ..models.tblCounterdata import tblCounterdata
-
 
 class CRUD_tblCounterdata:
     def __init__(self, model):
         self.model = model
     
+    def exists2(self, session: Session, 
+               id_homedata: int, 
+               id_meter: int, 
+               counter_type,
+               type_description,
+               name,
+               location,
+               tariff_type) -> bool:
+
+        with session.begin() as db:
+            q = db.query(self.model.id_counterdata) \
+                  .filter_by(id_homedata = id_homedata,
+                             id_meter = id_meter,
+                             counter_type = counter_type,
+                             type_description = type_description,
+                             name = name,
+                             location = location,
+                             tariff_type = tariff_type) \
+                  .first()
+        return q is not None
+
     def exists(self, session: Session, 
                id_homedata: int, 
                id_meter: int, 
@@ -32,8 +54,33 @@ class CRUD_tblCounterdata:
                   .first()
         return q is not None
 
+    def add_by_dict(self, session: Session, id_homedata: int, data: dict) -> list[int]:
+        ids = []
+        # print(data)
+        for meter in data:
+            if meter['meterId'] is None or self.exists2(
+                session, id_homedata, meter['meterId'],
+                meter['type'], meter['typeDescription'],
+                meter['name'], meter['location'], meter['values'][0]['tariffType']):
+                continue 
+            
+            with session.begin() as db:
+                new_row = self.model(
+                    id_homedata=id_homedata,
+                    id_meter=meter['meterId'],
+                    counter_type=meter['type'],
+                    type_description=meter['typeDescription'],
+                    name=meter['name'],
+                    location=meter['location'],
+                    tariff_type=meter['values'][0]['tariffType'],
+                    current_value=meter['values'][0]['currentValue'],
+                    previos_value=meter['values'][0]['previousValue'],
+                )
+                db.add(new_row)
 
-    def get_counters(self, session: Session, id_homedata: int) -> list:
+        return ids
+
+    def get_counters_by_home_id(self, session: Session, id_homedata: int) -> list:
         with session.begin() as db:
             counters = db.query(tblCounterdata) \
                 .filter_by(id_homedata=id_homedata) \
@@ -54,6 +101,14 @@ class CRUD_tblCounterdata:
                 }
                 counter_list.append(counter_dict)
             return counter_list
+        
+    def get_counter_by_id(self, session: Session, id_counter: int) -> tuple:
+        with session.begin() as db:
+            counter = db.query(tblCounterdata)\
+                .filter_by(id_counterdata=id_counter)\
+                .first()
+            
+            return counter.id_counterdata
 
 
     def add(self, 

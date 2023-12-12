@@ -1,18 +1,81 @@
-from db.crud import *
-from ..config import bot_config, Messages
-from ..utils import utils
+import uuid
+from db.crud import tbl_counterdata, tbl_requests, tbl_users, tbl_homedata
+from libs.config import bot_config, Messages
+from libs.utils import utils
+from typing import Any
 from telebot import types
-from bot.libs import logger
+from libs import logger
 
+_err_msg = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
+            'Добавить счетчики может только управляющая компания.\n\n' + \
+            'Для передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n' + \
+            'Для начала нового диалога введите команду /start.'
+
+def get_right_address(db: list[dict[str, Any]], real: list[dict[str, Any]]):
+    # TODO:
+    comparer = lambda x, y: [ax[key] == ay[key] for ax in x for ay in y for key in set(ax.keys()).intersection(set(ay.keys()))]
+    comparements = comparer(db, real)
+    # try:
+        # i = db.
+    
+def get_houses_premises_meters(data: list) -> list:
+    output = []
+    for item in data:
+        if 'houseId' in item.keys()\
+            and 'premiseId' in item.keys()\
+            and 'meters' in item.keys()\
+            and len(item['meters']) != 0:
+            output.append([
+                item['houseId'],
+                item['premiseId'],
+                item['meters']]
+            )
+
+    return output
 
 def counters_verification_form(id_user, id_home):
     logger.debug(f'Выбор счетчиков пользователем {id_user} по адресу {id_home=}')
-    counters = tbl_counterdata.get_counters(bot_config.session, id_home)
+    # counters = tbl_counterdata.get_counters(bot_config.session, id_home)
+
+    phone_number = tbl_users.get_user_data(bot_config.session, id_user)['phone_number']
+
+    # формирование и отправка запроса в Росквартал на получение данных по счетчикам
+    data = {
+        'ticket_id': str(uuid.uuid4()),
+        'request_type': 'getDeclarant',
+        'request_data': {
+            'PhoneNumber': phone_number,
+        }
+    }
+
+    # Получаем новые данные от Росквартала
+    output = bot_config.RK(data)
+    
+    # Получаем [idPremise, idHouse, meters] из данных Росквартала
+    houses_premises_meters = get_houses_premises_meters(output['output']['addresses'])
+    
+    # Получаем текущие данные по пользователю
+    real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_homedata': id_home}) 
+    
+    # Сравниваем, понимаем какие показания счетчиков нужны действительно
+    new_meters = None
+    for house, premise, meters in houses_premises_meters:
+        if house == real_house and real_premise == premise:
+            new_meters = meters
+            break
+
+    if new_meters is None:
+        logger.error('Не найдены данные о счетчиках')
+
+    # print(new_meters)
+
+    # Обновляем данные счетчиков в БД
+    md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, data=new_meters)
+
+    counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
 
     if len(counters) < 1:
-        logger.debug(f'Отсутствуют счетчики у пользователя {id_user} по адресу {id_home=}')
-        message_text = Messages.null_counters.value
-        bot_config.bot.send_message(id_user, message_text)
+        bot_config.bot.send_message(id_user, _err_msg)
         return
 
     message_text = Messages.choose_counters.value
@@ -56,11 +119,8 @@ def counters_verification_answer(call):
     message_text = f'Выбран счетчик: {choosen_count}'
     bot_config.bot.send_message(id_chat, message_text)
 
-    counters = tbl_counterdata.get_counters(bot_config.session, request_fields['id_homedata'])
+    counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, request_fields['id_homedata'])
     counter = counters[int(choice)]
     tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
     utils.transition_into_node('Передача показаний', call.message.chat.id)
-
-    # from .check_request import check_request_verification_form
-    # check_request_verification_form(id_chat, id_chat)
