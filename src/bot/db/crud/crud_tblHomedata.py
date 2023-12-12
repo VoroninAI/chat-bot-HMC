@@ -58,7 +58,31 @@ class CRUD_tblHomedata:
 
             return q.is_active
 
+    def user_address_exists(self, 
+                        session: Session, 
+                        city: str,
+                        street: str, 
+                        building: str,
+                        apartment: str,
+                        entrance: str,
+                        floor: str,
+                        id_user: int) -> bool:
+        with session.begin() as db:
+            q = db.query(self.model.id_homedata) \
+                .filter_by(city      = city, 
+                            street    = street, 
+                            building  = building, 
+                            apartment = apartment,
+                            entrance  = entrance, 
+                            floor     = floor,
+                            id_user   = id_user) \
+                .first()
 
+        if q is None:
+            return False
+
+        return True
+    
     def add(self, 
             session: Session,
             tag: str,
@@ -70,8 +94,8 @@ class CRUD_tblHomedata:
             entrance: int = None,
             floor: int = None) -> None:
 
-        if self.address_exists(session, city, street, building, 
-                               apartment, entrance, floor):
+        if self.user_address_exists(session, city, street, building, 
+                               apartment, entrance, floor, id_user):
             return
 
         with session.begin() as db:

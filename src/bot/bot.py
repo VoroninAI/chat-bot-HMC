@@ -135,7 +135,7 @@ class Bot:
 
             if last_button_id is None:
                 last_button_id = bot_config.start_node_id
-
+        
             parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
             # Валидация текста
