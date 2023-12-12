@@ -82,4 +82,5 @@ def get_user_info(id_user, id_chat, phone_number = None):
     except Exception as e:
         logger.error(f'Ошибка при обработке ответа от RK модуля')
         logger.error(str(e))
+        send_error_message(id_chat, id_user)
         return False

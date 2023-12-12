@@ -35,7 +35,6 @@ def delete_address_verification_form(call):
     tree_in_row = 0
     _list = []
     keyboard = []
-    # print(addr_number)
     for i in range(addr_number):
         #добавляем в одну строку кнопки (максимум 2 в строке)
         if tree_in_row < 2:         

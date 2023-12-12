@@ -668,7 +668,6 @@ class Bot:
             get_phone_number(message)
             return
 
-
         logger.info(f'Заполнение информациио пользователе из БД в tbl_requests')
         tbl_requests.close_requests(bot_config.session, id_chat)
         user_data = tbl_users.get_user_data(bot_config.session, id_user)

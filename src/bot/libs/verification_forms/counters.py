@@ -100,7 +100,6 @@ def counters_verification_form(id_user, id_home):
     bot_config.bot.send_message(id_user, message_text, reply_markup=markup)
 
 
-
 def counters_verification_answer(call):
     print('counters_verification_answer')
     id_chat = call.message.chat.id
@@ -125,6 +124,3 @@ def counters_verification_answer(call):
     tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
     utils.transition_into_node('Передача показаний', call.message.chat.id)
-
-    # from .check_request import check_request_verification_form
-    # check_request_verification_form(id_chat, id_chat)

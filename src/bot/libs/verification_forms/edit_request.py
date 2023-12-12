@@ -65,27 +65,7 @@ def edit_request_field_verification_form(id_user: int, id_chat: int) -> None:
                 callback_names.append(field)
 
         keyboard = utils.make_markup_buttons(buttons, 'edit_field_', callback_names = callback_names)
-        
-        # for i, field in enumerate(request_fields):
-        #     if field in bot_config.fields_users_names.keys() and \
-        #         not request_fields[field] is None and \
-        #         field != 'subclass':
-                
-        #         if tree_in_row < 2:  
-                    
-        #             _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
-        #                                         callback_data = 'edit_field_' + field))
-        #             tree_in_row += 1
-        #         else: 
-        #             #создаем новую строку, чтобы потом добавлять в нее кнопки
-        #             tree_in_row = 0
-        #             keyboard.append(_list)
-        #             _list = []
-        #             _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
-        #                                         callback_data = 'edit_field_' + field))
-        #             tree_in_row += 1
-        #     if i == len(request_fields)-1:
-        #         keyboard.append(_list)
+
 
     reply_markup = types.InlineKeyboardMarkup(keyboard)
     bot_config.bot.send_message(id_user, Messages.edit_field.value, reply_markup = reply_markup) 

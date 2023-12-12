@@ -52,39 +52,6 @@ class Messages(enum.Enum):
     send_request = 'Вы уверены, что хотите отправить заявку?'
     edit_field = 'Выберите поле, которое хотите отредактировать:'
 
-# class Messages(enum.Enum):
-#     start_command = '/start'
-#     new_dialog = 'Для начала нового диалога введите команду ' + start_command
-#     dispetcher = 'Для отправки заявки или передачи показаний обратитесь в управляющую компанию по номеру: +7900...\n\n'
-#     error_information = 'Информация об ошибке отправлена в РосКвартал.\n'
-#     error = 'При получении информации от управляющей компаниии возникла ошибка.\n' + \
-#             error_information + dispetcher + new_dialog
-#     bot_error = 'При работе бота возникла ошибка.' + error_information + dispetcher
-#     request_sended = 'Заявка успешно отправлена в управляющую компанию!'
-#     request_number = 'Номер заявки: '
-#     RK_phone_error = 'Ошибка валидации. Номер телефона заполнен некорректно'
-#     class_verification = 'Вы хотите сообщить о проблеме класса: '
-#     choose_address = 'Выберите один из существующих адресов:\n\n'
-#     coosen_address = 'Выбран адрес '
-#     incorrect_address = 'Данный адрес не относится к тестовой управляющей компаннии.\n'
-#     another_address = 'Введите другой адрес.'
-#     declarant = 'Заявитель: '
-#     check_request = 'Проверьте, все ли поля заявления заполнены верно:\n\n'
-#     subclass = "Краткое описание проблемы: "
-#     check_request_question = 'Все поля заполнены верно?'
-#     incorrect_phone_number = 'Номер телефона заполнен не корректно. Введите номер телефона в формате +79009009090.'
-#     start = 'Здравствуйте, это ЖКХ бот!\n\nДля начала работы с ботом необходимо указать свой номер телефона и ФИО.\n' + \
-#             'Для этого нажмите на кнопку \"Передать номер телефона\"'
-#     waiting_phone_check = 'Идет поиск информации о пользователе по номеру телефона. Подождите, пожалуйста.'
-#     buttons_error = 'Пожалуйста, выберите один из предложенных вариантов.'
-#     choose_counters = 'Выберите один из существующих счетчиков:\n\n'
-#     null_counters = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
-#                     'Добавить счетчики может только управляющая компания.\n\n' + \
-#                     dispetcher + new_dialog
-#     send_request = 'Вы уверены, что хотите отправить заявку?'
-#     edit_field = 'Выберите поле, которое хотите отредактировать:'
-
-
 
 class BotConfig():
     def __init__(self):
@@ -107,15 +74,12 @@ class BotConfig():
                                           "configs/classifier.json",
                                           "configs/address.json"])
 
-        #with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/required_fields_by_class.json', encoding="utf-8") as f:
         with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
             self.required_fields = json.load(f)
 
-        #with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/node_by_fields.json', encoding="utf-8") as f:
         with open('configs/node_by_fields.json', encoding="utf-8") as f:
             self.node_by_field = json.load(f)
         
-        #with open('/home/chatbot/nsemenov/chatbot_nsemenov/src/bot/configs/fields_db_names.json', encoding="utf-8") as f:
         with open('configs/fields_db_names.json', encoding="utf-8") as f:
             fields_names = json.load(f)
             self.fields_system_names = fields_names['system_names']
