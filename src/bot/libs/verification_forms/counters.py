@@ -82,7 +82,7 @@ def counters_verification_form(id_user, id_home):
     buttons = []
 
     for index, counter in enumerate(counters):
-        counter_text = str(index) + ') '
+        counter_text = str(index+1) + ') '
         buttons.append(index + 1)
 
         for field in bot_config.counter_fields:
