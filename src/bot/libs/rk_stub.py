@@ -152,7 +152,10 @@ class RK_Pipeline:
                 # ok
                 case Status.OK:
                     try:
-                        response['output'] = parent.Output(**output_body).model_dump()
+                        if output_body == '':
+                            response['output'] = ''
+                        else:
+                            response['output'] = parent.Output(**output_body).model_dump()
                     except ValidationError as e:
                         # msg = 'Ответ от Росквартала некорректен'
                         logger.error(msg)

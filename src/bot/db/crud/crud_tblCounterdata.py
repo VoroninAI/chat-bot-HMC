@@ -8,6 +8,27 @@ class CRUD_tblCounterdata:
     def __init__(self, model):
         self.model = model
     
+    def exists2(self, session: Session, 
+               id_homedata: int, 
+               id_meter: int, 
+               counter_type,
+               type_description,
+               name,
+               location,
+               tariff_type) -> bool:
+
+        with session.begin() as db:
+            q = db.query(self.model.id_counterdata) \
+                  .filter_by(id_homedata = id_homedata,
+                             id_meter = id_meter,
+                             counter_type = counter_type,
+                             type_description = type_description,
+                             name = name,
+                             location = location,
+                             tariff_type = tariff_type) \
+                  .first()
+        return q is not None
+
     def exists(self, session: Session, 
                id_homedata: int, 
                id_meter: int, 
@@ -33,28 +54,31 @@ class CRUD_tblCounterdata:
                   .first()
         return q is not None
 
-    def add_by_dict(self, session: Session, id_homedata: int, data: dict) -> list[tuple[int, str]]:
-        map_id_values = []
-        print(data)
-        for meter in data['meters']:
-            new_row = self.model(
-                id_homedata=id_homedata,
-                id_meter=meter['meterId'],
-                counter_type=meter['type'],
-                type_description=meter['typeDescription'],
-                name=meter['name'],
-                location=meter['location']
-            )
+    def add_by_dict(self, session: Session, id_homedata: int, data: dict) -> list[int]:
+        ids = []
+        # print(data)
+        for meter in data:
+            if meter['meterId'] is None or self.exists2(
+                session, id_homedata, meter['meterId'],
+                meter['type'], meter['typeDescription'],
+                meter['name'], meter['location'], meter['values'][0]['tariffType']):
+                continue 
+            
+            with session.begin() as db:
+                new_row = self.model(
+                    id_homedata=id_homedata,
+                    id_meter=meter['meterId'],
+                    counter_type=meter['type'],
+                    type_description=meter['typeDescription'],
+                    name=meter['name'],
+                    location=meter['location'],
+                    tariff_type=meter['values'][0]['tariffType'],
+                    current_value=meter['values'][0]['currentValue'],
+                    previos_value=meter['values'][0]['previousValue'],
+                )
+                db.add(new_row)
 
-            session = scoped_session(session)
-            session.add(new_row)
-            session.commit()
-            session.flush()
-            session.refresh(new_row)
-            session.close()
-            map_id_values.append([new_row.id_counterdata, meter['values']])
-
-        return map_id_values
+        return ids
 
     def get_counters_by_home_id(self, session: Session, id_homedata: int) -> list:
         with session.begin() as db:

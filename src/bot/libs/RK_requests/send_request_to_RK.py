@@ -197,7 +197,7 @@ def form_request(id_user, request):
     utils.send_message(id_user, text, [])
 
     request_body, request_type = None, None
-    print(request)
+    # print(request)
 
     match request['_class']:
         case 'Передача показаний':
@@ -215,14 +215,14 @@ def form_request(id_user, request):
         'request_type': request_type,
         'request_data': request_body
     }
-    print(rk_request)
+    # print(rk_request)
 
-    for key, value in request_body['request_data'].items():
-        if value is None:
-            # TODO: возвращать на заполнение поля
-            ...#utils.transition_into_node()
+    # for key, value in request_body['request_data'].items():
+    #     if value is None:
+    #         # TODO: возвращать на заполнение поля
+    #         ...#utils.transition_into_node()
     
-    return request_body
+    return rk_request
 
 @error_wrapper(message=f'Ошибка при отправке заявки в РК модуля')
 def send_request(rk_request):
@@ -255,6 +255,8 @@ def send_request_to_RK_module(id_user, id_chat):
     
     logger.info('Обновлены данные пользователя')
 
+    # TODO: получить передаваемые значения
+
     # формирование тела запроса к РК
     if not (request := form_request(id_user, data)):
         send_error_message(id_chat, id_user)
@@ -270,8 +272,11 @@ def send_request_to_RK_module(id_user, id_chat):
     logger.info('Получен ответ от РК модуля')
     
     # обработка ответа от РК
-    if not postprocess_request(id_chat, id_user, response):
-        send_error_message(id_chat, id_user)
-        return
+    if data['_class'] != 'Передача показаний':
+        if not postprocess_request(id_chat, id_user, response):
+            send_error_message(id_chat, id_user)
+            return
+    else:
+       bot_config.bot.send_message(id_user, 'Данные по значениям прибора учета успешно переданы в управляющую компанию')
 
     logger.info('Успешно обработан ответ от РК модуля')

@@ -162,7 +162,7 @@ class CRUD_tblHomedata:
                         id_user=id_user, **homeinfo
                     ).first()
             
-            return info.id_house, info.id_premise, info.is_residental            
+            return info.id_house, info.id_premise, info.is_residential            
 
     def get_addresses(self, session: Session, street: str, building: str, apartment: str, city: str = None) -> list:
         with session.begin() as db:

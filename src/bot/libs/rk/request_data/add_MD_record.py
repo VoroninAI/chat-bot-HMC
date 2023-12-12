@@ -13,7 +13,22 @@ class AddMDRecord:
         PremiseId: int
         IsResidential: bool = True
         DeclarantId: int
-        MetersData: MetersInfo
+        MetersData: list[MetersInfo]
 
     class Output(BaseModel):
         ...
+
+# a = {
+#     'HouseId': 12075,
+#     'PremiseId': 154407,
+#     'IsResidental': True,
+#     'DeclarantId': 1657957,
+#     'MetersData': 
+#         [{'meterId': 229557, 
+#          'type': 1901, 
+#          'typeDescription': 'Холодное водоснабжение', 
+#          'name': 'декаст осву-15 39331178', 
+#          'location': None, 
+#          'values': [{'tariffType': 1, 'previousValue': 66.0, 'currentValue': 70}]}]
+# }
+# print(AddMDRecord.Input(**a).model_dump())

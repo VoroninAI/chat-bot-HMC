@@ -1,5 +1,5 @@
 import uuid
-from db.crud import tbl_counterdata, tbl_messages, tbl_requests, tbl_users, tbl_homedata
+from db.crud import tbl_counterdata, tbl_requests, tbl_users, tbl_homedata
 from libs.config import bot_config, Messages
 from libs.utils import utils
 from typing import Any
@@ -18,12 +18,25 @@ def get_right_address(db: list[dict[str, Any]], real: list[dict[str, Any]]):
     # try:
         # i = db.
     
+def get_houses_premises_meters(data: list) -> list:
+    output = []
+    for item in data:
+        if 'houseId' in item.keys()\
+            and 'premiseId' in item.keys()\
+            and 'meters' in item.keys()\
+            and len(item['meters']) != 0:
+            output.append([
+                item['houseId'],
+                item['premiseId'],
+                item['meters']]
+            )
+
+    return output
 
 def counters_verification_form(id_user, id_home):
     logger.debug(f'Выбор счетчиков пользователем {id_user} по адресу {id_home=}')
     # counters = tbl_counterdata.get_counters(bot_config.session, id_home)
 
-    counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
     phone_number = tbl_users.get_user_data(bot_config.session, id_user)['phone_number']
 
     # формирование и отправка запроса в Росквартал на получение данных по счетчикам
@@ -35,19 +48,30 @@ def counters_verification_form(id_user, id_home):
         }
     }
 
-    # TODO:
-
+    # Получаем новые данные от Росквартала
     output = bot_config.RK(data)
-    real_addresses = output['output']['addresses']
-    db_addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
-
-    right_address = get_right_address()
-
-    # TODO: обновление данных счетчиков
-    md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, output['output'])
-    print(md_ids)
     
-    # TODO: обновление показаний каждого счетчика
+    # Получаем [idPremise, idHouse, meters] из данных Росквартала
+    houses_premises_meters = get_houses_premises_meters(output['output']['addresses'])
+    
+    # Получаем текущие данные по пользователю
+    real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_homedata': id_home}) 
+    
+    # Сравниваем, понимаем какие показания счетчиков нужны действительно
+    new_meters = None
+    for house, premise, meters in houses_premises_meters:
+        if house == real_house and real_premise == premise:
+            new_meters = meters
+            break
+
+    if new_meters is None:
+        logger.error('Не найдены данные о счетчиках')
+
+    # print(new_meters)
+
+    # Обновляем данные счетчиков в БД
+    md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, data=new_meters)
+
     counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
 
     if len(counters) < 1:
@@ -96,7 +120,7 @@ def counters_verification_answer(call):
     message_text = f'Выбран счетчик: {choosen_count}'
     bot_config.bot.send_message(id_chat, message_text)
 
-    counters = tbl_counterdata.get_counters(bot_config.session, request_fields['id_homedata'])
+    counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, request_fields['id_homedata'])
     counter = counters[int(choice)]
     tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
