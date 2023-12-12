@@ -152,13 +152,19 @@ class Bot:
                     message.from_user.id)
                 return
 
-            if not parent_node.db_field_name is None:
-                tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
-                                    parent_node.db_field_name, message.text)
+            # if not parent_node.db_field_name is None:
+            #     tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
+            #                         parent_node.db_field_name, message.text)
 
             # Ввод текстового ответа
             # если сообщение - ответ на вопрос из сценария
             if node is None and parent_node is not None:
+                child_node = bot_config.graph.get_child_node(parent_node.id)
+
+                if parent_node.db_field_name is not None:
+                    tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
+                                        parent_node.db_field_name, message.text)
+
                 status = tbl_chats.get_status(bot_config.session, 
                                               message.chat.id)
 
@@ -188,12 +194,15 @@ class Bot:
                 else:
                     if parent_node.input_type == 'TEXT':
                         tbl_requests.text_append(bot_config.session, id_chat, message.text)
-                    node = bot_config.graph.get_child_node(parent_node.id)
-                    self.button_handler(node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
+                    self.button_handler(child_node, cur_cnt_buttons_on_kb, id_user, message.text, message.id, message_time, id_chat, message)
                     return
 
             if node.db_field_name == 'subclass':
                 tbl_requests.set_subclass(bot_config.session, id_chat, node.rk_name)
+            
+            elif not node.db_field_name is None:
+                    tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
+                                        node.db_field_name, message.text)
 
             if node.class_name == 'город':
                 choose_address_verification_form(id_user, message, node)

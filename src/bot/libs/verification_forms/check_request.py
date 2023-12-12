@@ -4,7 +4,6 @@ from db.crud import tbl_requests, tbl_messages
 from telebot import types
 from libs import logger
 from libs.verification_forms.send_request import send_request_verification_form
-#from ..send_request import send_request_to_RK_module
 from libs.RK_requests.add_declarant import add_declarant
 from libs.RK_requests.procces_response import send_error_message
 from libs.RK_requests.send_request_to_RK import send_request_to_RK_module

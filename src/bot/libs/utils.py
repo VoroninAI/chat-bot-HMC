@@ -238,7 +238,6 @@ class Utils:
 
     def is_field_in_db(self, id_chat, field):
         ner_dict = tbl_requests.get_fields(bot_config.session, id_chat)
-
         if ner_dict is None or \
             field not in ner_dict.keys() or \
             ner_dict[field] is None or \

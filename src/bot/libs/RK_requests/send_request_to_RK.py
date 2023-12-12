@@ -74,7 +74,7 @@ def old(id_user, id_chat):
 
     for key in home_fields:
         if key in request.keys():
-            tbl_homedata.update_field(bot_config.session, id_user, key, request[key])
+            tbl_homedata.update_field(bot_config.session, request['id_homedata'], id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
@@ -258,8 +258,12 @@ def send_request_to_RK_module(id_user, id_chat):
     # TODO: получить передаваемые значения
 
     # формирование тела запроса к РК
-    if not (request := form_request(id_user, data)):
-        send_error_message(id_chat, id_user)
+    if data['_class'] == 'Передача показаний':
+        if not (request := form_request(id_user, data)):
+            send_error_message(id_chat, id_user)
+            return
+    else:
+        old(id_user, id_chat)
         return
     
     logger.info('Сформировано тело запроса к пользователю')
