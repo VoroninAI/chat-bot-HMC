@@ -4,9 +4,10 @@ import transformers
 from torch import nn
 from typing import Any, Union
 from transformers import BertModel
-from config import settings
 
-BERT_PATH = 'models/bert_model_v1_03052023_8(f1_weighted)'
+BERT_PATH = 'models/classifier/bert_model_v1_03052023_8(f1_weighted)'
+REGEXP_PATH = 'models/classifier/regex_model.txt'
+TOKENIZER_PATH = 'models/bert_tokenizer_v1_03052023/'
 
 class BertClassifier(nn.Module):
     
@@ -30,12 +31,21 @@ class BertClassifier(nn.Module):
 
         return final_layer
 
+# дублирование класса для загрузки моделей (костыль)
+import __main__
+setattr(__main__, "BertClassifier", BertClassifier)
+
 class Classificator:
-    def __init__(self) -> None:
-        self.load_ai_model(BERT_PATH)
-        self.load_regex_model()
-        self.load_tokenizer()
+    def __init__(self, bert_path=BERT_PATH, regexp_path=REGEXP_PATH, 
+    tokenizer_path=TOKENIZER_PATH, prefere_device='cpu') -> None:
+        use_cuda = torch.cuda.is_available()
+        self.device = torch.device("cuda:0" if use_cuda and (prefere_device == 'cuda') else "cpu")
+
+        self.load_ai_model(bert_path)
+        self.load_regex_model(regexp_path)
+        self.load_tokenizer(tokenizer_path)
         self.counter = r'\b(ГВ|ХВ|ХВС|ГВС|показан(ия|и(ям|ями|е|ю|й|ях|ю))|переда(ча|ть|ю(щ(ая|его|ему|ими|их|им|ую|ей)|ем(ых|ой|ыми|ую|ем|им))))\b'
+    
     # def load_ai_model(self, path) -> None:
     #     """Загрузка ИИ-модели классификации на GPU.
 
@@ -55,7 +65,7 @@ class Classificator:
     #     except RuntimeError as e:
     #         raise RuntimeError(f"Ошибка при загрузке модели на GPU: {e}")
 
-    def load_ai_model(self, path) -> None:
+    def load_ai_model(self, model_path) -> None:
         """Загрузка ИИ-модели классификации на GPU или CPU.
 
         Raises:
@@ -65,20 +75,20 @@ class Classificator:
         """
         try:
             # попытка загрузить модель на GPU
-            use_cuda = torch.cuda.is_available()
-            device = torch.device("cuda:0" if use_cuda else "cpu")
-            self.ai_model = torch.load(path, map_location=device)
+            #use_cuda = torch.cuda.is_available()
+            #device = torch.device("cuda:0" if use_cuda else "cpu")
+            self.ai_model = torch.load(model_path, map_location=self.device)
             self.ai_model.eval()
         except (OSError, RuntimeError) as e:
             print(f"Ошибка при загрузке модели на GPU: {e}")
             try:
                 # попытка загрузить модель на CPU
-                self.ai_model = torch.load(path, map_location='cpu')
+                self.ai_model = torch.load(model_path, map_location='cpu')
                 self.ai_model.eval()
             except (OSError, RuntimeError) as e:
                 raise RuntimeError(f"Ошибка при загрузке модели: {e}")
             
-    def load_regex_model(self) -> None:
+    def load_regex_model(self, regexp_path) -> None:
         """Загрузка rule-based модели классификации.
 
         Raises:
@@ -86,13 +96,13 @@ class Classificator:
         """
         try:
             # загрузка файло регулярок
-            with open('models/regex_model.txt', 'r') as f:
+            with open(regexp_path, 'r') as f:
                 self.regex_model = [re.compile(line.strip()) for line in f.readlines()]
             
         except OSError as e:
             raise OSError(f"Ошибка при загрузке файлов модели: {e}")
 
-    def load_tokenizer(self) -> None:
+    def load_tokenizer(self, tokenizer_path) -> None:
         """Загрузка сохраненного токенизатора.
 
         Raises:
@@ -100,7 +110,7 @@ class Classificator:
         """
         try:
             # загрузка сохраненного токенизатора
-            self.tokenizer = transformers.AutoTokenizer.from_pretrained('models/bert_tokenizer_v1_03052023/')
+            self.tokenizer = transformers.AutoTokenizer.from_pretrained(tokenizer_path)
         except OSError as e:
             raise OSError(f"Ошибка при загрузке файлов токенизатора: {e}")
 
@@ -139,7 +149,7 @@ class Classificator:
             truncation=True,
             return_tensors='pt'
         )
-        return inputs['input_ids'].to('cuda')
+        return inputs['input_ids'].to(self.device)
 
     def predict(self, input: Union[str, int, float]) -> int:
         """Классификация входной последовательности (соотнесение к классу).
@@ -164,15 +174,15 @@ class Classificator:
             if regex.match(input):
                 return idx+8
             
-        use_cuda = torch.cuda.is_available()
-        device = torch.device("cuda" if use_cuda else "cpu")
+        #use_cuda = torch.cuda.is_available()
+        #device = torch.device("cuda" if use_cuda else "cpu")
 
         input_ids = torch.tensor([self.tokenizer.encode(input, add_special_tokens=True)])
         attention_mask = torch.ones_like(input_ids)
 
         with torch.no_grad():
-            mask = attention_mask.to(device)
-            input_id = input_ids.squeeze(1).to(device)
+            mask = attention_mask.to(self.device)
+            input_id = input_ids.squeeze(1).to(self.device)
 
             output = self.ai_model(input_id, mask)
 

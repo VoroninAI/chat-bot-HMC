@@ -30,9 +30,9 @@ class Entities:
         'last_name': '',
         'middle_name': '',
         'keywords': '',
-        'hot_water': '',
-        'cold_water': '',
-        'electricity': ''
+        'counter_1': '',
+        # 'cold_water': '',
+        # 'electricity': ''
     }
 
     correspondance: dict = {
@@ -97,12 +97,12 @@ class Entities:
         self.data['phone_number'] = number['B-TEL']
 
     def add_regex_c_readings(self, c_readings: dict) -> None:
-        if 'Горячая' in c_readings:
-            self.data['hot_water'] = c_readings['Горячая']
-        if 'Холодная' in c_readings:
-            self.data['electricity'] = c_readings['Холодная']
-        if 'Электро' in c_readings:
-            self.data['cold_water'] = c_readings['Электро']
+        if 'counter_1' in c_readings:
+            self.data['counter_1'] = c_readings['counter_1']
+        # if 'Холодная' in c_readings:
+        #     self.data['electricity'] = c_readings['Холодная']
+        # if 'Электро' in c_readings:
+        #     self.data['cold_water'] = c_readings['Электро']
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 MODEL_PATH = os.path.join(current_dir, 'models', 'ner', 'model.tar')
@@ -116,14 +116,12 @@ class Validator:
         # self.counter_reading_regex_lite = re.compile(r'(\d{2,7}).*свет[ау]?|\bсвет[ау]?\b.*?(\d{2,7})', re.IGNORECASE)
         # self.counter_reading_regex_water_cold = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
         # self.if_counter = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
-        self.regex_counter_patterns = {
-            r"\b(?:гор(?:ячей|ячую|ячая|ячую|\.|)\s+вод(?:а|у|ы|\.|)|ГВС|ГВ|г\.\s?в\.|г\.\s?в\.\s?c\.)\s*[:-]{,1}\s*(\d{1,4}[\.,]?\d{,4})\b|"+\
-            r"(\d{1,4}[\.,]?\d{,4})\s*[:-]{,1}\s*(?:гор(?:ячей|ячую|ячая|ячую|\.|)\s+вод(?:а|у|ы|\.|)|ГВС|ГВ|г\.\s?в\.|г\.\s?в\.\s?с\.)": "Горячая",
-            r"\b(?:хол(?:одной|одную|одная|одную|\.|од|)\s+вод(?:а|у|ы|\.|)|ХВС|ХВ|х\.\s?в\.|х\.\s?в\.\s?c\.)\s*[:-]{,1}\s*(\d{1,4}[\.,]?\d{,4})\b|"+\
-            r"\b(\d{1,4}[\.,]?\d{,4})\b\s*[:-]{,1}\s*\b(?:хол(?:одной|одную|одная|одную|\.|од|)\s+вод(?:а|у|ы|\.|)|ХВС|ХВ|х\.\s?в\.|х\.\s?в\.\s?c\.)\b": "Холодная",
-            r"\b(?:холодн(?:ой|ую|ая|ую)\s+вод(?:а|у|ы)|ХВС|ХВ)\b\s*[:-]{,1}\s*([\d\.,]{1,8})\b|\b([\d\.,]{1,8})\b\s*[:-]{,1}\s*\b(?:холодн(?:ой|ую|ая|ую)\s+вод(?:а|у|ы)|ХВС|ХВ)\b": "Холодная",
-            r"\b(?:свет(?:а|у|е|)|электроэнерги[яиюй]|электричество|эл\s?-\s?во|эл\s?-\s?гия)\b\s*[:-]{,1}\s*(\d{1,6}[\.,]?\d{,3})\b|\b(\d{1,6}[\.,]?\d{,3})\b\s*[:-]{,1}\s*\b(?:свет(?:а|у|е|)|электроэнерги[яиюй]|электричество|эл\s?-\s?во|эл\s?-\s?гия)": "Электро"
-        }
+        self.regex_counter_pattern = r"\b(?:гор(?:ячей|ячую|ячая|ячую|\.|)\s+вод(?:а|у|ы|\.|)|ГВС|ГВ|г\.\s?в\.|г\.\s?в\.\s?c\.)\s*[:-]{,1}\s*(\d{1,4}[\.,]?\d{,4})\b|"+\
+                                    r"(\d{1,4}[\.,]?\d{,4})\s*[:-]{,1}\s*(?:гор(?:ячей|ячую|ячая|ячую|\.|)\s+вод(?:а|у|ы|\.|)|ГВС|ГВ|г\.\s?в\.|г\.\s?в\.\s?с\.)|" +\
+                                    r"\b(?:хол(?:одной|одную|одная|одную|\.|од|)\s+вод(?:а|у|ы|\.|)|ХВС|ХВ|х\.\s?в\.|х\.\s?в\.\s?c\.)\s*[:-]{,1}\s*(\d{1,4}[\.,]?\d{,4})\b|"+\
+                                    r"\b(\d{1,4}[\.,]?\d{,4})\b\s*[:-]{,1}\s*\b(?:хол(?:одной|одную|одная|одную|\.|од|)\s+вод(?:а|у|ы|\.|)|ХВС|ХВ|х\.\s?в\.|х\.\s?в\.\s?c\.)\b|"+\
+                                    r"\b(?:холодн(?:ой|ую|ая|ую)\s+вод(?:а|у|ы)|ХВС|ХВ)\b\s*[:-]{,1}\s*([\d\.,]{1,8})\b|\b([\d\.,]{1,8})\b\s*[:-]{,1}\s*\b(?:холодн(?:ой|ую|ая|ую)\s+вод(?:а|у|ы)|ХВС|ХВ)\b|"+\
+                                    r"\b(?:свет(?:а|у|е|)|электроэнерги[яиюй]|электричество|эл\s?-\s?во|эл\s?-\s?гия)\b\s*[:-]{,1}\s*(\d{1,6}[\.,]?\d{,3})\b|\b(\d{1,6}[\.,]?\d{,3})\b\s*[:-]{,1}\s*\b(?:свет(?:а|у|е|)|электроэнерги[яиюй]|электричество|эл\s?-\s?во|эл\s?-\s?гия)"
         #self.current_dir = os.path.dirname(os.path.abspath(__file__))
         #self.dict_path = os.path.join(ner_path, 'tag.dict')
         #self.model_path = os.path.join(ner_path,'model.tar')
@@ -150,9 +148,9 @@ class Validator:
             'last_name': '',
             'middle_name': '',
             'keywords': '',
-            'hot_water': '',
-            'cold_water': '',
-            'electricity': ''
+            'counter_1': '',
+            # 'cold_water': '',
+            # 'electricity': ''
         }
 
         # extract and save entities with ner model
@@ -265,12 +263,12 @@ class Validator:
         Возвращает набор цифр - показания
         """
         readings = {}
-        for regex_pattern, name in self.regex_counter_patterns.items():
-            match = re.search(regex_pattern, text, flags=re.IGNORECASE)
-            if match:
-                readings[name] = match.group()
 
-        entities = {"Горячая":None, "Холодная":None, "Электро":None}
+        match = re.search(self.regex_counter_pattern, text, flags=re.IGNORECASE)
+        if match:
+            readings['counter_1'] = match.group()
+
+        entities = {"counter_1":None}
         if readings:
             for name, value in readings.items():
                 match = re.search(r'\d+(?:[.,]\d+)?', value)
