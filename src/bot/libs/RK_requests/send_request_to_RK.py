@@ -112,12 +112,10 @@ def old(id_user, id_chat):
     address_fields = ['id_house', 'id_premise', 'is_residential']
     address_fields.extend(bot_config.address_fields)
     address = {'is_active': True}
-    print(address_fields)
     for key in address_fields:
         if key in request.keys() and not request[key] is None:
             address[key] = request[key]
-    print('-------------------------------вызываем update-------------------------------')
-    print(address)
+
     tbl_homedata.add_dict(bot_config.session, id_user, address)
 
     request_number = str(data['appealNumber'])
@@ -146,13 +144,11 @@ def error_wrapper(message):
 def update_data(id_user, id_chat):
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
-    print(request)
     user_fields = bot_config.name_fields
     user_fields.append('phone_number')
 
     id_homedata = None
     full, address = get_address_by_chat_id(id_chat)
-    print(full, address)
     user_addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
     if len(user_addresses) > 0:
         logger.info('Поиск id_homedata в БД')
@@ -169,13 +165,13 @@ def update_data(id_user, id_chat):
 
     for key in user_fields:
         if key in request.keys():
-            
             tbl_users.update_field(bot_config.session, id_user, key, request[key])
     
-    for key in bot_config.address_fields:
-        if key in request.keys():
-            print('что?', key)
-            tbl_homedata.update_field(bot_config.session, id_homedata, id_user, key, request[key])
+    # for key in bot_config.address_fields:
+    #     if key in request.keys():
+    #         print(f'UPDATE {id_homedata=} {key=} {request[key]=}')
+    #         print(f'{id_homedata=}')
+    #         tbl_homedata.update_field(bot_config.session, id_homedata, id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
