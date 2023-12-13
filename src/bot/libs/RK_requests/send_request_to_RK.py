@@ -180,7 +180,6 @@ def update_data(id_user, id_chat):
     
     for key in bot_config.address_fields:
         if key in request.keys():
-            print('что?', key)
             tbl_homedata.update_field(bot_config.session, id_homedata, id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь

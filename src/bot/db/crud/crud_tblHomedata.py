@@ -276,6 +276,7 @@ class CRUD_tblHomedata:
                 db.add(new_row)
         print(id_user, id_homedata)
         with session.begin() as db:
+                print(db.query(self.model).filter(id_user == id_user, id_homedata == id_homedata))
                 db.query(self.model) \
                 .filter(id_user == id_user,
                         id_homedata == id_homedata) \
