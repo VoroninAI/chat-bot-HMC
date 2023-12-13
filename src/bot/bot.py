@@ -726,6 +726,13 @@ class Bot:
 
         tbl_requests.set_fields(bot_config.session, message.chat.id, 
                                 message.from_user.id, 'phone_number', message.contact.phone_number)
+        
+        tbl_users.update_field(
+            bot_config.session, 
+            message.from_user.id, 
+            'phone_number', 
+            message.contact.phone_number
+        )
 
         is_user_info_received = get_user_info(message.from_user.id, 
                                             message.chat.id, message.contact.phone_number)

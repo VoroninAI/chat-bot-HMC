@@ -27,7 +27,7 @@ class CRUD_tblCounterdata:
                              location = location,
                              tariff_type = tariff_type) \
                   .first()
-        return q is not None
+            return q is not None
 
     def exists(self, session: Session, 
                id_homedata: int, 
@@ -56,9 +56,8 @@ class CRUD_tblCounterdata:
 
     def add_by_dict(self, session: Session, id_homedata: int, data: dict) -> list[int]:
         ids = []
-        # print(data)
         for meter in data:
-            if meter['meterId'] is None or self.exists2(
+            if self.exists2(
                 session, id_homedata, meter['meterId'],
                 meter['type'], meter['typeDescription'],
                 meter['name'], meter['location'], meter['values'][0]['tariffType']):

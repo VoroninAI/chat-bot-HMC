@@ -101,7 +101,7 @@ def counters_verification_form(id_user, id_home):
         logger.error('Не найдены данные о счетчиках')
 
     # Обновляем данные счетчиков в БД
-    md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, data=new_meters)
+    tbl_counterdata.add_by_dict(bot_config.session, id_home, data=new_meters)
 
     counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, id_home)
 
