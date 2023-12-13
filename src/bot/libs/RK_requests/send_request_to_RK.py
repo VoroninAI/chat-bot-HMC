@@ -64,7 +64,6 @@ def find_id_homedata(
 def old(id_user, id_chat):
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
-    print(f'{request=}\n')
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
@@ -74,11 +73,6 @@ def old(id_user, id_chat):
 
     # Удаление пробелов в начале и конце строки
     subclass_name_for_appeal = subclass_name_for_appeal.strip()
-
-    if request['_class'] == 5:
-        request_type = 'addMeteringDevicesRecord'
-        bot_config.bot.send_message('Заглушка. Отправка показаний', id_user)
-        return
 
     rk_request = {
         'ticket_id': 'def',
@@ -118,12 +112,10 @@ def old(id_user, id_chat):
     address_fields = ['id_house', 'id_premise', 'is_residential']
     address_fields.extend(bot_config.address_fields)
     address = {'is_active': True}
-    print(address_fields)
     for key in address_fields:
         if key in request.keys() and not request[key] is None:
             address[key] = request[key]
-    print('-------------------------------вызываем update-------------------------------')
-    print(address)
+
     tbl_homedata.add_dict(bot_config.session, id_user, address)
 
     request_number = str(data['appealNumber'])
@@ -152,13 +144,11 @@ def error_wrapper(message):
 def update_data(id_user, id_chat):
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
-    print(request)
     user_fields = bot_config.name_fields
     user_fields.append('phone_number')
 
     id_homedata = None
     full, address = get_address_by_chat_id(id_chat)
-    print(full, address)
     user_addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
     if len(user_addresses) > 0:
         logger.info('Поиск id_homedata в БД')
@@ -175,12 +165,13 @@ def update_data(id_user, id_chat):
 
     for key in user_fields:
         if key in request.keys():
-            
             tbl_users.update_field(bot_config.session, id_user, key, request[key])
     
-    for key in bot_config.address_fields:
-        if key in request.keys():
-            tbl_homedata.update_field(bot_config.session, id_homedata, id_user, key, request[key])
+    # for key in bot_config.address_fields:
+    #     if key in request.keys():
+    #         print(f'UPDATE {id_homedata=} {key=} {request[key]=}')
+    #         print(f'{id_homedata=}')
+    #         tbl_homedata.update_field(bot_config.session, id_homedata, id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
@@ -189,11 +180,7 @@ def update_data(id_user, id_chat):
 
 @error_wrapper(message=f'Ошибка при сборке заявки для RK модуля')
 def form_request(id_user, request):
-    text = 'Отправка заявки в RK модуль'
-    utils.send_message(id_user, text, [])
-
     request_body, request_type = None, None
-    # print(request)
 
     match request['_class']:
         case 'Передача показаний':
@@ -211,13 +198,6 @@ def form_request(id_user, request):
         'request_type': request_type,
         'request_data': request_body
     }
-    # print(rk_request)
-
-    # for key, value in request_body['request_data'].items():
-    #     if value is None:
-    #         # TODO: возвращать на заполнение поля
-    #         ...#utils.transition_into_node()
-    
     return rk_request
 
 @error_wrapper(message=f'Ошибка при отправке заявки в РК модуля')
@@ -277,6 +257,6 @@ def send_request_to_RK_module(id_user, id_chat):
             send_error_message(id_chat, id_user)
             return
     else:
-       bot_config.bot.send_message(id_user, 'Данные по значениям прибора учета успешно переданы в управляющую компанию')
+       bot_config.bot.send_message(id_user, Messages.send_count.value)
 
     logger.info('Успешно обработан ответ от РК модуля')

@@ -274,7 +274,7 @@ class CRUD_tblHomedata:
             with session.begin() as db:
                 new_row = self.model(id_user=id_user, is_active=True)
                 db.add(new_row)
-        print(id_user, id_homedata)
+
         with session.begin() as db:
                 print(db.query(self.model).filter(id_user == id_user, id_homedata == id_homedata))
                 db.query(self.model) \
