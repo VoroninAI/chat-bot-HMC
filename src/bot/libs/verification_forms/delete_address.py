@@ -75,6 +75,7 @@ def delete_address_verification_answer(call):
     """
     id_chat = call.message.chat.id
     list_of_address_for_user = tbl_homedata.get_addresses_for_user(bot_config.session, id_chat)
+    bot_config.bot.edit_message_reply_markup(chat_id=id_chat, message_id=call.message.id, reply_markup=None)
 
     if call.data.startswith('do_del_'):
         choice = call.data.split('_')[2]

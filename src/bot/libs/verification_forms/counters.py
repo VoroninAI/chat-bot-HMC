@@ -104,6 +104,7 @@ def counters_verification_answer(call):
     print('counters_verification_answer')
     id_chat = call.message.chat.id
     request_fields = tbl_requests.get_fields(bot_config.session,id_chat)
+    bot_config.bot.edit_message_reply_markup(chat_id=id_chat, message_id=call.message.id, reply_markup=None)
 
     # if not call.data.startswith('counters_'):
     #     # TODO: сообщение об ошибке, возврат к предыдущему вопросу

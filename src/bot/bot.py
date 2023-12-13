@@ -475,6 +475,7 @@ class Bot:
         id_chat = call.from_user.id
         call.message.from_user.id = id_chat
         call.message.chat.id = id_chat
+        bot_config.bot.edit_message_reply_markup(chat_id=id_chat, message_id=call.message.id, reply_markup=None)
 
         if call.data == 'class_yes':
             # получаем из БД класс для подтверждения
@@ -534,7 +535,7 @@ class Bot:
             else:
                 self.message_handeler(call)
             return
-        
+        bot_config.bot.edit_message_reply_markup(chat_id=call.from_user.id, message_id=call.message.id, reply_markup=None)
         # tbl_chats.set_status(bot_config.session, 
         #                 call.message.chat.id, 
         #                 'SMART_REQUEST')
