@@ -114,16 +114,19 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
 
     for field in bot_config.name_fields:
         if field in request_fields:
+            if field == 'phone_number':
+                continue
             request_text += request_fields[field].capitalize() + ' '
 
     request_text += '.\n\nАдрес: '
-
+    
     for db_name, prefix in bot_config.prefix.items():
         if db_name in request_fields.keys() and not request_fields[db_name] is None:
             request_text += prefix + request_fields[db_name] + ', '
 
     request_text += '.\n\n'
-
+   
+ 
     if 'phone_number' in request_fields:
         request_text += bot_config.fields_users_names['phone_number'] + ": " + \
                         request_fields['phone_number'] + ".\n\n"
