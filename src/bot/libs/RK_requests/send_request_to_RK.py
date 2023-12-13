@@ -64,17 +64,6 @@ def find_id_homedata(
 def old(id_user, id_chat):
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
-    user_fields = ['first_name', 'last_name', 'middle_name', 'phone_number']
-
-    for key in user_fields:
-        if key in request.keys():
-            tbl_users.update_field(bot_config.session, id_user, key, request[key])
-    
-    home_fields = ['city', 'street', 'building', 'apartment', 'entrance', 'floor']
-
-    for key in home_fields:
-        if key in request.keys():
-            tbl_homedata.update_field(bot_config.session, request['id_homedata'], id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
@@ -109,6 +98,7 @@ def old(id_user, id_chat):
     response = bot_config.rk(rk_request)
 
     if not is_response_correct(response, id_user, id_chat):
+        send_error_message(id_chat, id_user)
         return
 
     data = response['output']

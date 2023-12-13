@@ -156,6 +156,8 @@ class Bot:
             #     tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
             #                         parent_node.db_field_name, message.text)
 
+            print(f'{node=}')
+            print(f'{parent_node=}')
             # Ввод текстового ответа
             # если сообщение - ответ на вопрос из сценария
             if node is None and parent_node is not None:
@@ -274,6 +276,7 @@ class Bot:
         """
         logger.debug(f'Обработка нажатия на кнопку пользователем {id_user} в button_handler')
 
+        print(f'{node=}')
         if node is None:
             self.next_sheme(message)
             return
@@ -322,6 +325,7 @@ class Bot:
         if is_node_changed:
             return
 
+        print(f'{node}')
         if node.class_name == 'город':
             choose_address_verification_form(id_user, message, node)
             return
