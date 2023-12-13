@@ -20,6 +20,7 @@ def request_confirm_verification_answer(call):
         call (object): telegram-response body
     """
     id_user, id_chat = call.from_user.id, call.json['message']['chat']['id']
+    bot_config.bot.edit_message_reply_markup(chat_id=call.from_user.id, message_id=call.message.id, reply_markup=None)
 
     # Если ответ "Да", 
     # то отправляем заявку в Росквартал
@@ -94,7 +95,7 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         else:
             id_homedata = None
 
-        counters_verification_form(id_user, id_homedata, message, node)
+        counters_verification_form(id_user, id_homedata)
         return
 
     # не введены показания, переход на ввод показаний
@@ -173,6 +174,7 @@ def check_request_verification_answer(call) -> None:
         call (object): telegram-response body
     """
     id_user, id_chat = call.from_user.id, call.json['message']['chat']['id']
+    bot_config.bot.edit_message_reply_markup(chat_id=call.from_user.id, message_id=call.message.id, reply_markup=None)
 
     # Если ответ "Да",
     # то подтверждаем у пользователя отправку заявки

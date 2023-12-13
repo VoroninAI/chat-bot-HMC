@@ -67,6 +67,7 @@ def choose_address_verification_answer(call):
     id_user = call.from_user.id
     address = tbl_homedata.get_addresses_for_user(bot_config.session, id_chat)
     message_time = utils.message_datatime(call.message)
+    bot_config.bot.edit_message_reply_markup(chat_id=id_chat, message_id=call.message.id, reply_markup=None)
 
     if call.data.startswith('do_choice_'):
         addres_number = call.data.split('_')[2]
