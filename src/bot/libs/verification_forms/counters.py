@@ -53,7 +53,8 @@ def counters_verification_form(id_user, id_home):
     
     # Получаем [idPremise, idHouse, meters] из данных Росквартала
     houses_premises_meters = get_houses_premises_meters(output['output']['addresses'])
-    
+    # print('данные счетчиков')
+    # print(houses_premises_meters)
     # Получаем текущие данные по пользователю
     real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_homedata': id_home}) 
     
@@ -63,7 +64,9 @@ def counters_verification_form(id_user, id_home):
         if house == real_house and real_premise == premise:
             new_meters = meters
             break
-
+    
+    print(new_meters)
+    
     if new_meters is None:
         logger.error('Не найдены данные о счетчиках')
 
