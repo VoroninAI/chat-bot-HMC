@@ -51,6 +51,7 @@ class Messages(enum.Enum):
                     dispetcher + new_dialog
     send_request = 'Вы уверены, что хотите отправить заявку?'
     edit_field = 'Выберите поле, которое хотите отредактировать:'
+    send_count = 'Данные по значениям прибора учета успешно переданы в управляющую компанию.\n\n' + new_dialog
 
 
 class BotConfig():
