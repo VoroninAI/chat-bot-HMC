@@ -5,6 +5,7 @@ from libs.utils import utils
 from typing import Any
 from telebot import types
 from libs import logger
+from libs.RK_requests.check_address import check_address
 
 _err_msg = 'К сожалению, по этому адресу отсутствуют счетчики.\n\n' + \
             'Добавить счетчики может только управляющая компания.\n\n' + \
@@ -50,13 +51,44 @@ def counters_verification_form(id_user, id_home):
 
     # Получаем новые данные от Росквартала
     output = bot_config.RK(data)
+
+    is_address_correct, is_error_msg_sended = check_address(id_user, id_user)
+
+    if is_error_msg_sended:
+        return
+
+    if not is_address_correct:
+        address_keys = ['city', 'locality', 'street', 'building', 
+                          'apartment', 'entrance', 'floor']
+        address_fields = {}
+        for key in address_keys:
+            address_fields[key] = None
+        
+        tbl_requests.update_fields(bot_config.session, id_user, address_fields)
+
+        text = Messages.incorrect_address.value + Messages.another_address.value
+        bot_config.bot.send_message(id_user, text)
+
+        utils.transition_into_node('город', id_user)
+        return
     
     # Получаем [idPremise, idHouse, meters] из данных Росквартала
     houses_premises_meters = get_houses_premises_meters(output['output']['addresses'])
-    # print('данные счетчиков')
-    # print(houses_premises_meters)
-    # Получаем текущие данные по пользователю
-    real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_homedata': id_home}) 
+    
+    request = tbl_requests.get_fields(bot_config.session, id_user)
+
+    if 'id_premise' in request.keys():
+        real_premise = request['id_premise']
+
+    if 'id_house' in request.keys():
+        real_house = request['id_house']
+    
+    if 'id_homedata' in request.keys():
+        id_home = request['id_homedata']
+
+    if real_house is None or real_premise is None:
+        # Получаем текущие данные по пользователю
+        real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_homedata': id_home}) 
     
     # Сравниваем, понимаем какие показания счетчиков нужны действительно
     new_meters = None
@@ -69,8 +101,6 @@ def counters_verification_form(id_user, id_home):
     
     if new_meters is None:
         logger.error('Не найдены данные о счетчиках')
-
-    # print(new_meters)
 
     # Обновляем данные счетчиков в БД
     md_ids = tbl_counterdata.add_by_dict(bot_config.session, id_home, data=new_meters)

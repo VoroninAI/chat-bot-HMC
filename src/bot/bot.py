@@ -146,7 +146,7 @@ class Bot:
 
             if not output['flag']:
                 bot_config.bot.send_message(id_user, output['msg'], parse_mode="HTML")
-            
+
                 utils.transition_into_node(
                     parent_node.class_name,
                     message.from_user.id)

@@ -14,10 +14,10 @@ def choose_address_verification_form(id_user, message, node = None):
         id_user (int): id пользователя
     """
     logger.debug(f'Выбор адреса пользователем {id_user}')
-    address = address_search(message.chat.id)
+    address = address_search(id_user)
 
     if not address is None:
-        check_class(message.chat.id, id_user, address['id_homedata'])
+        check_class(id_user, id_user, address['id_homedata'])
         return
 
     addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
@@ -26,7 +26,7 @@ def choose_address_verification_form(id_user, message, node = None):
         logger.debug(f'У пользователя {id_user} нет сохранненых адресов')
         message_time = utils.message_datatime(message)
         # TODO: поменять на transition
-        add_adress(id_user, message.chat.id, message.message_id, message_time)
+        add_adress(id_user, id_user, message.message_id, message_time)
         return
 
     # if len(addresses) > 5:
