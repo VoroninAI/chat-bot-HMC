@@ -28,7 +28,7 @@ def choose_address_verification_form(id_user, message, node = None):
         # TODO: поменять на transition
         add_adress(id_user, message.chat.id, message.message_id, message_time)
         return
-    
+
     # if len(addresses) > 5:
     #     addresses = addresses[:5] 
 
@@ -117,18 +117,33 @@ def add_adress(id_user, id_chat, id_message, time):
 
 
 def address_search(id_chat):
-    fields = tbl_requests.get_fields(bot_config.session, id_chat)
+    request = tbl_requests.get_fields(bot_config.session, id_chat)
 
-    if ('street' in fields.keys() and
-       'building' in fields.keys() and 
-       'apartment' in fields.keys()):
+    if ('street' in request.keys() and
+       'building' in request.keys() and 
+       'apartment' in request.keys()):
 
-        city = None
-        if 'city' in fields.keys():
-           city = fields['city'].lower()
+        address_fields = {
+            'city': None, 
+            'street': None, 
+            'building': None, 
+            'apartment': None
+        }
 
-        address = tbl_homedata.get_addresses(bot_config.session, fields['street'].lower(), 
-                                             fields['building'].lower(), fields['apartment'].lower(), city)
+        for field, val in address_fields.items():
+            if field not in request.keys():
+                return None
+            
+            if request[field] is not None:
+                address_fields[field] = request[field].lower()
+
+        address = tbl_homedata.get_addresses(
+            bot_config.session, 
+            address_fields['street'], 
+            address_fields['building'], 
+            address_fields['apartment'], 
+            address_fields['city']
+        )
 
         if not address is None:
            tbl_requests.update_fields(bot_config.session, id_chat, address)

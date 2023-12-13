@@ -64,6 +64,7 @@ def find_id_homedata(
 def old(id_user, id_chat):
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
+    print(f'{request=}\n')
     
     # TODO: добавить историю сообщений в словарь
     # message_history = utils.get_messages(id_chat)
