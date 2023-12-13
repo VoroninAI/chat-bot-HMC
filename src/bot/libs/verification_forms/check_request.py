@@ -137,15 +137,19 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
 
         real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_house': id_house}) 
 
-
-        print(request_fields)
+        # print(request_fields)
+        
         for house, premise, meters in houses_premises_meters:
             if house == real_house and real_premise == premise:
                 for meter in meters:
-                    if (meter['name'] == 'декаст осву-15 39331178'):
+                    
+                    if (meter['name'] == request_fields['name']):
+                        # print(request_fields['name'], meter['name'])
+                        # print(request_fields['count'], meter['values'][0]['previousValue'])
                         prev_value = float(meter['values'][0]['previousValue'])
+
         if float(request_fields['count']) < prev_value:
-            print('мы тут')
+
             node = bot_config.graph.get_node_by_class_number(5)
             node = bot_config.graph.get_node_by_name(node.class_name)
 
@@ -156,22 +160,14 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
                     last_button_id=node.id,
                     time=utils.message_datatime(message))
 
-            utils.send_message(message.chat.id, 'Введенные показания меньше предыдущих, введите корректные показания:', [])
+            utils.send_message(message.chat.id, f'Предыдущие показания по этому счетчику составляют {prev_value}.\nВведенные показания не должны быть меньше предыдущих, пожалуйста, укажите верные показания:', [])
 
             logger.error('последние данные по счетчику в базе больше, чем полученные сейчас')
             return
 
-        # if prev_value is None:
-        #     logger.error('последние данные по счетчику в базе больше, чем полученные сейчас')
-
-
-
-
-
 
     request_fields = utils.get_all_request_fields(id_chat)
-    # print('------------------------------------------\n',request_fields)
-    # print(request_fields)
+
     request_text = Messages.check_request.value + Messages.declarant.value
 
     for field in bot_config.name_fields:
