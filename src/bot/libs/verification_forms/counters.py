@@ -96,7 +96,9 @@ def counters_verification_form(id_user, id_home):
         if house == real_house and real_premise == premise:
             new_meters = meters
             break
-
+    
+    print(new_meters)
+    
     if new_meters is None:
         logger.error('Не найдены данные о счетчиках')
 

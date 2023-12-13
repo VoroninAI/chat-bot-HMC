@@ -1,8 +1,9 @@
 from libs.config import bot_config, Messages
 from libs.utils import utils
-from db.crud import tbl_requests, tbl_messages
+from db.crud import tbl_requests, tbl_messages, tbl_users, tbl_homedata
 from telebot import types
 from libs import logger
+import uuid
 from libs.verification_forms.send_request import send_request_verification_form
 from libs.RK_requests.add_declarant import add_declarant
 from libs.RK_requests.procces_response import send_error_message
@@ -95,6 +96,8 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         else:
             id_homedata = None
 
+        
+
         counters_verification_form(id_user, id_homedata)
         return
 
@@ -111,8 +114,64 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
 
         utils.send_message(message.chat.id, node.text, [])
         return
+    
+    if _class == 5 and 'counter_type' in request_fields and 'count' in request_fields:
+        if 'id_house' in request_fields.keys():
+                id_house = request_fields['id_house']
+
+        phone_number = tbl_users.get_user_data(bot_config.session, id_user)['phone_number']
+        # print('телефон для получения данных:', phone_number)
+
+        data = {
+            'ticket_id': str(uuid.uuid4()),
+            'request_type': 'getDeclarant',
+            'request_data': {
+                'PhoneNumber': phone_number,
+            }
+        }
+
+        output = bot_config.RK(data)
+
+
+        houses_premises_meters = get_houses_premises_meters(output['output']['addresses'])
+
+        real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_house': id_house}) 
+
+
+        print(request_fields)
+        for house, premise, meters in houses_premises_meters:
+            if house == real_house and real_premise == premise:
+                for meter in meters:
+                    if (meter['name'] == 'декаст осву-15 39331178'):
+                        prev_value = float(meter['values'][0]['previousValue'])
+        if float(request_fields['count']) < prev_value:
+            print('мы тут')
+            node = bot_config.graph.get_node_by_class_number(5)
+            node = bot_config.graph.get_node_by_name(node.class_name)
+
+            tbl_messages.add(bot_config.session,
+                    id_chat=message.chat.id,
+                    tg_id_message=message.message_id,
+                    message_text=node.text,
+                    last_button_id=node.id,
+                    time=utils.message_datatime(message))
+
+            utils.send_message(message.chat.id, 'Введенные показания меньше предыдущих, введите корректные показания:', [])
+
+            logger.error('последние данные по счетчику в базе больше, чем полученные сейчас')
+            return
+
+        # if prev_value is None:
+        #     logger.error('последние данные по счетчику в базе больше, чем полученные сейчас')
+
+
+
+
+
 
     request_fields = utils.get_all_request_fields(id_chat)
+    # print('------------------------------------------\n',request_fields)
+    # print(request_fields)
     request_text = Messages.check_request.value + Messages.declarant.value
 
     for field in bot_config.name_fields:
@@ -187,3 +246,18 @@ def check_request_verification_answer(call) -> None:
     elif call.data == 'correct_no':
         logger.info('Пользователь не подтвердил правильность заполнения полей заявки')
         edit_request_field_verification_form(id_user , id_chat)
+
+def get_houses_premises_meters(data: list) -> list:
+    output = []
+    for item in data:
+        if 'houseId' in item.keys()\
+            and 'premiseId' in item.keys()\
+            and 'meters' in item.keys()\
+            and len(item['meters']) != 0:
+            output.append([
+                item['houseId'],
+                item['premiseId'],
+                item['meters']]
+            )
+
+    return output
