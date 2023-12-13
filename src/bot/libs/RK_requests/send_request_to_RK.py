@@ -111,16 +111,18 @@ def old(id_user, id_chat):
 
     for key in name_fields:
         if key in request.keys() and not request[key] is None:
+           
             tbl_users.update_field(bot_config.session, id_user, key, request[key])
 
     address_fields = ['id_house', 'id_premise', 'is_residential']
     address_fields.extend(bot_config.address_fields)
     address = {'is_active': True}
-
+    print(address_fields)
     for key in address_fields:
         if key in request.keys() and not request[key] is None:
             address[key] = request[key]
-    
+    print('-------------------------------вызываем update-------------------------------')
+    print(address)
     tbl_homedata.add_dict(bot_config.session, id_user, address)
 
     request_number = str(data['appealNumber'])
@@ -149,16 +151,18 @@ def error_wrapper(message):
 def update_data(id_user, id_chat):
     # обновление данных о пользователе в БД
     request = utils.get_all_request_fields(id_chat)
+    print(request)
     user_fields = bot_config.name_fields
     user_fields.append('phone_number')
 
     id_homedata = None
     full, address = get_address_by_chat_id(id_chat)
+    print(full, address)
     user_addresses = tbl_homedata.get_addresses_for_user(bot_config.session, id_user)
     if len(user_addresses) > 0:
         logger.info('Поиск id_homedata в БД')
         id_homedata = find_id_homedata(address, user_addresses)
-    
+
     if id_homedata is None:
         logger.info('У пользователя нет записей в tblHomedata')
         db_address = build_homedata_by_dict(full)
@@ -170,10 +174,12 @@ def update_data(id_user, id_chat):
 
     for key in user_fields:
         if key in request.keys():
+            
             tbl_users.update_field(bot_config.session, id_user, key, request[key])
     
     for key in bot_config.address_fields:
         if key in request.keys():
+            print('что?', key)
             tbl_homedata.update_field(bot_config.session, id_homedata, id_user, key, request[key])
     
     # TODO: добавить историю сообщений в словарь
