@@ -21,9 +21,6 @@ def check_address(id_user , id_chat):
     try:
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
 
-        if 'id_house' in request_fields.keys():
-            return True, False
-
         address_fields = {'city': 'г. ', 
                           'locality': '',
                            'street': '', 
@@ -54,7 +51,6 @@ def check_address(id_user , id_chat):
 
     try:
         response = bot_config.rk(rk_request)
-        print(f'{response=}')
     except Exception as e:
         logger.error(f'Ошибка при получении информации в РосКвартале')
         logger.error(str(e))

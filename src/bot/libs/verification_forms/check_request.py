@@ -64,7 +64,9 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
         text = Messages.incorrect_address.value + Messages.another_address.value
         bot_config.bot.send_message(id_user, text)
 
-        utils.transition_into_node('город', id_chat)
+        # utils.transition_into_node('город', id_chat)
+        from libs.verification_forms.choose_address import choose_address_verification_form
+        choose_address_verification_form(id_user, message)
         return
 
     is_declarant_added, field = add_declarant(id_user, id_chat)
@@ -172,7 +174,7 @@ def check_request_verification_answer(call) -> None:
     """
     id_user, id_chat = call.from_user.id, call.json['message']['chat']['id']
 
-    # Если ответ "Да", 
+    # Если ответ "Да",
     # то подтверждаем у пользователя отправку заявки
     if call.data == 'correct_yes':
         logger.info('Пользователь подтвердил правильность заполнения полей заявки')
