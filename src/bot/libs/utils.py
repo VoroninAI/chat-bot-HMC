@@ -57,6 +57,14 @@ class Checker:
             
         return Checker.ok_dict()
 
+    @staticmethod
+    def count(number: str) -> bool:
+        if re.search(r'', number):
+            err = ''
+            return Checker.err_dict(err)
+            
+        return Checker.ok_dict()
+
 
 class Utils:
     def __init__(self) -> None:
