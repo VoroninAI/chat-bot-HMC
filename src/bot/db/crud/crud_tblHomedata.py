@@ -8,10 +8,11 @@ class CRUD_tblHomedata:
         self.model = model
 
 
-    def exists(self, session: Session, id_user: int) -> bool:
+    def exists(self, session: Session, id_user: int, id_homedata: int) -> bool:
         with session.begin() as db:
             q = db.query(self.model.id_user) \
-                  .filter_by(id_user = id_user) \
+                  .filter_by(id_user = id_user,
+                             id_homedata = id_homedata) \
                   .first()
         return q is not None
 
@@ -33,7 +34,8 @@ class CRUD_tblHomedata:
                              building  = building, 
                              apartment = apartment,
                              entrance  = entrance, 
-                             floor     = floor) \
+                             floor     = floor,
+                             id_user   = id_user) \
                   .first()
 
         if q is None:
@@ -112,6 +114,7 @@ class CRUD_tblHomedata:
 
 
     def add_dict(self, session: Session, id_user: int, address: dict) -> None:
+
         entrance = None
         if 'entrance' in address.keys():
             entrance = address['entrance']
@@ -264,13 +267,14 @@ class CRUD_tblHomedata:
 
 
     def update_field(self, session: Session, id_homedata: int, id_user: int, field_name: str, content: str) -> None:
-        is_homedata_exists = self.exists(session, id_user)
+        is_homedata_exists = self.exists(session, id_user, id_homedata)
+        print(is_homedata_exists)
 
         if not is_homedata_exists:
             with session.begin() as db:
                 new_row = self.model(id_user=id_user, is_active=True)
                 db.add(new_row)
-        
+        print(id_user, id_homedata)
         with session.begin() as db:
                 db.query(self.model) \
                 .filter(id_user == id_user,
