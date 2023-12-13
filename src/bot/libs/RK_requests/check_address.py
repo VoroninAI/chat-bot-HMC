@@ -57,38 +57,42 @@ def check_address(id_user , id_chat):
         send_error_message(id_user, id_chat)
         return False, True
 
-    # try:
-    if response['ret_status'] == 400:
+    try:
+        if response['ret_status'] == 400:
+            return False, False
+        
+        if not is_response_correct(response, id_user, id_chat):
+            return False, True
+
+        data = response['output']
+        if not data['exists']:
+            logger.info('Адрес не валиден')
+            return False, False
+
+        if request_fields is None:
+            request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+
+        address_info = {
+            'id_house': data['houseId'],
+            'id_premise': data['premiseId'],
+            'is_residential': data['isResidential'],
+            'is_active': True
+        }
+        address = {}
+        for field in address_fields.keys():
+            if field in request_fields.keys():
+                address[field] = request_fields[field]
+
+        address.update(address_info)
+        id_homedata = tbl_homedata.add_dict(bot_config.session, id_user, address)
+        address_info['id_homedata'] = id_homedata
+
+        tbl_requests.update_fields(bot_config.session, id_chat, address_info)
+
+        logger.info('Адрес валиден')
+        return True, False
+
+    except Exception as e:
+        logger.error(f'Ошибка при обработке ответа от RK модуля')
+        logger.error(str(e))
         return False, False
-    
-    if not is_response_correct(response, id_user, id_chat):
-        return False, True
-
-    data = response['output']
-    if not data['exists']:
-        logger.info('Адрес не валиден')
-        return False, False
-
-    if request_fields is None:
-        request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
-
-    address_info = {
-        'id_house': data['houseId'],
-        'id_premise': data['premiseId'],
-        'is_residential': data['isResidential'],
-        'is_active': True
-    }
-
-    address_fields.update(address_info)
-    id_homedata = tbl_homedata.add_dict(bot_config.session, id_user, address_fields)
-    address_info['id_homedata'] = id_homedata
-
-    tbl_requests.update_fields(bot_config.session, id_chat, address_info)
-
-    logger.info('Адрес валиден')
-    return True, False
-    
-    # except Exception as e:
-    #     logger.error(f'Ошибка при обработке ответа от RK модуля')
-    #     logger.error(str(e))
-    #     return False, False
