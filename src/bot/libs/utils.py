@@ -57,6 +57,41 @@ class Checker:
             
         return Checker.ok_dict()
 
+    @staticmethod
+    def check_numbers(input_string: str):
+        is_counter = True
+        err = 'Введенные данные могут быть только цифрами. Попробуйте еще раз.'
+        # Проверяем, что строка не пустая
+        if not input_string:
+            is_counter = False
+        
+        # Проверяем, что все символы в строке являются цифрами,
+        # точками или запятыми
+        allowed_chars = set('0123456789.,')
+        if not all(char in allowed_chars for char in input_string):
+            is_counter = False
+        
+        # Проверяем, что в строке не более одной точки или запятой
+        decimal_count = input_string.count('.') + input_string.count(',')
+        if decimal_count > 1:
+            is_counter = False
+        
+        # Если есть точка или запятая, проверяем количество знаков после нее
+        if '.' in input_string or ',' in input_string:
+            decimal_index = max(input_string.rfind('.'), input_string.rfind(','))
+            digits_after_decimal = len(input_string) - decimal_index - 1
+            if digits_after_decimal > 3:
+                is_counter = False
+        
+        if '.' in input_string or ',' in input_string:
+            decimal_index = max(input_string.rfind('.'), input_string.rfind(','))
+            if decimal_index > 7:
+                is_counter = False
+        
+        if is_counter:
+            return Checker.ok_dict()
+        else:
+            return Checker.err_dict(err)
 
 class Utils:
     def __init__(self) -> None:
@@ -69,7 +104,7 @@ class Utils:
             "apartment": Checker.apartment,
             "entrance": Checker.numbers,
             "floor": Checker.numbers,
-            "count": Checker.numbers,
+            "count": Checker.check_numbers,
             "BUTTOMS": Checker.ok_dict,
             "BUTTOMS AND TEXT": Checker.ok_dict,
             "TEXT": Checker.ok_dict
