@@ -113,6 +113,9 @@ def counters_verification_form(id_user, id_home):
     buttons = []
 
     for index, counter in enumerate(counters):
+        if counter['tariff_type'] is None or counter['tariff_type'] != 1:
+            continue
+
         counter_text = str(index+1) + ') '
         buttons.append(index + 1)
 
