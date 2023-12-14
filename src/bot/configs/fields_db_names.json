@@ -1,7 +1,10 @@
 {
     "user_names":{
         "counter_type" : "Счетчик",
-        "counter_place" : "Расположение счетчика",
+        "type_description": "Тип",
+        "name": "Название",
+        "location" : "Расположение",
+        "current_value": "Показания",
         "count" : "Показания",
         "city" : "Город",
         "street" : "Улица",
@@ -13,12 +16,10 @@
         "first_name" : "Имя",
         "middle_name" : "Отчество",
         "phone_number" : "Номер телефона",
-        "_class" : "Класс проблемы",
+        "_class" : "Группа услуг",
         "subclass" : "Краткое описание"
     },
     "system_names":{
-        "counter_type" : "",
-        "counter_place" : "",
         "count" : "Передача показаний",
         "city" : "город",
         "street" : "улица",
@@ -32,5 +33,13 @@
         "phone_number" : "телефон",
         "_class" : "start",
         "subclass" : "start"
+    },
+    "prefix":{
+        "city" : "",
+        "street" : "",
+        "building" : "д.",
+        "apartment" : "кв.",
+        "entrance" : "пд.",
+        "floor" : "эт."
     }
 }

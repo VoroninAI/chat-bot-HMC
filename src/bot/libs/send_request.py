@@ -1,6 +1,6 @@
-from .utils import utils
+from libs.utils import utils
 from db.crud import tbl_users, tbl_homedata, tbl_requests
-from .config import bot_config
+from libs.config import bot_config
 
 
 def send_request_to_RK_module(id_user , chat_id):
@@ -27,7 +27,7 @@ def send_request_to_RK_module(id_user , chat_id):
     request_fields = utils.get_all_request_fields(chat_id)
     # message_history = utils.get_messages(chat_id)
 
-    text = 'Отправка заявки в RK модуль'
+    text = 'Заглушка. Отправка заявки в RK модуль'
     utils.send_message(id_user, text, [])
     # TODO: отправка заявки в RK модуль
 

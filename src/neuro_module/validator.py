@@ -30,9 +30,9 @@ class Entities:
         'last_name': '',
         'middle_name': '',
         'keywords': '',
-        'hot_water': '',
-        'cold_water': '',
-        'electricity': ''
+        'counter_1': '',
+        # 'cold_water': '',
+        # 'electricity': ''
     }
 
     correspondance: dict = {
@@ -46,6 +46,7 @@ class Entities:
         'B-LVL': 'floor'
     }
     
+
     def __repr__(self) -> str:
         return str(self.data)
 
@@ -87,7 +88,7 @@ class Entities:
                 continue
 
             output.data[Entities.correspondance[key]] = ' '.join(ner[key])
-        print(output)
+        #print(output)
         return output        
 
     def add_regex_number(self, number: dict) -> None:
@@ -96,29 +97,41 @@ class Entities:
         self.data['phone_number'] = number['B-TEL']
 
     def add_regex_c_readings(self, c_readings: dict) -> None:
-        if 'hot' in c_readings:
-            self.data['hot_water'] = c_readings['hot']
-        if 'свет' in c_readings:
-            self.data['electricity'] = c_readings['свет']
-        if 'cold' in c_readings:
-            self.data['cold_water'] = c_readings['cold']
+        if 'counter_1' in c_readings:
+            self.data['counter_1'] = c_readings['counter_1']
+        # if 'Холодная' in c_readings:
+        #     self.data['electricity'] = c_readings['Холодная']
+        # if 'Электро' in c_readings:
+        #     self.data['cold_water'] = c_readings['Электро']
+
+current_dir = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(current_dir, 'models', 'ner', 'model.tar')
+DICT_PATH = os.path.join(current_dir, 'models', 'ner', 'tag.dict')
 
 class Validator:
     
-    def __init__(self):
+    def __init__(self, model_path=MODEL_PATH, dict_path=DICT_PATH):
         self.phone_number_regex = re.compile(r'(?:\+7|8)[\s-]?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}')
-        self.counter_reading_regex_water = re.compile(r'(\d{2,5}).*горяч[аеу][яюй] вод[уаеы]|горяч[аеу][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
-        self.counter_reading_regex_lite = re.compile(r'(\d{2,7}).*свет[ау]?|\bсвет[ау]?\b.*?(\d{2,7})', re.IGNORECASE)
-        self.counter_reading_regex_water_cold = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
-        self.if_counter = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
-        self.current_dir = os.path.dirname(os.path.abspath(__file__))
-        self.dict_path = os.path.join(self.current_dir,'models', 'tag.dict')
-        self.model_path = os.path.join(self.current_dir, 'models','model.tar')
+        # self.counter_reading_regex_water = re.compile(r'(\d{2,5}).*горяч[аеу][яюй] вод[уаеы]|горяч[аеу][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
+        # self.counter_reading_regex_lite = re.compile(r'(\d{2,7}).*свет[ау]?|\bсвет[ау]?\b.*?(\d{2,7})', re.IGNORECASE)
+        # self.counter_reading_regex_water_cold = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
+        # self.if_counter = re.compile(r'(\d{2,5}).*холодн[ауо][яюй] вод[уаеы]|холодн[ауо][яюй] вод[уаеы].*?(\d{2,5})', re.IGNORECASE)
+        self.regex_counter_pattern = r"\b(?:гор(?:ячей|ячую|ячая|ячую|\.|)\s+вод(?:а|у|ы|\.|)|ГВС|ГВ|г\.\s?в\.|г\.\s?в\.\s?c\.)\s*[:-]{,1}\s*(\d{1,4}[\.,]?\d{,4})\b|"+\
+                                    r"(\d{1,4}[\.,]?\d{,4})\s*[:-]{,1}\s*(?:гор(?:ячей|ячую|ячая|ячую|\.|)\s+вод(?:а|у|ы|\.|)|ГВС|ГВ|г\.\s?в\.|г\.\s?в\.\s?с\.)|" +\
+                                    r"\b(?:хол(?:одной|одную|одная|одную|\.|од|)\s+вод(?:а|у|ы|\.|)|ХВС|ХВ|х\.\s?в\.|х\.\s?в\.\s?c\.)\s*[:-]{,1}\s*(\d{1,4}[\.,]?\d{,4})\b|"+\
+                                    r"\b(\d{1,4}[\.,]?\d{,4})\b\s*[:-]{,1}\s*\b(?:хол(?:одной|одную|одная|одную|\.|од|)\s+вод(?:а|у|ы|\.|)|ХВС|ХВ|х\.\s?в\.|х\.\s?в\.\s?c\.)\b|"+\
+                                    r"\b(?:холодн(?:ой|ую|ая|ую)\s+вод(?:а|у|ы)|ХВС|ХВ)\b\s*[:-]{,1}\s*([\d\.,]{1,8})\b|\b([\d\.,]{1,8})\b\s*[:-]{,1}\s*\b(?:холодн(?:ой|ую|ая|ую)\s+вод(?:а|у|ы)|ХВС|ХВ)\b|"+\
+                                    r"\b(?:свет(?:а|у|е|)|электроэнерги[яиюй]|электричество|эл\s?-\s?во|эл\s?-\s?гия)\b\s*[:-]{,1}\s*(\d{1,6}[\.,]?\d{,3})\b|\b(\d{1,6}[\.,]?\d{,3})\b\s*[:-]{,1}\s*\b(?:свет(?:а|у|е|)|электроэнерги[яиюй]|электричество|эл\s?-\s?во|эл\s?-\s?гия)"
+        #self.current_dir = os.path.dirname(os.path.abspath(__file__))
+        #self.dict_path = os.path.join(ner_path, 'tag.dict')
+        #self.model_path = os.path.join(ner_path,'model.tar')
+
+
         self.model_config = parse_config('ner_ontonotes_bert')
-        self.model_config['chainer']['pipe'][1]['load_path'] =  self.dict_path
-        self.model_config['chainer']['pipe'][1]['save_path'] =  self.dict_path
-        self.model_config['chainer']['pipe'][2]['load_path'] = self.model_path
-        self.model_config['chainer']['pipe'][2]['save_path'] = self.model_path
+        self.model_config['chainer']['pipe'][1]['load_path'] = dict_path
+        self.model_config['chainer']['pipe'][1]['save_path'] = dict_path
+        self.model_config['chainer']['pipe'][2]['load_path'] = model_path
+        self.model_config['chainer']['pipe'][2]['save_path'] = model_path
         self.ner_model = build_model(self.model_config)
         
 
@@ -135,10 +148,11 @@ class Validator:
             'last_name': '',
             'middle_name': '',
             'keywords': '',
-            'hot_water': '',
-            'cold_water': '',
-            'electricity': ''
+            'counter_1': '',
+            # 'cold_water': '',
+            # 'electricity': ''
         }
+
         # extract and save entities with ner model
         bio_entities = self.extract_bio_entities(text)
         output = Entities.from_ner(bio_entities)
@@ -152,6 +166,7 @@ class Validator:
         output.add_regex_c_readings(c_readings)
 
         return output
+        
     def extract_phone_number(self, text):
         """Извлекает номер телефона из текста.
             Возвращает найденный номер / номера в виде строки 
@@ -185,7 +200,8 @@ class Validator:
             substrings.append(current_substring)
 
         return substrings
-    
+
+
     def extract_bio_entities(self, text):
         """Извлекает из текста все найденные с помощью NER модели сущности.
         Возвращает найденные сущности в виде словаря {'текст':"метка"}
@@ -246,36 +262,23 @@ class Validator:
         """Извлекает показания счетчиков из текста.
         Возвращает набор цифр - показания
         """
-        water_match = self.counter_reading_regex_water.search(text)
-        lite_match = self.counter_reading_regex_lite.search(text)
-        ox_match = self.counter_reading_regex_water_cold.search(text)
-        dictionary = {}
-        dictionary['hot'] = ''
-        dictionary['свет'] = ''
-        dictionary['cold]'] = ''
-        if ox_match:
-            # Подстрока счетчика воды найдена
-            ox_reading = ox_match.group()  # Получить полное совпадение
-            ox_digits = ox_match.groups()  # Получить группы с цифрами
-            dictionary['cold'] = ox_digits[0] if ox_digits[0] is not None else ox_digits[1]
-            # print("Найдена подстрока счетчика воды:", ox_match)
-            # print("Цифры в подстроке:", ox_match)
+        readings = {}
 
-        if water_match:
-            # Подстрока счетчика воды найдена
-            water_reading = water_match.group()  # Получить полное совпадение
-            water_digits = water_match.groups()  # Получить группы с цифрами
-            dictionary['hot'] = water_digits[0] if water_digits[0] is not None else water_digits[1]
-            # print("Найдена подстрока счетчика воды:", water_reading)
-            # print("Цифры в подстроке:", water_digits)
-            
+        match = re.search(self.regex_counter_pattern, text, flags=re.IGNORECASE)
+        if match:
+            readings['counter_1'] = match.group()
 
-        if lite_match:
-            lite_reading = lite_match.group()  # Получить полное совпадение
-            lite_digits = lite_match.groups()  # Получить группы с цифрами
-            dictionary['свет'] = lite_digits[0] if lite_digits[0] is not None else lite_digits[1]
-
-        return dictionary
+        entities = {"counter_1":None}
+        if readings:
+            for name, value in readings.items():
+                match = re.search(r'\d+(?:[.,]\d+)?', value)
+                if match:
+                    val = match.group()
+                    val = re.sub(r',', r'.', val, count=1)
+                    extracted_number = float(val)
+                    
+                    entities[name] = extracted_number
+        return entities
     
 def parse_fio(fio_string):
     # Создаем экземпляр морфологического анализатора
@@ -308,5 +311,5 @@ def parse_fio(fio_string):
 
 
 # a = Validator()
-# text = 'Добрый день, меня зовут Иванов Иван. я живу по адресу улица Ленина, дом 5, квартира 7. Мой номер телефона 89009009090'
+# text = 'хочу передать показания холодной вода 1505, горячей воды: 7553 и свет - 55'
 # a.extract_all_entities(text)

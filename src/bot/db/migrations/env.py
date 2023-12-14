@@ -7,7 +7,7 @@ from alembic import context
 from config import *
 from models.base import DeclarativeBase
 from models import tblBoxTextPatterns, tblChats, \
-    tblCounterdata, tblHomedata, tblLogs, tblMDValues, \
+    tblCounterdata, tblHomedata, tblLogs, \
     tblMessages, tblRequests, tblTickets, tblUsers
 
 

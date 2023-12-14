@@ -12,7 +12,8 @@ enumChatStatus = ENUM(
     'EDIT_PSAMPLE',
     'LINK_PHONE', 
     'CREATE_PSAMPLE',
-    'IDLE', name='enumChatStatus')
+    'IDLE',
+    'EDIT_FORM', name='enumChatStatus')
 
 enumReqStatus = ENUM(
     'DEFINING', 
@@ -29,11 +30,21 @@ enumPtrName = ENUM(
     'START', name='enumPtrName')
 
 enumCtrType = ENUM(
-    'COLD_WATER',
-    'HOT_WATER', 
-    'ELECTRICITY', name='enumCtrType')
+    '1901',
+    '1902',
+    '1903',
+    '1904',
+    '1905',
+    '1906',
+    '7',
+    '8',
+    '9',
+    '10',
+    '11',
+    '12',
+    '13', name='enumCtrType')
 
 enumtariffType = ENUM(
-    'SINGLE_TARIFF',
-    'DOUBLE_TARIFF', 
-    'MULTIPLE_TARIFF', name='enumtariffType')
+    '1',
+    '2', 
+    '3', name='enumtariffType')

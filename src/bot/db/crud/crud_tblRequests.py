@@ -22,6 +22,7 @@ class CRUD_tblRequests:
 
 
     def set_class(self, session: Session, id_chat: int, _class: int) -> None:
+        # TODO: убрать дублироание функций
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
@@ -65,50 +66,53 @@ class CRUD_tblRequests:
                 .update({'fields': fields})
 
 
-    def subclass_append(self, session: Session, id_chat: int, subclass: int) -> None:
+    def set_subclass(self, session: Session, id_chat: int, subclass: str) -> None:
+        # TODO: убрать дублироание функций
         request_exists = self.exists(session, id_chat, 'DEFINING')
 
         if not request_exists:
             with session.begin() as db:
-                new_row = self.model(id_chat=id_chat, 
-                                     status='DEFINING',
-                                     subclass=subclass)
+                new_row = self.model(id_chat = id_chat, 
+                                     status = 'DEFINING',
+                                     subclass = subclass)
                 db.add(new_row)
-        else:
-            cur_subclass = self.get_subclass(session, id_chat)
-            
-            if cur_subclass is None:
-                cur_subclass = ''
-            
-            new_subclass = cur_subclass + '. ' + subclass
-            new_subclass = new_subclass.split('start. ')
-            new_subclass = new_subclass[0]
-            new_subclass = re.sub('^\s+', '', new_subclass)
-            new_subclass = re.sub('^\.+', '', new_subclass)
+            return
 
+        with session.begin() as db:
+            db.query(self.model) \
+                .filter(tblRequests.id_chat == id_chat) \
+                .filter(tblRequests.status == 'DEFINING') \
+                .update({'subclass': subclass})
+
+
+    def text_append(self, session: Session, id_chat: int, text: int) -> None:
+        request_exists = self.exists(session, id_chat, 'DEFINING')
+
+        if not request_exists:
             with session.begin() as db:
-                db.query(self.model) \
-                .filter(tblRequests.id_chat==id_chat) \
-                .filter(tblRequests.status=='DEFINING') \
-                .update({'subclass': new_subclass})
+                new_row = self.model(id_chat = id_chat, 
+                                     status  = 'DEFINING',
+                                     fields  = {'text': text})
+                db.add(new_row)
+                return
 
+        fields = self.get_fields(session, id_chat)
+        cur_text = ''
+        
+        if 'text' in fields.keys():
+            cur_text = fields['text']
+        
+        new_text = cur_text + '. ' + text
+        new_text = re.sub('^\s+', '', new_text)
+        new_text = re.sub('^\.+', '', new_text)
 
-    # def set_ner(self, session: Session, id_chat: int, ner_json: json) -> None:
-    #     request_exists = self.exists(session, id_chat, 'DEFINING')
-    #     # TODO: заменить затирание полей на обновление не пустых полей
+        fields['text'] = new_text
 
-    #     if not request_exists:
-    #         with session.begin() as db:
-    #             new_row = self.model(id_chat=id_chat, 
-    #                                  status='DEFINING',
-    #                                  fields=ner_json)
-    #             db.add(new_row)
-    #     else:
-    #         with session.begin() as db:
-    #             q = db.query(self.model) \
-    #                 .filter(tblRequests.id_chat==id_chat) \
-    #                 .filter(tblRequests.status=='DEFINING') \
-    #                 .update({'fields': ner_json})
+        with session.begin() as db:
+            db.query(self.model) \
+            .filter(tblRequests.id_chat==id_chat) \
+            .filter(tblRequests.status=='DEFINING') \
+            .update({'fields': fields})
 
 
     def get_subclass(self, session: Session, id_chat: str):
@@ -127,7 +131,7 @@ class CRUD_tblRequests:
     def get_class(self, session: Session, chat_id: str):
         with session.begin() as db:
             q = db.query(self.model) \
-                  .filter(tblRequests.id_chat==chat_id) \
+                  .filter(tblRequests.id_chat == chat_id) \
                   .filter(or_(tblRequests.status == 'DEFINING', 
                               tblRequests.status == 'IN_PROGRESS_1')) \
                   .first()
@@ -159,6 +163,7 @@ class CRUD_tblRequests:
 
 
     def update_fields(self, session: Session, id_chat: int, fields: dict):
+        print('update_fields')
         request_fields = self.get_fields(session, id_chat)
         
         if request_fields is None:
@@ -171,8 +176,8 @@ class CRUD_tblRequests:
             return
         
         for key, value in fields.items():
-            if value == '' or value is None:
-                continue
+            # if value == '' or value is None:
+            #     continue
             request_fields[key] = value
 
         with session.begin() as db:

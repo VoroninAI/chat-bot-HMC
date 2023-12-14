@@ -25,7 +25,7 @@
                 "db_field_name":"first_name"
             },
             "отчество" : {
-                "text" : "Укажите ваше отчество",
+                "text" : "Укажите ваше отчество ('-', если нет)",
                 "buttons" : [],
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "name",
@@ -51,6 +51,13 @@
                 "node_type" : "INTERMEDIAT",
                 "input_type" : "building",
                 "db_field_name":"building"
+            },
+            "подъезд" : {
+                "text" : "Укажите номер подъезда:",
+                "buttons" : [],
+                "node_type" : "INTERMEDIAT",
+                "input_type" : "entrance",
+                "db_field_name":"entrance"
             },
             "кавартира" : {
                 "text" : "Укажите номер вашей квартиры:",

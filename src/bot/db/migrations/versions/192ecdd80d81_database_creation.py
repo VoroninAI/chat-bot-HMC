@@ -25,7 +25,7 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id_pattern')
     )
     op.create_table('tblUsers',
-    sa.Column('id_user', sa.Integer(), nullable=False),
+    sa.Column('id_user', postgresql.BIGINT, nullable=False),
     sa.Column('declarant_id', sa.VARCHAR(length=768), nullable=True),
     sa.Column('last_name', sa.VARCHAR(length=768), nullable=True),
     sa.Column('first_name', sa.VARCHAR(length=768), nullable=True),
@@ -34,9 +34,9 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id_user')
     )
     op.create_table('tblChats',
-    sa.Column('id_chat', sa.Integer(), nullable=False),
-    sa.Column('id_user', sa.Integer(), nullable=False),
-    sa.Column('status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE', name='enumChatStatus'), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
+    sa.Column('id_user', postgresql.BIGINT, nullable=False),
+    sa.Column('status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE','EDIT_FORM', name='enumChatStatus'), nullable=False),
     sa.Column('stage', sa.Integer(), nullable=True),
     sa.ForeignKeyConstraint(['id_user'], ['tblUsers.id_user'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_chat')
@@ -48,7 +48,7 @@ def upgrade() -> None:
     sa.Column('id_house', sa.Integer(), nullable=True),
     sa.Column('id_premise', sa.Integer(), nullable=True),
     sa.Column('is_residential', sa.Boolean(), nullable=True),
-    sa.Column('id_user', sa.Integer(), nullable=False),
+    sa.Column('id_user', postgresql.BIGINT, nullable=False),
     sa.Column('city', sa.VARCHAR(length=512), nullable=True),
     sa.Column('locality', sa.VARCHAR(length=512), nullable=True),
     sa.Column('street', sa.VARCHAR(length=512), nullable=True),
@@ -62,17 +62,20 @@ def upgrade() -> None:
     op.create_table('tblCounterdata',
     sa.Column('id_counterdata', sa.Integer(), nullable=False),
     sa.Column('id_homedata', sa.Integer(), nullable=False),
-    sa.Column('id_meter', sa.Integer(), nullable=False),
-    sa.Column('counter_type', postgresql.ENUM('COLD_WATER', 'HOT_WATER', 'ELECTRICITY', name='enumCtrType'), nullable=False),
-    sa.Column('type_description', sa.VARCHAR(length=1024), nullable=False),
-    sa.Column('name', sa.TEXT(), nullable=False),
+    sa.Column('id_meter', sa.Integer(), nullable=True),
+    sa.Column('counter_type', sa.Integer(), nullable=True),
+    sa.Column('type_description', sa.VARCHAR(length=1024), nullable=True),
+    sa.Column('name', sa.TEXT(), nullable=True),
     sa.Column('location', sa.VARCHAR(length=128), nullable=True),
+    sa.Column('tariff_type', sa.Integer(), nullable=True),
+    sa.Column('previos_value', sa.REAL(), nullable=True),
+    sa.Column('current_value', sa.REAL(), nullable=True),
     sa.ForeignKeyConstraint(['id_homedata'], ['tblHomedata.id_homedata'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_counterdata')
     )
     op.create_table('tblLogs',
     sa.Column('id_log', sa.Integer(), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('date', postgresql.TIMESTAMP(), nullable=False),
     sa.Column('type', postgresql.ENUM('INFO', 'WARNING', 'ERROR', 'FATAL', name='enumLogType'), nullable=False),
     sa.Column('message', sa.VARCHAR(length=1024), nullable=True),
@@ -83,7 +86,7 @@ def upgrade() -> None:
     op.create_table('tblMessages',
     sa.Column('id_message', sa.Integer(), nullable=False),
     sa.Column('tg_id_message', sa.Integer(), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('message_text', sa.VARCHAR(length=4096), nullable=True),
     sa.Column('last_button_id', sa.Integer(), nullable=True),
     sa.Column('time', postgresql.TIMESTAMP(), nullable=False),
@@ -92,7 +95,7 @@ def upgrade() -> None:
     )
     op.create_table('tblRequests',
     sa.Column('id_request', sa.Integer(), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('status', postgresql.ENUM('DEFINING', 'IN_PROGRESS_1', 'CONFIRMED', 'IN_PROGRESS_2', 'ACCEPTED', 'ERROR', 'TIMEOUT', name='enumReqStatus'), nullable=True),
     sa.Column('_class', sa.Integer(), nullable=True),
     sa.Column('subclass', sa.TEXT(), nullable=True),
@@ -106,27 +109,17 @@ def upgrade() -> None:
     op.create_table('tblTickets',
     sa.Column('id_ticket', sa.Integer(), nullable=False),
     sa.Column('ticket', sa.VARCHAR(length=16), nullable=False),
-    sa.Column('id_chat', sa.Integer(), nullable=False),
+    sa.Column('id_chat', postgresql.BIGINT, nullable=False),
     sa.Column('expt_status', postgresql.ENUM('SMART_REQUEST', 'MAN_REQUEST', 'EDIT_PSAMPLE', 'LINK_PHONE', 'CREATE_PSAMPLE', 'IDLE', name='enumChatStatus'), nullable=False),
     sa.Column('expt_stage', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_chat'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_ticket')
-    )
-    op.create_table('tblMDValues',
-    sa.Column('id_value', sa.Integer(), nullable=False),
-    sa.Column('id_counterdata', sa.Integer(), nullable=False),
-    sa.Column('tariff_type', postgresql.ENUM('SINGLE_TARIFF', 'DOUBLE_TARIFF', 'MULTIPLE_TARIFF', name='enumtariffType'), nullable=False),
-    sa.Column('previos_value', sa.REAL(), nullable=False),
-    sa.Column('current_value', sa.REAL(), nullable=True),
-    sa.ForeignKeyConstraint(['id_counterdata'], ['tblCounterdata.id_counterdata'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id_value')
     )
     # ### end Alembic commands ###
 
 
 def downgrade() -> None:
     # ### commands auto generated by Alembic - please adjust! ###
-    op.drop_table('tblMDValues')
     op.drop_table('tblTickets')
     op.drop_table('tblRequests')
     op.drop_table('tblMessages')
