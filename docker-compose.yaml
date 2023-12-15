@@ -8,15 +8,8 @@ services:
       - 5433:5432
     environment:
       POSTGRES_PASSWORD: postgres
-    image: postgres
+    image: postgres:14
 
-  rabbitmq:
-    container_name: rabbitmq
-    image: rabbitmq:v5
-    ports:
-      - 5672:5672
-      - 5671:5671
-      - 15672:15672
 
   bot:
     container_name: bot
@@ -31,45 +24,3 @@ services:
     volumes:
       - ./src/bot/:/app
     command: bash /app/docker/create_db.sh
-
-  nn:
-    container_name: nn
-    restart: always
-    image: nn_module:v2
-    build:
-      context: src/neuro_module/
-      dockerfile: docker/Dockerfile
-      args:
-        BASE_IMAGE: gitlab-ai.petrsu.ru:50501/n.semenov/chatbot-nn_env/stage:latest
-    depends_on:
-      - rabbitmq
-    environment:
-      RMQ_HOST: rabbitmq
-      RMQ_VHOST: /
-      RMQ_USER: developer
-      RMQ_PWD: 55919de757a4
-      RMQ_TCP_PORT: 5672
-      TLS_SECURE: 0
-      TLS_ROOT_PATH: /app/
-      TLS_CN: rk23.hcs.chatbot
-      RMQ_TLS_PORT: 5671 
-      HB_TIMEOUT: 0
-      BC_TIMEOUT: 300
-    volumes:
-      # - ./src/bot:/app
-      - ../.tls/:/app/.tls
-      - ../nn_models/:/app/models/
-      # - ./src/neuro_module/models/:/app/models/ # deprecated
-      - ./src/rabbitmq_utils:/rabbitmq_utils
-      - ../.env:/app/.env
-      #- ./src/neuro_module/.env:/app/.env # deprecated
-    stdin_open: true # docker run -i
-    tty: true        # docker run -t
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    command: bash -i /app/docker/entrypoint.sh

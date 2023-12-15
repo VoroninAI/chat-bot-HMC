@@ -268,19 +268,17 @@ class CRUD_tblHomedata:
 
     def update_field(self, session: Session, id_homedata: int, id_user: int, field_name: str, content: str) -> None:
         is_homedata_exists = self.exists(session, id_user, id_homedata)
-        print(is_homedata_exists)
-
+        
         if not is_homedata_exists:
             with session.begin() as db:
                 new_row = self.model(id_user=id_user, is_active=True)
                 db.add(new_row)
 
         with session.begin() as db:
-                print(db.query(self.model).filter(id_user == id_user, id_homedata == id_homedata))
-                db.query(self.model) \
-                .filter(id_user == id_user,
-                        id_homedata == id_homedata) \
-                .update({field_name: content})
+            db.query(self.model) \
+            .filter(id_user == id_user,
+                    id_homedata == id_homedata) \
+            .update({field_name: content})
 
 
 tbl_homedata = CRUD_tblHomedata(tblHomedata)

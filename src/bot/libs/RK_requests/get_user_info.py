@@ -37,9 +37,9 @@ def get_user_info(id_user, id_chat, phone_number = None):
 
         user_info = {
             'declarant_id': data['addresses'][0]['declarantId'],
-            'last_name': data['addresses'][0]['declarantLastName'],
-            'first_name': data['addresses'][0]['declarantFirstName'],
-            'middle_name': data['addresses'][0]['declarantMiddleName']
+            'last_name':    data['addresses'][0]['declarantLastName'],
+            'first_name':   data['addresses'][0]['declarantFirstName'],
+            'middle_name':  data['addresses'][0]['declarantMiddleName']
         }
 
         for key, val in user_info.items():
@@ -48,34 +48,37 @@ def get_user_info(id_user, id_chat, phone_number = None):
 
         for data_address in data['addresses']:
             address = {
-                'is_active': True,
-                'id_house': data_address['houseId'],
-                'id_premise': data_address['premiseId'],
+                'is_active':      True,
+                'id_house':       data_address['houseId'],
+                'id_premise':     data_address['premiseId'],
                 'is_residential': data_address['isResidential'],
-                'city': data_address['city'],
-                'locality': data_address['locality'],
-                'street': data_address['street'],
-                'building': data_address['houseNumber'],
-                'apartment': data_address['premiseNumber'],
-                'entrance': data_address['entranceNumber'],
-                'floor': data_address['floorNumber'],
+                'city':           data_address['city'],
+                'locality':       data_address['locality'],
+                'street':         data_address['street'],
+                'building':       data_address['houseNumber'],
+                'apartment':      data_address['premiseNumber'],
+                'entrance':       data_address['entranceNumber'],
+                'floor':          data_address['floorNumber'],
             }
             id_homedata = tbl_homedata.add_dict(bot_config.session, id_user, address)
 
             for meter_data in data_address['meters']:
-                meter = {
-                    'id_meter': meter_data['meterId'],
-                    'counter_type': str(meter_data['type']),
+                counter = {
+                    'id_meter':         meter_data['meterId'],
+                    'counter_type':     str(meter_data['type']),
                     'type_description': meter_data['typeDescription'],
-                    'name': meter_data['name'],
-                    'location': meter_data['location']
+                    'name':             meter_data['name'],
+                    'location':         meter_data['location']
                 }
+                id_counterdata = tbl_counterdata.add(bot_config.session, id_homedata, counter)
 
                 for value_data in meter_data['values']:
-                    meter['tariff_type'] = str(value_data['tariffType'])
-                    meter['previos_value'] = value_data['previousValue']
-                    meter['current_value'] = value_data['currentValue']
-                    tbl_counterdata.add(bot_config.session, id_homedata, meter)
+                    meter = {
+                        'tariff_type': value_data['tariffType'],
+                        'previos_value': value_data['previousValue'],
+                        'current_value': value_data['currentValue']
+                    }
+                    tbl_mdvalues.add(bot_config.session, id_counterdata, meter)
 
         return True
         

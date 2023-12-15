@@ -52,13 +52,17 @@ class Messages(enum.Enum):
     send_request = 'Вы уверены, что хотите отправить заявку?'
     edit_field = 'Выберите поле, которое хотите отредактировать:'
     send_count = 'Данные по значениям прибора учета успешно переданы в управляющую компанию.\n\n' + new_dialog
+    prev_count_prefix = 'Предыдущие показания по этому счетчику составляют '
+    prev_count_postfix = '.\nВведенные показания не должны быть меньше предыдущих, пожалуйста, укажите верные показания:'
+    check_address = 'Идет проверка введеного адреса. Пожалуйста, подождите'
+    request_description = 'Краткое описание заявки: '
 
 
 class BotConfig():
     def __init__(self):
-        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1: t.me/test_1_house_bot
+        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1: t.me/test_1_house_bot
         # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2: t.me/test_jkx_v2_bot
-        # self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3: t.me/test_jkx_v3_bot
+        self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3: t.me/test_jkx_v3_bot
         self.verification_started = False
 
         self.rmq = RabbitMQ()
@@ -72,7 +76,7 @@ class BotConfig():
         self.start_node_id = 55
         self.graph = Graph()
         self.graph.make_graph_by_configs(["configs/personal_data.json",
-                                          "configs/classifier.json",
+                                          "configs/classifier1.json",
                                           "configs/address.json"])
 
         with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
@@ -99,8 +103,9 @@ class BotConfig():
             drivername="postgresql",
             username="postgres",
             password='postgres',
-            port='5432',
-            host="172.20.6.160",
+            port='5433',
+            # host="172.20.6.160",
+            host = "localhost",
             database="postgres"
         )
         engine = create_engine(url)

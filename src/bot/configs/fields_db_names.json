@@ -21,6 +21,9 @@
     },
     "system_names":{
         "count" : "Передача показаний",
+        "counter_1" : "question_counters_1",
+        "counter_2" : "question_counters_2",
+        "counter_3" : "question_counters_3",
         "city" : "город",
         "street" : "улица",
         "building" : "дом",

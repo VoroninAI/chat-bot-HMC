@@ -178,12 +178,13 @@ def update_data(id_user, id_chat):
 
     return request
 
-@error_wrapper(message=f'Ошибка при сборке заявки для RK модуля')
+# @error_wrapper(message=f'Ошибка при сборке заявки для RK модуля')
 def form_request(id_user, request):
     request_body, request_type = None, None
 
     match request['_class']:
         case 'Передача показаний':
+            logger.info('Передача показаний')
             request_body = form_request_md_record(id_user, request)
             request_type = 'addMeteringDevicesRecord'
         case _:
@@ -202,7 +203,8 @@ def form_request(id_user, request):
 
 @error_wrapper(message=f'Ошибка при отправке заявки в РК модуля')
 def send_request(rk_request):
-    response = bot_config.rk(rk_request)
+    response = None
+    # response = bot_config.rk(rk_request)
     return response
     
 @error_wrapper(message=f'Ошибка при обработке ответа от РК модуля')
@@ -222,16 +224,15 @@ def postprocess_request(id_chat, id_user, response):
 
     return message_text
 
+
 def send_request_to_RK_module(id_user, id_chat):
-    logger.info('Начало сценария отправки запроса в РК модуль')
+    logger.info(f'Начало сценария отправки запроса в РК модуль. Пользователь {id_user}')
     # обновление данных пользователя
     if not (data := update_data(id_user, id_chat)):
         send_error_message(id_chat, id_user)
         return
-    
-    logger.info('Обновлены данные пользователя')
 
-    # TODO: получить передаваемые значения
+    logger.info(f'Обновлены данные пользователя {id_user}')
 
     # формирование тела запроса к РК
     if data['_class'] == 'Передача показаний':
@@ -242,14 +243,14 @@ def send_request_to_RK_module(id_user, id_chat):
         old(id_user, id_chat)
         return
     
-    logger.info('Сформировано тело запроса к пользователю')
+    logger.info(f'Сформировано тело запроса в РК модуль для пользователя {id_user}')
     
     # отправка запроса к РК
     if not (response := send_request(request)):
         send_error_message(id_chat, id_user)
         return
     
-    logger.info('Получен ответ от РК модуля')
+    logger.info(f'Получен ответ от РК модуля. Пользователь {id_user}')
     
     # обработка ответа от РК
     if data['_class'] != 'Передача показаний':
@@ -259,4 +260,4 @@ def send_request_to_RK_module(id_user, id_chat):
     else:
        bot_config.bot.send_message(id_user, Messages.send_count.value)
 
-    logger.info('Успешно обработан ответ от РК модуля')
+    logger.info(f'Успешно обработан ответ от РК модуля. Пользователь {id_user}')
