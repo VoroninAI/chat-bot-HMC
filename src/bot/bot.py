@@ -154,13 +154,24 @@ class Bot:
                     message.from_user.id)
                 return
 
+            request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+            if 'count' in parent_node.input_type:
+                db_name = 'prev_' + parent_node.db_field_name
+                if db_name in request_fields.keys() and \
+                    request_fields[db_name] is not None and \
+                    request_fields[db_name] > float(message.text):
+                
+                    text = Messages.prev_count_prefix.value + str(request_fields[db_name]) + \
+                           Messages.prev_count_postfix.value
+                    bot_config.bot.send_message(id_user, text)
+                    return
+
             # Ввод текстового ответа
             # если сообщение - ответ на вопрос из сценария
             if node is None and parent_node is not None:
                 child_node = bot_config.graph.get_child_node(parent_node.id)
 
                 if parent_node.db_field_name is not None:
-                    request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
                     tmp_node = parent_node
 
                     if parent_node.db_field_name in request_fields and \
@@ -768,6 +779,9 @@ class Bot:
 
         counter['counter_2'] = 0.0 if len(mdvalues) < 2 else None
         counter['counter_3'] = 0.0 if len(mdvalues) < 3 else None
+
+        for i, val in enumerate(mdvalues):
+            counter['prev_counter_' + str(val['tariff_type'])] = val['previos_value']
 
         tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
