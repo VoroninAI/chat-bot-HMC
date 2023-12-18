@@ -52,6 +52,10 @@ class Messages(enum.Enum):
     send_request = 'Вы уверены, что хотите отправить заявку?'
     edit_field = 'Выберите поле, которое хотите отредактировать:'
     send_count = 'Данные по значениям прибора учета успешно переданы в управляющую компанию.\n\n' + new_dialog
+    prev_count_prefix = 'Предыдущие показания по этому счетчику составляют '
+    prev_count_postfix = '.\nВведенные показания не должны быть меньше предыдущих, пожалуйста, укажите верные показания:'
+    check_address = 'Идет проверка введеного адреса. Пожалуйста, подождите'
+    request_description = 'Краткое описание заявки: '
 
 
 class BotConfig():
@@ -72,7 +76,7 @@ class BotConfig():
         self.start_node_id = 55
         self.graph = Graph()
         self.graph.make_graph_by_configs(["configs/personal_data.json",
-                                          "configs/classifier.json",
+                                          "configs/classifier1.json",
                                           "configs/address.json"])
 
         with open('configs/required_fields_by_class.json', encoding="utf-8") as f:
@@ -91,7 +95,7 @@ class BotConfig():
             self.counter_type = json.load(f)
         
         self.address_fields = ['city', 'street', 'building', 'apartment', 'floor', 'entrance']
-        self.counter_fields = ['type_description', 'name', 'location', 'current_value', 'count']
+        self.counter_fields = ['type_description', 'name', 'location', 'current_value', 'counter_1', 'counter_2', 'counter_3']
         self.name_fields = ['last_name', 'first_name', 'middle_name']
         self.edit_fields = ['city', 'street', 'building', 'apartment', 'floor', 'entrance', 'count', 'last_name', 'first_name', 'middle_name']
 
@@ -101,6 +105,7 @@ class BotConfig():
             password='postgres',
             port='5432',
             host="172.20.6.160",
+            # host = "localhost",
             database="postgres"
         )
         engine = create_engine(url)

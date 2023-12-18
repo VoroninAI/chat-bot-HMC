@@ -7,11 +7,13 @@ logging.getLogger('telebot').setLevel(logging.CRITICAL)
 logging.getLogger('urllib3').setLevel(logging.CRITICAL)
 import requests
 requests.packages.urllib3.disable_warnings() 
+from datetime import datetime
 
 from db.crud import (
     tbl_requests, tbl_chats,
     tbl_messages, tbl_users,
-    tbl_homedata
+    tbl_homedata, tbl_counterdata,
+    tbl_mdvalues
 )
 from libs.config import bot_config, Buttons, Messages
 from libs.quick_commands import (
@@ -24,12 +26,12 @@ from libs.quick_commands import (
 from libs.neural_handler import neural_handler
 from libs.utils import utils
 from libs.verification_forms.check_request import (
-    request_confirm_verification_answer, 
+    send_request_verification_answer, 
     check_request_verification_answer, 
     check_request_verification_form
 )
 from libs.verification_forms._class import start_after_verification
-from libs.verification_forms.counters import counters_verification_answer, counters_verification_form
+from libs.verification_forms.counters import counters_verification_form
 from libs.verification_forms.choose_address import (
     choose_address_verification_form,
     choose_address_verification_answer,
@@ -89,7 +91,7 @@ class Bot:
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('counters_'))
         def counter_verification_answer_handler(call)-> None:
-            counters_verification_answer(call)
+            self.counters_verification_answer(call)
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['correct_yes','correct_no'])
         def check_request_verification_answer_handler(call) -> None:
@@ -97,7 +99,7 @@ class Bot:
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['confirm_yes','confirm_no'])
         def request_confirm__verification_answer_handler(call) -> None:
-            request_confirm_verification_answer(call)
+            send_request_verification_answer(call)
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('edit_field_'))
         def edit_request_field_verification_answer_handler(call)-> None:
@@ -166,9 +168,17 @@ class Bot:
                     message.from_user.id)
                 return
 
-            # if not parent_node.db_field_name is None:
-            #     tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
-            #                         parent_node.db_field_name, message.text)
+            request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
+            if 'count' in parent_node.input_type:
+                db_name = 'prev_' + parent_node.db_field_name
+                if db_name in request_fields.keys() and \
+                    request_fields[db_name] is not None and \
+                    request_fields[db_name] > float(message.text):
+                
+                    text = Messages.prev_count_prefix.value + str(request_fields[db_name]) + \
+                           Messages.prev_count_postfix.value
+                    bot_config.bot.send_message(id_user, text)
+                    return
 
             # Ввод текстового ответа
             # если сообщение - ответ на вопрос из сценария
@@ -176,21 +186,15 @@ class Bot:
                 child_node = bot_config.graph.get_child_node(parent_node.id)
 
                 if parent_node.db_field_name is not None:
+                    tmp_node = parent_node
+
+                    if parent_node.db_field_name in request_fields and \
+                       request_fields[parent_node.db_field_name] is not None:
+                        tmp_node = bot_config.graph.get_child_node(parent_node.id)
+                    
                     tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
-                                        parent_node.db_field_name, message.text)
+                                        tmp_node.db_field_name, message.text)
 
-                status = tbl_chats.get_status(bot_config.session, 
-                                              message.chat.id)
-
-                # if status == 'EDIT_FORM':
-
-                #     tbl_messages.add(bot_config.session, 
-                #                     id_chat = id_chat, 
-                #                     tg_id_message = message.message_id, 
-                #                     message_text = Messages.buttons_error.value, 
-                #                     last_button_id = last_button_id,
-                #                     time = utils.message_datatime(message))
-                
                 if parent_node.input_type == 'BUTTOMS AND TEXT':
                     self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
                     bot_config.verification_started = False
@@ -315,13 +319,17 @@ class Bot:
             # TODO: добавить проверку что в реквестах есть все 
             # необходимые поля с адресом (адрес уже есть)
 
-        if node.input_type == Buttons.counters_type.value:
+        # print(f'{node.input_type=}')
+        # print(f'{request_fields=}')
+        # print(f'{node.db_field_name=}')
+        if node.input_type == Buttons.counters_type.value and \
+            ('id_homedata' not in request_fields or request_fields['id_homedata'] is None):
             tbl_requests.set_class(bot_config.session, id_chat, node.class_number)
             choose_address_verification_form(id_user, message, node)
             return
  
         # если пользователь вводит текст там, где нужно нажать кнопку
-        status = tbl_chats.get_status(bot_config.session, message.chat.id)
+        # status = tbl_chats.get_status(bot_config.session, message.chat.id)
 
         # if status == 'EDIT_FORM': # and node.class_name != Buttons.counters_text.value
         #     choose_address_verification_form(id_user, message, node)
@@ -741,10 +749,12 @@ class Bot:
             message.contact.phone_number
         )
 
-        is_user_info_received = get_user_info(message.from_user.id, 
-                                            message.chat.id, message.contact.phone_number)
+        is_user_info_received = get_user_info(
+            message.from_user.id, 
+            message.chat.id, 
+            message.contact.phone_number
+        )
 
-        # is_user_info_received = False
         if not is_user_info_received:
             tbl_requests.update_fields(
                         bot_config.session, message.chat.id, {'phone_number': message.contact.phone_number})
@@ -761,5 +771,51 @@ class Bot:
             if not request_fields is None and 'phone_number' in request_fields.keys():
                 phone_number = request_fields['phone_number']
 
-        return phone_number
+    def counters_verification_answer(self, call):
+        print('counters_verification_answer')
+        id_chat = call.message.chat.id
+        request_fields = tbl_requests.get_fields(bot_config.session,id_chat)
+        bot_config.bot.edit_message_reply_markup(chat_id=id_chat, message_id=call.message.id, reply_markup=None)
+
+        choice = call.data.split('_')[1]
+        choosen_count = int(choice) + 1
+        message_text = f'Выбран счетчик: {choosen_count}'
+        bot_config.bot.send_message(id_chat, message_text)
+
+        counters = tbl_counterdata.get_counters_by_home_id(bot_config.session, request_fields['id_homedata'])
+        counter = counters[int(choice)]
+        mdvalues = tbl_mdvalues.get_values(bot_config.session, counter['id_counterdata'])
+
+        if not 'counter_1' in request_fields.keys() or \
+            request_fields['counter_1'] is None or \
+            request_fields['counter_1'] == '':
+
+            counter['counter_1'] = None
+
+        counter['counter_2'] = 0.0 if len(mdvalues) < 2 else None
+        counter['counter_3'] = 0.0 if len(mdvalues) < 3 else None
+
+        tariff_type = 1
+        for i, val in enumerate(mdvalues):
+            counter['prev_counter_' + str(val['tariff_type'])] = val['previos_value']
+            tariff_type = max(tariff_type, val['tariff_type'])
+
+        counter['tariff_type'] = tariff_type
+        tbl_requests.update_fields(bot_config.session, id_chat, counter)
+
+        node = bot_config.graph.get_node_by_name('question_counters_1')
+
+        tbl_messages.add(bot_config.session,
+                        id_chat = id_chat,
+                        tg_id_message = 1, 
+                        message_text = node.text, 
+                        last_button_id = node.id,
+                        time = datetime.now())
+        call.message.from_user.id = id_chat
+
+        self.button_handler(node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, id_chat, node.text, 1, datetime.now(), id_chat, call.message)
+
+        # utils.transition_into_node('question_counters_1', call.message.chat.id)
+
+
 bot = Bot()

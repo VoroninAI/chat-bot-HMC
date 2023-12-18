@@ -39,7 +39,10 @@ class Node:
         class_name = str(self.class_name) if not self.class_name is None else 'None'
         buttons = str(self.buttons) if not self.buttons is None else 'None'
         db_field_name = str(self.db_field_name) if not self.db_field_name is None else 'None'
-        return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + ' db_field_name=' + db_field_name + ')'
+        class_number = str(self.class_number) if not self.class_number is None else 'None'
+
+        return 'Node(id=' + id + ', class_name=' + class_name + ' buttons=' + buttons + \
+               ', db_field_name=' + db_field_name + ', class_number=' + class_number + ')'
 
 
 class Graph:
@@ -163,11 +166,16 @@ class Graph:
             subclass_name = None
             if 'subclass_name' in q_content and q_content['subclass_name'] is not None:
                 subclass_name = q_content['subclass_name']
+            
+            class_number = None
+            if 'class_number' in q_content and q_content['class_number'] is not None:
+                class_number = q_content['class_number']
 
             cur_node = self.create_node(q_content['text'], parent_id, q_class_name, 
                                         q_content['node_type'], buttons, 
                                         db_field_name = db_field_name, 
                                         input_type = q_content['input_type'],
+                                        class_number = class_number,
                                         rk_name = rk_name,
                                         subclass_name = subclass_name)
             self.add_node(cur_node, False)
@@ -197,9 +205,13 @@ class Graph:
                 subclass_name = None
                 if 'subclass_name' in content and content['subclass_name'] is not None:
                     subclass_name = content['subclass_name']
+                
+                class_number = None
+                if 'class_number' in content and content['class_number'] is not None:
+                    class_number = content['class_number']
 
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'], 
-                                            [], rk_name = rk_name, subclass_name = subclass_name) 
+                                            [], class_number=class_number, rk_name = rk_name, subclass_name = subclass_name) 
                 self.add_node(cur_node, False)
                 self.dfs(cur_node, content['buttons'])
                 continue
@@ -221,7 +233,7 @@ class Graph:
                 cur_node = self.create_node(content['text'], node.id, name, content['node_type'],
                                             buttons, content['input_type'], class_number, 
                                             db_field_name = db_field_name, rk_name = rk_name, 
-                                            subclass_name = subclass_name) 
+                                            subclass_name = subclass_name)
 
             # добавляем вершину в граф
             self.add_node(cur_node, False)
@@ -264,11 +276,15 @@ class Graph:
         subclass_name = None
         if 'subclass_name' in json_dct and json_dct['subclass_name'] is not None:
             subclass_name = json_dct['subclass_name']
+
+        class_number = None
+        if 'class_number' in json_dct and json_dct['class_number'] is not None:
+            class_number = json_dct['class_number']
     
         node = self.create_node(button_text, self.parent_id_for_start, 
                                 start_key, json_dct['node_type'], buttons, 
-                                button_input_type, db_field_name = 
-                                db_field_name, rk_name = rk_name,
+                                button_input_type, class_number = class_number,
+                                db_field_name = db_field_name, rk_name = rk_name,
                                 subclass_name = subclass_name)
 
         self.add_node(node, True)

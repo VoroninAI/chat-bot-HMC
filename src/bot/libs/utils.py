@@ -105,6 +105,9 @@ class Utils:
             "entrance": Checker.numbers,
             "floor": Checker.numbers,
             "count": Checker.check_numbers,
+            "counter_1": Checker.check_numbers,
+            "counter_2": Checker.check_numbers,
+            "counter_3": Checker.check_numbers,
             "BUTTOMS": Checker.ok_dict,
             "BUTTOMS AND TEXT": Checker.ok_dict,
             "TEXT": Checker.ok_dict
