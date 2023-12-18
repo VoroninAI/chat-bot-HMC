@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, ForeignKey
 from .base import DeclarativeBase
 from sqlalchemy.dialects.postgresql import REAL
 from .tblCounterdata import tblCounterdata
-from .enums import enumtariffType
+
 
 class tblMDValues(DeclarativeBase):
     __tablename__ = 'tblMDValues'

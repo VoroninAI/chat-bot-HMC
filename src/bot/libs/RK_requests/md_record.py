@@ -21,6 +21,30 @@ def get_houses_premises_meters(data: list) -> list:
 
     return output
 
+def get_metersdata(id_user, request):
+    data = {
+        'ticket_id': str(uuid.uuid4()),
+        'request_type': 'getDeclarant',
+        'request_data': {
+            'PhoneNumber': request['phone_number'],
+        }
+    }
+
+    output = bot_config.RK(data)
+    houses_premises_meters = get_houses_premises_meters(output['output']['addresses'])
+    
+    # Получаем текущие данные по пользователю
+    real_house, real_premise, _ = tbl_homedata.get_house_premise_ids(bot_config.session, id_user, {'id_homedata': request['id_homedata']}) 
+    
+    # Сравниваем, понимаем какие показания счетчиков нужны действительно
+    new_meters = None
+    for house, premise, meters in houses_premises_meters:
+        if house == real_house and real_premise == premise:
+            new_meters = meters
+            break
+
+    return new_meters
+
 def form_request_md_record(id_user, request: dict) -> dict[str, Any]:
     declarant_id = None
 
@@ -31,39 +55,32 @@ def form_request_md_record(id_user, request: dict) -> dict[str, Any]:
 
     get_user_info(id_user, id_user)
 
-    # # Сравниваем, понимаем какие показания счетчиков нужны действительно
-    # TODO: найти нужный счетчик, составить запрос
-    counter_values = tbl_mdvalues.get_values(bot_config.session, request['id_counterdata'])
+    meters_data = get_metersdata(id_user, request)
+
+    for i in range(len(meters_data)):
+        if meters_data[i]['meterId'] != None\
+            and meters_data[i]['meterId'] == request['id_meter']:
+            for j in range(len(meters_data[i]['values'])):
+                match meters_data[i]['values'][j]['tariffType']:
+                    case 1:
+                        if request['counter_1'] != 0.0:
+                            meters_data[i]['values'][j]['currentValue'] = float(request['counter_1'])
+                            meters_data[i]['values'][j]['previousValue'] = float(request['prev_counter_1'])
+                    case 2:
+                        if request['counter_2'] != 0.0:
+                            meters_data[i]['values'][j]['currentValue'] = float(request['counter_2'])
+                            meters_data[i]['values'][j]['previousValue'] = float(request['prev_counter_2'])
+                    case 3:
+                        if request['counter_3'] != 0.0:
+                            meters_data[i]['values'][j]['currentValue'] = float(request['counter_3'])
+                            meters_data[i]['values'][j]['previousValue'] = float(request['prev_counter_3'])
+
     data = {
         'HouseId':      int(request['id_house']),
         'PremiseId':    int(request['id_premise']),
         'IsResidental': request['is_residential'],
         'DeclarantId':  int(declarant_id),
-        'MetersData': [{
-            'meterId':         request['id_meter'],
-            'type':            request['counter_type'],
-            'typeDescription': request['type_description'],
-            'name':            request['name'],
-            'location':        request['location'],
-            'values':          []
-        }]
+        'MetersData': meters_data
     }
-    tariff_value_name = {
-        1: 'counter_1',
-        2: 'counter_2',
-        3: 'counter_3'
-    }
-    import pprint
-
-    for value in counter_values:
-        val = {
-            'tariffType': value['tariff_type'],
-            'previousValue': value['previos_value'],
-            'currentValue': value['current_value']
-        }
-        count_name = tariff_value_name[value['tariff_type']]
-        val['currentValue'] = float(request[count_name])
-        data['MetersData'][0]['values'].append(val)
-
-    pprint.pprint(data)
+                
     return data
