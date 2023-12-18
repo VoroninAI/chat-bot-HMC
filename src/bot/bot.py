@@ -119,13 +119,27 @@ class Bot:
         Args:
             message (dict): объект сообщения
         """
+        
         try:
             logger.info(f'Обработка сообщения от пользователя {message.from_user.id} в message_handeler')
             logger.info(f'Сообщение: \"{message.text}\"')
 
+            
             if is_timeout_expired(message):
                 return
+            
+            phone_number =  self.check_phone_in_bd(message)
 
+            if phone_number is None:
+                get_phone_number(message)
+                return
+            # phone_number = self.check_phone_in_bd(message)
+            user_data = tbl_users.get_user_data(bot_config.session, message.from_user.id)
+            if (not user_data is None and 
+            (not 'phone_number' in user_data.keys() or user_data['phone_number'] is None)):
+                # self.contact_handler(message)
+                phone_number = tbl_users.get_phone_number(bot_config.session, message.from_user.id)
+            
             id_chat = message.chat.id
             id_user = message.from_user.id
             message.text = utils.clear_text(message.text)
@@ -673,14 +687,7 @@ class Bot:
         message_dt = utils.message_datatime(message)
         
         utils.add_new_user(id_user, id_chat, 0)
-
-        phone_number = tbl_users.get_phone_number(bot_config.session, id_user)
-
-        if phone_number is None:
-            request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
-
-            if not request_fields is None and 'phone_number' in request_fields.keys():
-                phone_number = request_fields['phone_number']
+        phone_number =  self.check_phone_in_bd(message)
 
         if phone_number is None:
             get_phone_number(message)
@@ -755,6 +762,14 @@ class Bot:
         message.text = '/start'
         self.command_start(message)
 
+    def check_phone_in_bd(self, message):
+        phone_number = tbl_users.get_phone_number(bot_config.session, message.from_user.id)
+
+        if phone_number is None:
+            request_fields = tbl_requests.get_fields(bot_config.session, message.chat.id)
+
+            if not request_fields is None and 'phone_number' in request_fields.keys():
+                phone_number = request_fields['phone_number']
 
     def counters_verification_answer(self, call):
         print('counters_verification_answer')
