@@ -22,7 +22,7 @@ class CRUD_tblUsers:
             request = db.query(self.model.id_user) \
                         .filter_by(id_user=id_user) \
                         .first()
-        return request is not None
+            return request is not None
 
 
     def add(self, 

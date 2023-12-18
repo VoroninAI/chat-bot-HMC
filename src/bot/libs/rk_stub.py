@@ -91,7 +91,6 @@ class RK_Pipeline:
             request_data, cls = self.load_data(data=request['request_data'], 
                                           load_type=request['request_type'])
         except ValidationError as e:
-            # raise
             status_code, msg = -1, 'Ошибка в формате тела запроса'
             logger.error(e)
 
