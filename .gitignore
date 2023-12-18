@@ -7,7 +7,7 @@ lib
 *__pycache__
 .venv
 .vs*
-models
+src/neuro_module/models
 .log
 log
 .cache

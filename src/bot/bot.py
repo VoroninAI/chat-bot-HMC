@@ -780,10 +780,12 @@ class Bot:
         counter['counter_2'] = 0.0 if len(mdvalues) < 2 else None
         counter['counter_3'] = 0.0 if len(mdvalues) < 3 else None
 
-        tarrif_type = 1
+        tariff_type = 1
         for i, val in enumerate(mdvalues):
             counter['prev_counter_' + str(val['tariff_type'])] = val['previos_value']
+            tariff_type = max(tariff_type, val['tariff_type'])
 
+        counter['tariff_type'] = tariff_type
         tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
         node = bot_config.graph.get_node_by_name('question_counters_1')
