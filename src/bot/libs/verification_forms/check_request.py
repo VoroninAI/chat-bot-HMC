@@ -179,7 +179,11 @@ def make_request_text(request_fields: dict) -> str:
                 if field in request_fields.keys() and \
                    request_fields[field] is not None and \
                    request_fields[field] != '':
-        
+                    
+                    if field == 'counter_2' and request_fields['tariff_type'] < 2 or \
+                        field == 'counter_3' and request_fields['tariff_type'] < 3 :
+                        continue
+
                     request_text +=  bot_config.fields_users_names[field] + \
                                      ': ' + request_fields[field] + '\n'
             request_text += '\n'

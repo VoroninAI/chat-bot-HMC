@@ -780,6 +780,7 @@ class Bot:
         counter['counter_2'] = 0.0 if len(mdvalues) < 2 else None
         counter['counter_3'] = 0.0 if len(mdvalues) < 3 else None
 
+        tarrif_type = 1
         for i, val in enumerate(mdvalues):
             counter['prev_counter_' + str(val['tariff_type'])] = val['previos_value']
 

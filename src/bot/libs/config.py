@@ -95,7 +95,7 @@ class BotConfig():
             self.counter_type = json.load(f)
         
         self.address_fields = ['city', 'street', 'building', 'apartment', 'floor', 'entrance']
-        self.counter_fields = ['type_description', 'name', 'location', 'current_value', 'count']
+        self.counter_fields = ['type_description', 'name', 'location', 'tariff_type', 'current_value', 'counter_1', 'counter_2', 'counter_3']
         self.name_fields = ['last_name', 'first_name', 'middle_name']
         self.edit_fields = ['city', 'street', 'building', 'apartment', 'floor', 'entrance', 'count', 'last_name', 'first_name', 'middle_name']
 

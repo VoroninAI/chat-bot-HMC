@@ -34,7 +34,7 @@ class CRUD_tblMDValues:
                     'id_counterdata': val.id_counterdata,
                     'tariff_type':    val.tariff_type,
                     'previos_value':  val.previos_value,
-                    'current_value':  val.current_value
+                    'current_value':  val.current_value,
                 }
                 values_list.append(values_dict)
             return values_list
