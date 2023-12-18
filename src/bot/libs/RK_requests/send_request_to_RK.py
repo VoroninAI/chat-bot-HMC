@@ -203,8 +203,8 @@ def form_request(id_user, request):
 
 @error_wrapper(message=f'Ошибка при отправке заявки в РК модуля')
 def send_request(rk_request):
-    response = None
-    # response = bot_config.rk(rk_request)
+    # response = None
+    response = bot_config.rk(rk_request)
     return response
     
 @error_wrapper(message=f'Ошибка при обработке ответа от РК модуля')
