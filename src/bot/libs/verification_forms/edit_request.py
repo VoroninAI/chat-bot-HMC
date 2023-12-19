@@ -20,52 +20,67 @@ def edit_request_field_verification_form(id_user: int, id_chat: int) -> None:
 
     request_fields = utils.get_all_request_fields(id_chat)
 
-    tree_in_row = 0
-    _list = []
-    keyboard = []
+    # tree_in_row = 0
+    buttons = []
+    # keyboard = []
+    callback_names = []
 
-    if 'count' in request_fields:
-        _list.append(types.InlineKeyboardButton(bot_config.fields_users_names['counter_type'], 
-                                                callback_data = 'edit_field_' + 'counter_type'))
+    if 'counter_1' in request_fields:
+        counter_fields = ['counter_type', 'counter_1']
+
+        for field in counter_fields:
+            buttons.append(bot_config.fields_users_names[field])
+            callback_names.append(field)
         
-        del request_fields['counter_type']
-        _list.append(types.InlineKeyboardButton(bot_config.fields_users_names['count'], 
-                                                callback_data = 'edit_field_' + 'count'))
+        if request_fields['tariff_type'] > 1:
+            buttons.append(bot_config.fields_users_names['counter_2'])
+            callback_names.append('counter_2')
         
-        del request_fields['count']
-        keyboard.append(_list)
-        _list = []
-        for i, field in enumerate(request_fields):
-            if field in bot_config.fields_users_names.keys() and \
-                not request_fields[field] is None and \
-                field != 'subclass':
+        if request_fields['tariff_type'] > 2:
+            buttons.append(bot_config.fields_users_names['counter_3'])
+            callback_names.append('counter_3')
+        
+        # buttons.append(types.InlineKeyboardButton(bot_config.fields_users_names['counter_type'], 
+        #                                         callback_data = 'edit_field_' + 'counter_type'))
+        
+        # # del request_fields['counter_type']
+        # buttons.append(types.InlineKeyboardButton(bot_config.fields_users_names['count'], 
+        #                                         callback_data = 'edit_field_' + 'count'))
+        
+        # del request_fields['count']
+        # keyboard.append(buttons)
+        # buttons = []
+        # for i, field in enumerate(request_fields):
+        #     if field in bot_config.fields_users_names.keys() and \
+        #         not request_fields[field] is None and \
+        #         field != 'subclass':
                 
-                if tree_in_row < 2:
-                    _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
-                                                callback_data = 'edit_field_' + field))
-                    tree_in_row += 1
-                else:
-                    #создаем новую строку, чтобы потом добавлять в нее кнопки
-                    tree_in_row = 0
-                    keyboard.append(_list)
-                    _list = []
-                    _list.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
-                                                callback_data = 'edit_field_' + field))
-                    tree_in_row += 1
-            if i == len(request_fields)-1:
-                keyboard.append(_list)
-    else:
-        fields = list(request_fields.keys())
-        buttons = []
-        callback_names = []
+        #         if tree_in_row < 2:
+        #             buttons.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+        #                                         callback_data = 'edit_field_' + field))
+        #             tree_in_row += 1
+        #         else:
+        #             #создаем новую строку, чтобы потом добавлять в нее кнопки
+        #             tree_in_row = 0
+        #             keyboard.append(buttons)
+        #             buttons = []
+        #             buttons.append(types.InlineKeyboardButton(bot_config.fields_users_names[field], 
+        #                                         callback_data = 'edit_field_' + field))
+        #             tree_in_row += 1
+        #     if i == len(request_fields)-1:
+        #         keyboard.append(buttons)
+        # edit_fields = bot_config.fields_users_names.keys()
 
-        for field in fields:
-            if field in bot_config.edit_fields:
-                buttons.append(bot_config.fields_users_names[field])
-                callback_names.append(field)
+    edit_fields = bot_config.edit_fields
 
-        keyboard = utils.make_markup_buttons(buttons, 'edit_field_', callback_names = callback_names)
+    fields = list(request_fields.keys())
 
+    for field in fields:
+        if field in edit_fields:
+            buttons.append(bot_config.fields_users_names[field])
+            callback_names.append(field)
+
+    keyboard = utils.make_markup_buttons(buttons, 'edit_field_', callback_names = callback_names)
 
     reply_markup = types.InlineKeyboardMarkup(keyboard)
     bot_config.bot.send_message(id_user, Messages.edit_field.value, reply_markup = reply_markup) 
@@ -83,12 +98,13 @@ def edit_request_field_verification_answer(call) -> None:
         message.chat.id = id_chat
 
         if 'id_homedata' in request_fields.keys():
-            counters_verification_form(id_chat, request_fields['id_homedata'], message)
+            counters_verification_form(id_chat, request_fields['id_homedata'])
         else:
             from .choose_address import choose_address_verification_form
             choose_address_verification_form(id_chat, message)
         return
 
+    tbl_requests.update_fields(bot_config.session, id_chat, {field: None})
     node_name = bot_config.fields_system_names[field]
     logger.debug(f'Пользователь {call.message.chat.id} выбрал поле для редактирования {node_name}')
     utils.transition_into_node(node_name, id_chat)

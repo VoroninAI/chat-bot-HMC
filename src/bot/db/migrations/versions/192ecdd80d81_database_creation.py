@@ -67,9 +67,6 @@ def upgrade() -> None:
     sa.Column('type_description', sa.VARCHAR(length=1024), nullable=True),
     sa.Column('name', sa.TEXT(), nullable=True),
     sa.Column('location', sa.VARCHAR(length=128), nullable=True),
-    sa.Column('tariff_type', sa.Integer(), nullable=True),
-    sa.Column('previos_value', sa.REAL(), nullable=True),
-    sa.Column('current_value', sa.REAL(), nullable=True),
     sa.ForeignKeyConstraint(['id_homedata'], ['tblHomedata.id_homedata'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_counterdata')
     )
@@ -114,6 +111,15 @@ def upgrade() -> None:
     sa.Column('expt_stage', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['id_chat'], ['tblChats.id_chat'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id_ticket')
+    )
+    op.create_table('tblMDValues',
+    sa.Column('id_value', sa.Integer(), nullable=False),
+    sa.Column('id_counterdata', sa.Integer(), nullable=False),
+    sa.Column('tariff_type', sa.Integer(), nullable=True),
+    sa.Column('previos_value', sa.REAL(), nullable=True),
+    sa.Column('current_value', sa.REAL(), nullable=True),
+    sa.ForeignKeyConstraint(['id_counterdata'], ['tblCounterdata.id_counterdata'], ondelete='CASCADE'),
+    sa.PrimaryKeyConstraint('id_value')
     )
     # ### end Alembic commands ###
 

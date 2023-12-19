@@ -97,7 +97,7 @@ def neural_handler(message) -> None:
     bot_config.verification_started = True
 
     ner_request['text'] = message.text
-    
+
     tbl_requests.update_fields(bot_config.session, message.chat.id, ner_request)
     if _class == 6:
         _class = 1

@@ -176,10 +176,9 @@ class CRUD_tblRequests:
             return
         
         for key, value in fields.items():
-            # if value == '' or value is None:
-            #     continue
             request_fields[key] = value
 
+        print(f'{request_fields=}')
         with session.begin() as db:
                 db.query(self.model) \
                 .filter(tblRequests.id_chat == id_chat) \
