@@ -185,13 +185,16 @@ class Bot:
             if node is None and parent_node is not None:
                 child_node = bot_config.graph.get_child_node(parent_node.id)
 
+                print(f'{parent_node=}')
                 if parent_node.db_field_name is not None:
                     tmp_node = parent_node
 
                     if parent_node.db_field_name in request_fields and \
                        request_fields[parent_node.db_field_name] is not None:
+                        print(request_fields[parent_node.db_field_name])
                         tmp_node = bot_config.graph.get_child_node(parent_node.id)
                     
+                    print(f'{tmp_node=}')
                     tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
                                         tmp_node.db_field_name, message.text)
 
@@ -476,7 +479,7 @@ class Bot:
                                         field, 
                                         choosen_address[field])
 
-            counters_verification_form(id_user, choosen_address['home_id'], call.message, node)
+            counters_verification_form(id_user, choosen_address['home_id'])
 
         elif call.data =='del_addr':
             delete_address_verification_form(call)
@@ -762,6 +765,7 @@ class Bot:
         message.text = '/start'
         self.command_start(message)
 
+
     def check_phone_in_bd(self, message):
         phone_number = tbl_users.get_phone_number(bot_config.session, message.from_user.id)
 
@@ -770,6 +774,9 @@ class Bot:
 
             if not request_fields is None and 'phone_number' in request_fields.keys():
                 phone_number = request_fields['phone_number']
+
+        return phone_number
+
 
     def counters_verification_answer(self, call):
         print('counters_verification_answer')

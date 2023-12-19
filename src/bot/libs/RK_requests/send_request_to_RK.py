@@ -178,7 +178,7 @@ def update_data(id_user, id_chat):
 
     return request
 
-# @error_wrapper(message=f'Ошибка при сборке заявки для RK модуля')
+@error_wrapper(message=f'Ошибка при сборке заявки для RK модуля')
 def form_request(id_user, request):
     request_body, request_type = None, None
 
