@@ -104,9 +104,9 @@ class BotConfig():
             drivername="postgresql",
             username="postgres",
             password='postgres',
-            port='5433',
-            # host="172.20.6.160",
-            host = "localhost",
+            port='5432',
+            host="172.20.6.160",
+            # host = "localhost",
             database="postgres"
         )
         engine = create_engine(url)
