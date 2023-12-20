@@ -1,5 +1,5 @@
 from libs.utils import utils
-from libs.config import bot_config, Messages
+from libs.config import bot_config, Messages, Buttons
 from db.crud import tbl_messages, tbl_requests, tbl_users, tbl_chats
 from telebot import types
 from libs.verification_forms._class import start_after_verification_message_object
@@ -33,7 +33,7 @@ def get_phone_number(message):
                     time = utils.message_datatime(message))
 
     markup = types.ReplyKeyboardMarkup(one_time_keyboard=True, resize_keyboard=True)
-    key = types.KeyboardButton('Поделиться своим номером телефона', request_contact=True)
+    key = types.KeyboardButton(Buttons.get_contact.value, request_contact=True)
     markup.add(key)
     bot_config.bot.send_message(message.from_user.id, Messages.start.value, reply_markup=markup)
 

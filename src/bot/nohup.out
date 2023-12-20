@@ -1,47 +1,40 @@
 Установка соединения с Кроликом
 Успешное соединение с Кроликом
-[2023-12-19 11:27:10,397: INFO] Started bot
-[2023-12-19 11:27:23,451: INFO] Введена команда /start пользователем 480752336
-[2023-12-19 11:27:23,451: INFO] Добавление пользователя 480752336 в БД
-Traceback (most recent call last):
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 145, in __init__
-    self._dbapi_connection = engine.raw_connection()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3292, in raw_connection
-    return self.pool.connect()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 452, in connect
-    return _ConnectionFairy._checkout(self)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1269, in _checkout
-    fairy = _ConnectionRecord.checkout(pool)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 716, in checkout
-    rec = pool._do_get()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 169, in _do_get
-    with util.safe_reraise():
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
-    raise exc_value.with_traceback(exc_tb)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 167, in _do_get
-    return self._create_connection()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 393, in _create_connection
-    return _ConnectionRecord(self)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 678, in __init__
-    self.__connect()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 902, in __connect
-    with util.safe_reraise():
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
-    raise exc_value.with_traceback(exc_tb)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 898, in __connect
-    self.dbapi_connection = connection = pool._invoke_creator(self)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 637, in connect
-    return dialect.connect(*cargs, **cparams)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 616, in connect
-    return self.loaded_dbapi.connect(*cargs, **cparams)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/psycopg2/__init__.py", line 122, in connect
-    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
-psycopg2.OperationalError: connection to server at "localhost" (127.0.0.1), port 5433 failed: Connection refused
-	Is the server running on that host and accepting TCP/IP connections?
+[2023-12-19 15:07:29,205: INFO] Started bot
+[2023-12-19 15:07:30,258: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:07:30,258: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:07:30,301: INFO] Заполнение информациио пользователе из БД в tbl_requests
+update_fields
+[2023-12-19 15:07:30,320: DEBUG] skip_non_empty_fields node.class_name='телефон'
+[2023-12-19 15:07:30,322: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:07:30,325: DEBUG] skip_non_empty_fields node.class_name='start'
+[2023-12-19 15:07:30,327: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:07:30,327: INFO] Сообщение: "Здравствуйте! Это ЖКХ бот, здесь вы можете
 
+❓ отправить заявку о проблеме в управляющую компанию
+❓ передать показания счетчиков
 
-The above exception was the direct cause of the following exception:
+Для этого напишите вашу проблему или выберите тип проблемы через кнопки"
+Установка соединения с Кроликом
+Успешное соединение с Кроликом
+[2023-12-19 15:07:41,516: INFO] Started bot
+[2023-12-19 15:07:47,032: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:07:47,032: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:07:47,082: INFO] Заполнение информациио пользователе из БД в tbl_requests
+update_fields
+[2023-12-19 15:07:47,095: DEBUG] skip_non_empty_fields node.class_name='телефон'
+[2023-12-19 15:07:47,097: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:07:47,100: DEBUG] skip_non_empty_fields node.class_name='start'
+[2023-12-19 15:07:47,103: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:07:47,103: INFO] Сообщение: "Здравствуйте! Это ЖКХ бот, здесь вы можете
 
+❓ отправить заявку о проблеме в управляющую компанию
+❓ передать показания счетчиков
+
+Для этого напишите вашу проблему или выберите тип проблемы через кнопки"
+[2023-12-19 15:08:10,095: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:08:10,096: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:08:10,119: INFO] Получение контакта пользователя 480752336
 Traceback (most recent call last):
   File "/home/chatbot/code/chatbot/src/bot/bot.py", line 828, in <module>
     bot = Bot()
@@ -61,68 +54,85 @@ Traceback (most recent call last):
     result = handler['function'](message)
   File "/home/chatbot/code/chatbot/src/bot/bot.py", line 52, in command_start_handle
     self.command_start(message)
-  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 692, in command_start
-    utils.add_new_user(id_user, id_chat, 0)
-  File "/home/chatbot/code/chatbot/src/bot/libs/utils.py", line 332, in add_new_user
-    tbl_users.add(bot_config.session, id_user)
-  File "/home/chatbot/code/chatbot/src/bot/db/crud/crud_tblUsers.py", line 42, in add
-    user_exists = self.exists(session, id_user)
-  File "/home/chatbot/code/chatbot/src/bot/db/crud/crud_tblUsers.py", line 24, in exists
-    .first()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 2748, in first
-    return self.limit(1)._iter().first()  # type: ignore
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/orm/query.py", line 2847, in _iter
-    result: Union[ScalarResult[_T], Result[_T]] = self.session.execute(
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2306, in execute
-    return self._execute_internal(
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2178, in _execute_internal
-    conn = self._connection_for_bind(bind)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 2045, in _connection_for_bind
-    return trans._connection_for_bind(engine, execution_options)
-  File "<string>", line 2, in _connection_for_bind
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/orm/state_changes.py", line 139, in _go
-    ret_value = fn(self, *arg, **kw)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/orm/session.py", line 1143, in _connection_for_bind
-    conn = bind.connect()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3268, in connect
-    return self._connection_cls(self)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 147, in __init__
-    Connection._handle_dbapi_exception_noconnection(
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 2430, in _handle_dbapi_exception_noconnection
-    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 145, in __init__
-    self._dbapi_connection = engine.raw_connection()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/base.py", line 3292, in raw_connection
-    return self.pool.connect()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 452, in connect
-    return _ConnectionFairy._checkout(self)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 1269, in _checkout
-    fairy = _ConnectionRecord.checkout(pool)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 716, in checkout
-    rec = pool._do_get()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 169, in _do_get
-    with util.safe_reraise():
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
-    raise exc_value.with_traceback(exc_tb)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/impl.py", line 167, in _do_get
-    return self._create_connection()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 393, in _create_connection
-    return _ConnectionRecord(self)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 678, in __init__
-    self.__connect()
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 902, in __connect
-    with util.safe_reraise():
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/util/langhelpers.py", line 146, in __exit__
-    raise exc_value.with_traceback(exc_tb)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/pool/base.py", line 898, in __connect
-    self.dbapi_connection = connection = pool._invoke_creator(self)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/create.py", line 637, in connect
-    return dialect.connect(*cargs, **cparams)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/sqlalchemy/engine/default.py", line 616, in connect
-    return self.loaded_dbapi.connect(*cargs, **cparams)
-  File "/home/chatbot/.local/lib/python3.10/site-packages/psycopg2/__init__.py", line 122, in connect
-    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
-sqlalchemy.exc.OperationalError: (psycopg2.OperationalError) connection to server at "localhost" (127.0.0.1), port 5433 failed: Connection refused
-	Is the server running on that host and accepting TCP/IP connections?
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 696, in command_start
+    get_phone_number(message)
+  File "/home/chatbot/code/chatbot/src/bot/libs/quick_commands.py", line 36, in get_phone_number
+    key = types.KeyboardButton(Buttons.get_contact.value, request_contact=True)
+NameError: name 'Buttons' is not defined
+Установка соединения с Кроликом
+Успешное соединение с Кроликом
+[2023-12-19 15:08:35,889: INFO] Started bot
+[2023-12-19 15:08:39,223: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:08:39,223: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:08:39,263: INFO] Получение контакта пользователя 480752336
+[2023-12-19 15:08:45,992: INFO] Получение информации о пользователе 480752336 в РосКвартале (get_user_info)
+[2023-12-19 15:08:45,992: INFO] Запрос валиден.
+[2023-12-19 15:08:57,280: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:08:57,280: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:08:57,288: INFO] Заполнение информациио пользователе из БД в tbl_requests
+update_fields
+[2023-12-19 15:08:57,307: DEBUG] skip_non_empty_fields node.class_name='телефон'
+[2023-12-19 15:08:57,316: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:08:57,328: DEBUG] skip_non_empty_fields node.class_name='start'
+[2023-12-19 15:08:57,332: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:08:57,332: INFO] Сообщение: "Здравствуйте! Это ЖКХ бот, здесь вы можете
 
-(Background on this error at: https://sqlalche.me/e/20/e3q8)
+❓ отправить заявку о проблеме в управляющую компанию
+❓ передать показания счетчиков
+
+Для этого напишите вашу проблему или выберите тип проблемы через кнопки"
+[2023-12-19 15:09:00,268: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:00,268: INFO] Сообщение: "Отправить заявку о проблеме"
+[2023-12-19 15:09:00,275: INFO] Данные прошли проверку
+[2023-12-19 15:09:00,275: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:00,295: DEBUG] skip_non_empty_fields node.class_name='Отправить заявку о проблеме'
+[2023-12-19 15:09:00,295: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:00,295: INFO] Сообщение: "Выберете тип проблемы"
+[2023-12-19 15:09:02,108: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:02,108: INFO] Сообщение: "Сантехника"
+[2023-12-19 15:09:02,120: INFO] Данные прошли проверку
+[2023-12-19 15:09:02,121: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:02,156: DEBUG] skip_non_empty_fields node.class_name='Сантехника'
+[2023-12-19 15:09:02,156: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:02,156: INFO] Сообщение: "Выберете тип проблемы"
+[2023-12-19 15:09:03,462: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:03,462: INFO] Сообщение: "ХВС"
+[2023-12-19 15:09:03,474: INFO] Данные прошли проверку
+[2023-12-19 15:09:03,493: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:03,496: DEBUG] skip_non_empty_fields node.class_name='ХВС'
+[2023-12-19 15:09:03,497: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:03,497: INFO] Сообщение: "Опишите вашу проблему:"
+[2023-12-19 15:09:14,639: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:14,639: INFO] Сообщение: "f"
+[2023-12-19 15:09:14,642: INFO] Данные прошли проверку
+parent_node=Node(id=14, class_name=ХВС buttons=[], db_field_name=subclass, class_number=None)
+tmp_node=Node(id=14, class_name=ХВС buttons=[], db_field_name=subclass, class_number=None)
+[2023-12-19 15:09:14,662: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:14,662: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:09:14,668: DEBUG] skip_non_empty_fields node.class_name='address'
+[2023-12-19 15:09:14,670: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:14,675: DEBUG] skip_non_empty_fields node.class_name='город'
+[2023-12-19 15:09:14,677: DEBUG] Выбор адреса пользователем 480752336
+choose_address_verification_answer
+[2023-12-19 15:09:16,557: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:16,557: INFO] Сообщение: "Выбран адрес 8"
+[2023-12-19 15:09:17,166: INFO] Проверка адреса в РосКвартале для пользователя 480752336 (check_address)
+[2023-12-19 15:09:17,171: INFO] Запрос валиден.
+update_fields
+request_fields={'city': 'г Курск', 'text': ' f', 'street': 'ул Дейнеки', 'building': '9', 'subclass': 'f', 'apartment': '12', 'last_name': 'потапова', 'first_name': 'екатерина', 'id_homedata': 53, 'middle_name': 'михайловна', 'phone_number': '+79004605605', 'id_house': 12075, 'id_premise': 154397, 'is_residential': True, 'is_active': True}
+[2023-12-19 15:09:18,451: INFO] Адрес валиден
+[2023-12-19 15:09:18,451: INFO] Добавление пользователя 480752336 к адресу в РосКвартале (add_declarant)
+[2023-12-19 15:09:18,453: INFO] Запрос валиден.
+[2023-12-19 15:09:19,244: INFO] Пользователь 480752336 добавлен к адресу id_house=12075
+get_all_request_fields
+[2023-12-19 15:09:19,246: INFO] Подтверждение заявки класса 3 у пользователя 480752336
+[2023-12-19 15:09:21,866: INFO] Пользователь подтвердил правильность заполнения полей заявки
+[2023-12-19 15:09:21,866: INFO] Подтверждение отправки заявки пользователем 480752336
+[2023-12-19 15:09:23,448: INFO] Пользователь 480752336 подтвердил отправку заявки
+[2023-12-19 15:09:23,448: INFO] Начало сценария отправки запроса в РК модуль. Пользователь 480752336
+get_all_request_fields
+[2023-12-19 15:09:23,461: INFO] Поиск id_homedata в БД
+[2023-12-19 15:09:23,487: INFO] Обновлены данные пользователя 480752336
+get_all_request_fields
+[2023-12-19 15:09:23,489: INFO] Запрос валиден.
+[2023-12-19 15:09:24,972: INFO] Заявка 11863, отправлена в РосКвартал от пользователя 480752336
