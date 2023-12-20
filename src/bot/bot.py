@@ -807,17 +807,31 @@ class Bot:
         counter['tariff_type'] = tariff_type
         tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
-        node = bot_config.graph.get_node_by_name('question_counters_1')
-
-        tbl_messages.add(bot_config.session,
+        print(counter['tariff_type'])
+        if counter['tariff_type'] == 1:
+            node = bot_config.graph.get_node_by_name('question_counters_1')
+            node.text = 'Введите показания:'
+            tbl_messages.add(bot_config.session,
                         id_chat = id_chat,
                         tg_id_message = 1, 
                         message_text = node.text, 
                         last_button_id = node.id,
                         time = datetime.now())
-        call.message.from_user.id = id_chat
+            call.message.from_user.id = id_chat
 
-        self.button_handler(node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, id_chat, node.text, 1, datetime.now(), id_chat, call.message)
+            self.button_handler(node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, id_chat, node.text, 1, datetime.now(), id_chat, call.message)
+        else:
+            node = bot_config.graph.get_node_by_name('question_counters_1')
+            node.text = 'Введите показания по тарифу 1:'
+            tbl_messages.add(bot_config.session,
+                            id_chat = id_chat,
+                            tg_id_message = 1, 
+                            message_text = node.text, 
+                            last_button_id = node.id,
+                            time = datetime.now())
+            call.message.from_user.id = id_chat
+
+            self.button_handler(node, bot_config.MAX_CNT_BUTTOMS_ON_KEYBOARD, id_chat, node.text, 1, datetime.now(), id_chat, call.message)
 
         # utils.transition_into_node('question_counters_1', call.message.chat.id)
 

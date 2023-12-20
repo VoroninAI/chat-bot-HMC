@@ -91,6 +91,10 @@ def edit_request_field_verification_answer(call) -> None:
     id_chat = call.message.chat.id
     bot_config.bot.edit_message_reply_markup(chat_id=id_chat, message_id=call.message.id, reply_markup=None)
 
+    if field in ['city','street','building','apartment']:
+        tbl_requests.update_fields(bot_config.session, id_chat, {'counter_type': None})
+        # tbl_requests.set_fields(bot_config.session, id_chat, call.message.from_user.id, 'counter_type', None)
+
     if field in ['counter_type', 'counter_place']:
         request_fields = tbl_requests.get_fields(bot_config.session, id_chat)
         message = call.message

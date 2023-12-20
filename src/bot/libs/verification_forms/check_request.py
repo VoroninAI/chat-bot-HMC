@@ -100,9 +100,11 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
 
 def check_counters(request_fields: dict, id_user: int) -> bool:
     logger.info(f'Проверка заполнения данных по счетчикам у пользователя {id_user}')
-
+    print('----------------------туты')
+    print(request_fields)
     # не выбран счетчик, переход на выбор счетчиков
-    if 'counter_type' not in request_fields:
+    if 'counter_type' not in request_fields or request_fields['counter_type'] is None:
+        print('----------------------туты')
         id_homedata = None
 
         if 'id_homedata' in request_fields.keys():
@@ -175,19 +177,37 @@ def make_request_text(request_fields: dict) -> str:
 
     if '_class' in request_fields:
         if request_fields['_class'] == Buttons.counters_text.value:
-            for field in bot_config.counter_fields:
-                if field in request_fields.keys() and \
-                   request_fields[field] is not None and \
-                   request_fields[field] != '':
+            if request_fields['tariff_type'] == 1:
+                for field in bot_config.counter_fields:
+                    if field in request_fields.keys() and \
+                    request_fields[field] is not None and \
+                    request_fields[field] != '':
+                            
+                        if field == 'counter_2' or field == 'counter_3':
+                            continue
+                        if field == 'counter_1':
+                            request_text +=  bot_config.fields_users_names['count'] + \
+                                        ': ' + str(request_fields[field]) + '\n'
+                        else:
+                            request_text +=  bot_config.fields_users_names[field] + \
+                                            ': ' + str(request_fields[field]) + '\n'
+                request_text += '\n'
+            else:
+                for field in bot_config.counter_fields:
                     
+                    if field in request_fields.keys() and \
+                    request_fields[field] is not None and \
+                    request_fields[field] != '':
+                        print(field, request_fields[field])
+                        # if field == 'counter_1' and request_fields['tariff_type'] == 1:
+                            
+                        if field == 'counter_2' and int(request_fields['tariff_type']) < 2 or \
+                            field == 'counter_3' and int(request_fields['tariff_type']) < 3 :
+                            continue
 
-                    if field == 'counter_2' and int(request_fields['tariff_type']) < 2 or \
-                        field == 'counter_3' and int(request_fields['tariff_type']) < 3 :
-                        continue
-
-                    request_text +=  bot_config.fields_users_names[field] + \
-                                     ': ' + str(request_fields[field]) + '\n'
-            request_text += '\n'
+                        request_text +=  bot_config.fields_users_names[field] + \
+                                        ': ' + str(request_fields[field]) + '\n'
+                request_text += '\n'
         else:
             request_text += bot_config.fields_users_names['_class'] + \
                             ': ' + request_fields['_class'] + ".\n\n"
