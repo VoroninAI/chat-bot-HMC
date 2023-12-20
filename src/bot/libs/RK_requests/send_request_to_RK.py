@@ -90,6 +90,7 @@ def old(id_user, id_chat):
             "AppealWorkName" : subclass_name_for_appeal,
         }
     }
+
     response = bot_config.rk(rk_request)
 
     if not is_response_correct(response, id_user, id_chat):
