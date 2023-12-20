@@ -100,9 +100,11 @@ def check_request_verification_form(id_user, id_chat, message=None) -> None:
 
 def check_counters(request_fields: dict, id_user: int) -> bool:
     logger.info(f'Проверка заполнения данных по счетчикам у пользователя {id_user}')
-
+    print('----------------------туты')
+    print(request_fields)
     # не выбран счетчик, переход на выбор счетчиков
-    if 'counter_type' not in request_fields:
+    if 'counter_type' not in request_fields or request_fields['counter_type'] is None:
+        print('----------------------туты')
         id_homedata = None
 
         if 'id_homedata' in request_fields.keys():
