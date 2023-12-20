@@ -90,7 +90,10 @@ def old(id_user, id_chat):
             "AppealWorkName" : subclass_name_for_appeal,
         }
     }
+    import pprint
+    pprint.pprint(rk_request)
     response = bot_config.rk(rk_request)
+    pprint.pprint(response)
 
     if not is_response_correct(response, id_user, id_chat):
         send_error_message(id_chat, id_user)

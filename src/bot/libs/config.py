@@ -61,9 +61,9 @@ class Messages(enum.Enum):
 
 class BotConfig():
     def __init__(self):
-        self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1: t.me/test_1_house_bot
+        # self.bot = TeleBot('5803330055:AAFuXwyJZOaMIzGdbuR8GEgNtNeyDeFtAkY') # test_v1: t.me/test_1_house_bot
         # self.bot = TeleBot('6229828030:AAFJuz2pXU7QTPQ21q9cw5vBczPqQ4zCSMI') # test_v2: t.me/test_jkx_v2_bot
-        # self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3: t.me/test_jkx_v3_bot
+        self.bot = TeleBot('6637241843:AAGlsQ4DUPpsftadl62-7WWrBRlHICOhDT8') # test_v3: t.me/test_jkx_v3_bot
         self.verification_started = False
 
         self.rmq = RabbitMQ()

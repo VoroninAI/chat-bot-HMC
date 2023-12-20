@@ -124,15 +124,15 @@ class Bot:
             logger.info(f'Обработка сообщения от пользователя {message.from_user.id} в message_handeler')
             logger.info(f'Сообщение: \"{message.text}\"')
 
-            
             if is_timeout_expired(message):
                 return
-            
+
             phone_number =  self.check_phone_in_bd(message)
 
             if phone_number is None:
                 get_phone_number(message)
                 return
+            
             # phone_number = self.check_phone_in_bd(message)
             user_data = tbl_users.get_user_data(bot_config.session, message.from_user.id)
             if (not user_data is None and 
@@ -151,7 +151,7 @@ class Bot:
 
             if last_button_id is None:
                 last_button_id = bot_config.start_node_id
-        
+
             parent_node = bot_config.graph.get_node_by_id(last_button_id)
 
             # Валидация текста
@@ -185,18 +185,18 @@ class Bot:
             if node is None and parent_node is not None:
                 child_node = bot_config.graph.get_child_node(parent_node.id)
 
-                print(f'{parent_node=}')
                 if parent_node.db_field_name is not None:
                     tmp_node = parent_node
 
                     if parent_node.db_field_name in request_fields and \
                        request_fields[parent_node.db_field_name] is not None:
-                        print(request_fields[parent_node.db_field_name])
                         tmp_node = bot_config.graph.get_child_node(parent_node.id)
                     
-                    print(f'{tmp_node=}')
-                    tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
-                                        tmp_node.db_field_name, message.text)
+                    if tmp_node.db_field_name == 'subclass':
+                        tbl_requests.set_subclass(bot_config.session, id_chat, tmp_node.rk_name)
+                    else:
+                        tbl_requests.set_fields(bot_config.session, id_user, id_chat, 
+                                            tmp_node.db_field_name, message.text)
 
                 if parent_node.input_type == 'BUTTOMS AND TEXT':
                     self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
@@ -322,9 +322,6 @@ class Bot:
             # TODO: добавить проверку что в реквестах есть все 
             # необходимые поля с адресом (адрес уже есть)
 
-        # print(f'{node.input_type=}')
-        # print(f'{request_fields=}')
-        # print(f'{node.db_field_name=}')
         if node.input_type == Buttons.counters_type.value and \
             ('id_homedata' not in request_fields or request_fields['id_homedata'] is None):
             tbl_requests.set_class(bot_config.session, id_chat, node.class_number)

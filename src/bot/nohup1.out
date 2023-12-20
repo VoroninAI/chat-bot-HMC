@@ -1,0 +1,223 @@
+Установка соединения с Кроликом
+Успешное соединение с Кроликом
+[2023-12-19 15:07:29,205: INFO] Started bot
+[2023-12-19 15:07:30,258: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:07:30,258: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:07:30,301: INFO] Заполнение информациио пользователе из БД в tbl_requests
+update_fields
+[2023-12-19 15:07:30,320: DEBUG] skip_non_empty_fields node.class_name='телефон'
+[2023-12-19 15:07:30,322: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:07:30,325: DEBUG] skip_non_empty_fields node.class_name='start'
+[2023-12-19 15:07:30,327: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:07:30,327: INFO] Сообщение: "Здравствуйте! Это ЖКХ бот, здесь вы можете
+
+❓ отправить заявку о проблеме в управляющую компанию
+❓ передать показания счетчиков
+
+Для этого напишите вашу проблему или выберите тип проблемы через кнопки"
+Установка соединения с Кроликом
+Успешное соединение с Кроликом
+[2023-12-19 15:07:41,516: INFO] Started bot
+[2023-12-19 15:07:47,032: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:07:47,032: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:07:47,082: INFO] Заполнение информациио пользователе из БД в tbl_requests
+update_fields
+[2023-12-19 15:07:47,095: DEBUG] skip_non_empty_fields node.class_name='телефон'
+[2023-12-19 15:07:47,097: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:07:47,100: DEBUG] skip_non_empty_fields node.class_name='start'
+[2023-12-19 15:07:47,103: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:07:47,103: INFO] Сообщение: "Здравствуйте! Это ЖКХ бот, здесь вы можете
+
+❓ отправить заявку о проблеме в управляющую компанию
+❓ передать показания счетчиков
+
+Для этого напишите вашу проблему или выберите тип проблемы через кнопки"
+[2023-12-19 15:08:10,095: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:08:10,096: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:08:10,119: INFO] Получение контакта пользователя 480752336
+Traceback (most recent call last):
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 828, in <module>
+    bot = Bot()
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 110, in __init__
+    bot_config.bot.polling(none_stop=True, interval=0)
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 1043, in polling
+    self.__threaded_polling(non_stop=non_stop, interval=interval, timeout=timeout, long_polling_timeout=long_polling_timeout,
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 1118, in __threaded_polling
+    raise e
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 1074, in __threaded_polling
+    self.worker_pool.raise_exceptions()
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/util.py", line 147, in raise_exceptions
+    raise self.exception_info
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/util.py", line 90, in run
+    task(*args, **kwargs)
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 6801, in _run_middlewares_and_handler
+    result = handler['function'](message)
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 52, in command_start_handle
+    self.command_start(message)
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 696, in command_start
+    get_phone_number(message)
+  File "/home/chatbot/code/chatbot/src/bot/libs/quick_commands.py", line 36, in get_phone_number
+    key = types.KeyboardButton(Buttons.get_contact.value, request_contact=True)
+NameError: name 'Buttons' is not defined
+Установка соединения с Кроликом
+Успешное соединение с Кроликом
+[2023-12-19 15:08:35,889: INFO] Started bot
+[2023-12-19 15:08:39,223: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:08:39,223: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:08:39,263: INFO] Получение контакта пользователя 480752336
+[2023-12-19 15:08:45,992: INFO] Получение информации о пользователе 480752336 в РосКвартале (get_user_info)
+[2023-12-19 15:08:45,992: INFO] Запрос валиден.
+[2023-12-19 15:08:57,280: INFO] Введена команда /start пользователем 480752336
+[2023-12-19 15:08:57,280: INFO] Добавление пользователя 480752336 в БД
+[2023-12-19 15:08:57,288: INFO] Заполнение информациио пользователе из БД в tbl_requests
+update_fields
+[2023-12-19 15:08:57,307: DEBUG] skip_non_empty_fields node.class_name='телефон'
+[2023-12-19 15:08:57,316: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:08:57,328: DEBUG] skip_non_empty_fields node.class_name='start'
+[2023-12-19 15:08:57,332: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:08:57,332: INFO] Сообщение: "Здравствуйте! Это ЖКХ бот, здесь вы можете
+
+❓ отправить заявку о проблеме в управляющую компанию
+❓ передать показания счетчиков
+
+Для этого напишите вашу проблему или выберите тип проблемы через кнопки"
+[2023-12-19 15:09:00,268: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:00,268: INFO] Сообщение: "Отправить заявку о проблеме"
+[2023-12-19 15:09:00,275: INFO] Данные прошли проверку
+[2023-12-19 15:09:00,275: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:00,295: DEBUG] skip_non_empty_fields node.class_name='Отправить заявку о проблеме'
+[2023-12-19 15:09:00,295: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:00,295: INFO] Сообщение: "Выберете тип проблемы"
+[2023-12-19 15:09:02,108: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:02,108: INFO] Сообщение: "Сантехника"
+[2023-12-19 15:09:02,120: INFO] Данные прошли проверку
+[2023-12-19 15:09:02,121: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:02,156: DEBUG] skip_non_empty_fields node.class_name='Сантехника'
+[2023-12-19 15:09:02,156: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:02,156: INFO] Сообщение: "Выберете тип проблемы"
+[2023-12-19 15:09:03,462: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:03,462: INFO] Сообщение: "ХВС"
+[2023-12-19 15:09:03,474: INFO] Данные прошли проверку
+[2023-12-19 15:09:03,493: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:03,496: DEBUG] skip_non_empty_fields node.class_name='ХВС'
+[2023-12-19 15:09:03,497: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:03,497: INFO] Сообщение: "Опишите вашу проблему:"
+[2023-12-19 15:09:14,639: INFO] Обработка сообщения от пользователя 480752336 в message_handeler
+[2023-12-19 15:09:14,639: INFO] Сообщение: "f"
+[2023-12-19 15:09:14,642: INFO] Данные прошли проверку
+parent_node=Node(id=14, class_name=ХВС buttons=[], db_field_name=subclass, class_number=None)
+tmp_node=Node(id=14, class_name=ХВС buttons=[], db_field_name=subclass, class_number=None)
+[2023-12-19 15:09:14,662: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:14,662: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 15:09:14,668: DEBUG] skip_non_empty_fields node.class_name='address'
+[2023-12-19 15:09:14,670: DEBUG] Обработка нажатия на кнопку пользователем 480752336 в button_handler
+[2023-12-19 15:09:14,675: DEBUG] skip_non_empty_fields node.class_name='город'
+[2023-12-19 15:09:14,677: DEBUG] Выбор адреса пользователем 480752336
+choose_address_verification_answer
+[2023-12-19 15:09:16,557: INFO] Отправленно сообщение пользователю 480752336
+[2023-12-19 15:09:16,557: INFO] Сообщение: "Выбран адрес 8"
+[2023-12-19 15:09:17,166: INFO] Проверка адреса в РосКвартале для пользователя 480752336 (check_address)
+[2023-12-19 15:09:17,171: INFO] Запрос валиден.
+update_fields
+request_fields={'city': 'г Курск', 'text': ' f', 'street': 'ул Дейнеки', 'building': '9', 'subclass': 'f', 'apartment': '12', 'last_name': 'потапова', 'first_name': 'екатерина', 'id_homedata': 53, 'middle_name': 'михайловна', 'phone_number': '+79004605605', 'id_house': 12075, 'id_premise': 154397, 'is_residential': True, 'is_active': True}
+[2023-12-19 15:09:18,451: INFO] Адрес валиден
+[2023-12-19 15:09:18,451: INFO] Добавление пользователя 480752336 к адресу в РосКвартале (add_declarant)
+[2023-12-19 15:09:18,453: INFO] Запрос валиден.
+[2023-12-19 15:09:19,244: INFO] Пользователь 480752336 добавлен к адресу id_house=12075
+get_all_request_fields
+[2023-12-19 15:09:19,246: INFO] Подтверждение заявки класса 3 у пользователя 480752336
+[2023-12-19 15:09:21,866: INFO] Пользователь подтвердил правильность заполнения полей заявки
+[2023-12-19 15:09:21,866: INFO] Подтверждение отправки заявки пользователем 480752336
+[2023-12-19 15:09:23,448: INFO] Пользователь 480752336 подтвердил отправку заявки
+[2023-12-19 15:09:23,448: INFO] Начало сценария отправки запроса в РК модуль. Пользователь 480752336
+get_all_request_fields
+[2023-12-19 15:09:23,461: INFO] Поиск id_homedata в БД
+[2023-12-19 15:09:23,487: INFO] Обновлены данные пользователя 480752336
+get_all_request_fields
+[2023-12-19 15:09:23,489: INFO] Запрос валиден.
+[2023-12-19 15:09:24,972: INFO] Заявка 11863, отправлена в РосКвартал от пользователя 480752336
+[2023-12-19 16:21:06,467: INFO] Введена команда /start пользователем 237696173
+[2023-12-19 16:21:06,467: INFO] Добавление пользователя 237696173 в БД
+[2023-12-19 16:21:06,491: INFO] Заполнение информациио пользователе из БД в tbl_requests
+update_fields
+[2023-12-19 16:21:06,510: DEBUG] skip_non_empty_fields node.class_name='телефон'
+[2023-12-19 16:21:06,512: DEBUG] Обработка нажатия на кнопку пользователем 237696173 в button_handler
+[2023-12-19 16:21:06,521: DEBUG] skip_non_empty_fields node.class_name='фамилия'
+[2023-12-19 16:21:06,523: INFO] Отправленно сообщение пользователю 237696173
+[2023-12-19 16:21:06,523: INFO] Сообщение: "Укажите вашу фамилию"
+[2023-12-19 16:21:23,650: INFO] Обработка сообщения от пользователя 237696173 в message_handeler
+[2023-12-19 16:21:23,650: INFO] Сообщение: "Смирнов"
+[2023-12-19 16:21:23,654: INFO] Данные прошли проверку
+parent_node=Node(id=2, class_name=фамилия buttons=[], db_field_name=last_name, class_number=None)
+tmp_node=Node(id=2, class_name=фамилия buttons=[], db_field_name=last_name, class_number=None)
+[2023-12-19 16:21:23,672: DEBUG] Обработка нажатия на кнопку пользователем 237696173 в button_handler
+[2023-12-19 16:21:23,675: DEBUG] skip_non_empty_fields node.class_name='имя'
+[2023-12-19 16:21:23,676: INFO] Отправленно сообщение пользователю 237696173
+[2023-12-19 16:21:23,676: INFO] Сообщение: "Укажите ваше имя"
+[2023-12-19 16:21:27,229: INFO] Обработка сообщения от пользователя 237696173 в message_handeler
+[2023-12-19 16:21:27,229: INFO] Сообщение: "Николай"
+[2023-12-19 16:21:27,234: INFO] Данные прошли проверку
+parent_node=Node(id=3, class_name=имя buttons=[], db_field_name=first_name, class_number=None)
+tmp_node=Node(id=3, class_name=имя buttons=[], db_field_name=first_name, class_number=None)
+[2023-12-19 16:21:27,250: DEBUG] Обработка нажатия на кнопку пользователем 237696173 в button_handler
+[2023-12-19 16:21:27,258: DEBUG] skip_non_empty_fields node.class_name='отчество'
+[2023-12-19 16:21:27,261: INFO] Отправленно сообщение пользователю 237696173
+[2023-12-19 16:21:27,261: INFO] Сообщение: "Укажите ваше отчество"
+[2023-12-19 16:21:30,772: INFO] Обработка сообщения от пользователя 237696173 в message_handeler
+[2023-12-19 16:21:30,772: INFO] Сообщение: "Васильевич"
+[2023-12-19 16:21:30,777: INFO] Данные прошли проверку
+parent_node=Node(id=4, class_name=отчество buttons=[], db_field_name=middle_name, class_number=None)
+tmp_node=Node(id=4, class_name=отчество buttons=[], db_field_name=middle_name, class_number=None)
+[2023-12-19 16:21:30,793: DEBUG] Обработка нажатия на кнопку пользователем 237696173 в button_handler
+[2023-12-19 16:21:30,793: DEBUG] Переход к следующему сценарию в next_sheme
+[2023-12-19 16:21:30,796: DEBUG] skip_non_empty_fields node.class_name='start'
+[2023-12-19 16:21:30,799: INFO] Отправленно сообщение пользователю 237696173
+[2023-12-19 16:21:30,799: INFO] Сообщение: "Здравствуйте! Это ЖКХ бот, здесь вы можете
+
+❓ отправить заявку о проблеме в управляющую компанию
+❓ передать показания счетчиков
+
+Для этого напишите вашу проблему или выберите тип проблемы через кнопки"
+[2023-12-19 16:21:58,554: INFO] Обработка сообщения от пользователя 237696173 в message_handeler
+[2023-12-19 16:21:58,554: INFO] Сообщение: "течёт батарея на кухне"
+[2023-12-19 16:21:58,564: INFO] Данные прошли проверку
+parent_node=Node(id=5, class_name=start buttons={'Отправить заявку о проблеме': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS AND TEXT', 'node_type': 'INTERMEDIAT', 'buttons': {'Благоустройство': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 0, 'rk_name': 'Благоустройство', 'buttons': {'Вывоз растительных отходов': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Вывоз растительных отходов'}, 'Покос растительности': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Покос растительности'}, 'Уборка': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Уборка двора'}, 'Другое': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Другое'}}}, 'Сантехника': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 3, 'rk_name': 'Сантехника', 'buttons': {'Засор': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Засор'}, 'ХВС': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'ХВС'}, 'ГВС': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'ГВС'}, 'Отопление (сантехника)': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Отопление'}, 'Течь': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Течь'}, 'Другое': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Другое'}}}, 'Водоснабжение и теплоснабжение': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 4, 'rk_name': 'Водоснабжение и теплоснабжение', 'buttons': {'Демонтаж (водоснабжение и теплоснабжение)': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Демонтаж труб водопровода, канализации'}, 'Замена смесителя': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Замена смесителя в ванной'}, 'Замена счетчика': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Замена счётчика водяного (стандарт) ХВС, ГВС'}, 'Установка счетчика': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Установка счетчика ХВС. ГВС'}, 'Прочистка канализации': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Прочистка внутренней канализации'}, 'Другое': {'text': 'Опишите вашу проблему:', 'rk_name': 'Прочистка унитаза', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass'}}}, 'Диагностика неисправности': {'text': 'Опишите вашу проблему:', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'node_type': 'END', 'class_number': 7, 'subclass_name': 'Выход по заявке для диагностики неисправности (без ремонта)', 'rk_name': 'Диагностика неисправности', 'buttons': []}, 'Электрика': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 2, 'rk_name': 'Электрика', 'buttons': {'Замена и установка': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Замена/установка элементов системы электроснабжения'}, 'Проверка электроснабжения': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Проверка работы системы электроснабжения'}, 'Восстановление электроснабжения': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Восстановление работы электроснабжения'}, 'Другое': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Замена/установка элементов системы электроснабжения'}}}, 'Элекстроснабжение. Монтажные работы': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 8, 'rk_name': 'ЭЛЕКТРОСНАБЖЕНИЕ. МОНТАЖНЫЕ РАБОТЫ', 'buttons': {'Сверление отверстий': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Сверление отверстий до 16 мм'}, 'Установка (элекстроснабжение)': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Установка розетки накладной (с монтажом)'}, 'Прокладка кабеля': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Прокладка кабеля сечением до 4 мм2'}, 'Другое': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Установка электросчетчика (5-60А однофазный)'}}}, 'Отключение стояка ХВС, ГВС, отопления': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 9, 'rk_name': 'ОТКЛЮЧЕНИЕ (СБРОС) СТОЯКА ХВС, ГВС, ОТОПЛЕНИЯ', 'buttons': {'ГВС': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'ГВС (5-ти этажный дом)'}, 'ХВС': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'ХВС (5-ти этажный дом)'}, 'Отопление': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Отопления (5-ти этажный дом)'}}}, 'Строистельство': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 10, 'rk_name': 'Строистельство', 'buttons': {'Двери': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Двери'}, 'Стены': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Стены'}, 'Подъезд': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Подъезд'}, 'Подвал': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Подвал'}, 'Другое': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Окна'}}}, 'Кровля': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 11, 'rk_name': 'Кровля', 'buttons': {'Повреждение водостока': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Повреждение водостока'}, 'Протечка кровли': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Протечка кровли'}, 'Ремонт элементов кровли': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Ремонт элементов кровли'}, 'Другое': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Другое'}}}, 'Разное': {'text': 'Выберете тип проблемы', 'input_type': 'BUTTOMS', 'node_type': 'INTERMEDIAT', 'class_number': 1, 'rk_name': 'РАЗНОЕ', 'buttons': {'Газ': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Газ'}, 'Дератизация': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Дератизация'}, 'Домофон': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Домофон'}, 'Завоз материалов': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Завоз материалов'}, 'Лифт': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Лифт'}, 'Другое': {'text': 'Опишите вашу проблему:', 'buttons': [], 'node_type': 'END', 'input_type': 'TEXT', 'db_field_name': 'subclass', 'rk_name': 'Другое'}}}}}, 'Передача показаний': {'text': 'Ввод показаний по счетчикам', 'class_number': 5, 'node_type': 'SKIP', 'buttons': {'question_counters_1': {'text': 'Введите показания по тарифу 1:', 'buttons': [], 'node_type': 'INTERMEDIAT', 'class_number': 5, 'input_type': 'count', 'db_field_name': 'counter_1'}, 'question_counters_2': {'text': 'Введите показания по тарифу 2:', 'buttons': [], 'node_type': 'INTERMEDIAT', 'class_number': 5, 'input_type': 'counter_2', 'db_field_name': 'counter_2'}, 'question_counters_3': {'text': 'Введите показания по тарифу 3:', 'buttons': [], 'node_type': 'END', 'class_number': 5, 'input_type': 'counter_3', 'db_field_name': 'counter_3'}}}}, db_field_name=None, class_number=None)
+[2023-12-19 16:21:58,567: DEBUG] Обработка текстового сообщения от пользователя 237696173 в text_handler
+[2023-12-19 16:21:58,585: DEBUG] Отправка на нейросетевую обработку сообщения от пользователя 237696173
+[2023-12-19 16:21:58,585: DEBUG] Сообщение: "течёт батарея на кухне"
+Traceback (most recent call last):
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 828, in <module>
+    bot = Bot()
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 110, in __init__
+    bot_config.bot.polling(none_stop=True, interval=0)
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 1043, in polling
+    self.__threaded_polling(non_stop=non_stop, interval=interval, timeout=timeout, long_polling_timeout=long_polling_timeout,
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 1118, in __threaded_polling
+    raise e
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 1074, in __threaded_polling
+    self.worker_pool.raise_exceptions()
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/util.py", line 147, in raise_exceptions
+    raise self.exception_info
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/util.py", line 90, in run
+    task(*args, **kwargs)
+  File "/home/chatbot/.local/lib/python3.10/site-packages/telebot/__init__.py", line 6801, in _run_middlewares_and_handler
+    result = handler['function'](message)
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 73, in text_message_handeler
+    self.message_handeler(message)
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 236, in message_handeler
+    raise e
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 202, in message_handeler
+    self.text_handler(message, last_button_id, cur_cnt_buttons_on_kb)
+  File "/home/chatbot/code/chatbot/src/bot/bot.py", line 262, in text_handler
+    neural_handler(message)
+  File "/home/chatbot/code/chatbot/src/bot/libs/neural_handler.py", line 35, in neural_handler
+    bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
+  File "/home/chatbot/code/chatbot/src/bot/rabbitmq.py", line 199, in publish_data
+    self.channel.basic_publish(exchange=exchange_name,
+  File "/home/chatbot/.local/lib/python3.10/site-packages/pika/adapters/blocking_connection.py", line 2259, in basic_publish
+    self._impl.basic_publish(
+  File "/home/chatbot/.local/lib/python3.10/site-packages/pika/channel.py", line 423, in basic_publish
+    self._raise_if_not_open()
+  File "/home/chatbot/.local/lib/python3.10/site-packages/pika/channel.py", line 1403, in _raise_if_not_open
+    raise exceptions.ChannelWrongStateError('Channel is closed.')
+pika.exceptions.ChannelWrongStateError: Channel is closed.
