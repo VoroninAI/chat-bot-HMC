@@ -2,7 +2,7 @@
     "user_names":{
         "counter_type" : "Счетчик",
         "type_description": "Тип",
-        "name": "Название",
+        "name": "Название счетчика",
         "location" : "Расположение",
         "current_value": "Показания",
         "count" : "Показания",
