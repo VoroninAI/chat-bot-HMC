@@ -50,30 +50,30 @@ class RabbitMQ:
         credentials = pika.PlainCredentials(self.config("RMQ_USER"), self.config("RMQ_PWD"))
         is_secure = bool(int(self.config("TLS_SECURE")))
 
-        if is_secure:
-            context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
-            context.verify_mode = ssl.CERT_REQUIRED
-            context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 
-                                    self.TLS_DIR + "/client_chatbot_key.pem")
+        # if is_secure:
+        #     context = ssl.create_default_context(cafile=self.TLS_DIR + "/ca_certificate.pem")
+        #     context.verify_mode = ssl.CERT_REQUIRED
+        #     context.load_cert_chain(self.TLS_DIR + "/client_chatbot_certificate.pem", 
+        #                             self.TLS_DIR + "/client_chatbot_key.pem")
             
-            ssl_options = pika.SSLOptions(context, self.config("TLS_CN"))
+        #     ssl_options = pika.SSLOptions(context, self.config("TLS_CN"))
             
-            return pika.ConnectionParameters(
-                heartbeat=self.hb_timeout,
-                blocked_connection_timeout=self.bc_timeout,
-                port=self.config("RMQ_TLS_PORT"),
-                host=self.config("RMQ_HOST"),
-                ssl_options=ssl_options,
-                virtual_host=self.config("RMQ_VHOST"),
-                credentials=credentials)
-        else:
-            return pika.ConnectionParameters(
-                heartbeat=self.hb_timeout,
-                blocked_connection_timeout=self.bc_timeout,
-                port=self.config("RMQ_TCP_PORT"),
-                host=self.config("RMQ_HOST"),
-                virtual_host=self.config("RMQ_VHOST"),
-                credentials=credentials)
+        #     return pika.ConnectionParameters(
+        #         heartbeat=self.hb_timeout,
+        #         blocked_connection_timeout=self.bc_timeout,
+        #         port=self.config("RMQ_TLS_PORT"),
+        #         host=self.config("RMQ_HOST"),
+        #         ssl_options=ssl_options,
+        #         virtual_host=self.config("RMQ_VHOST"),
+        #         credentials=credentials)
+        # else:
+        return pika.ConnectionParameters(
+            heartbeat=self.hb_timeout,
+            blocked_connection_timeout=self.bc_timeout,
+            port=self.config("RMQ_TCP_PORT"),
+            host=self.config("RMQ_HOST"),
+            virtual_host=self.config("RMQ_VHOST"),
+            credentials=credentials)
 
 
     def prepare_rabbitmq_structure(self) -> tuple[int, str]:
