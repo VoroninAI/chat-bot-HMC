@@ -19,8 +19,13 @@ class Pipeline(LoggingHandler):
         # logger for neuro module
         LoggingHandler.__init__(self)
 
+        # Выставление таймаута для получения нового 
+        # запроса после окончания обработки текущего
+        self.timeout = 3
+
         # rabbitmq interaction
         self.rabbitmq = RabbitMQ()
+        # self.try_to_establish_rabbitmq_connect()
         
         # NER + classification
         self.classificator = Classificator()
@@ -28,10 +33,6 @@ class Pipeline(LoggingHandler):
 
         self.validator = Validator()
         print("Validator ready!")
-
-        # Выставление таймаута для получения нового 
-        # запроса после окончания обработки текущего
-        self.timeout = 3
 
         # possible cmds
         self.req_cmds = {

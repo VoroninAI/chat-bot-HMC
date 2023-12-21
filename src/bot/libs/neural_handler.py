@@ -7,6 +7,19 @@ import hashlib
 from libs import logger
 from pika.exceptions import ChannelWrongStateError,AMQPChannelError, ChannelClosed, ChannelError, ConnectionBlockedTimeout, StreamLostError, AMQPConnectionError, ConnectionClosed
 
+def publish(requests):
+    for cur_request in requests:
+        conn_err = True
+        while conn_err:
+            try:
+                bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
+                    bot_config.rmq.NN_REQUEST_K_NAME, json.dumps(cur_request))
+                conn_err = False
+            except (ChannelWrongStateError,AMQPChannelError, ChannelClosed, ChannelError, 
+                ConnectionClosed, ConnectionBlockedTimeout, StreamLostError, AMQPConnectionError) as e:
+                bot_config.rmq.disconnect()
+                bot_config.rmq.try_to_establish_rabbitmq_connect()
+
 def neural_handler(message) -> None:
     """Интеллектуальная обработка текста.
     Отправка текста на классификацию и извлечение именнованных сущностей.
@@ -32,17 +45,7 @@ def neural_handler(message) -> None:
     requests.append(cls_request)
 
     # Отправка сформированных запросов в нейросетевой модуль
-    for cur_request in requests:
-        conn_err = True
-        while conn_err:
-            try:
-                bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
-                    bot_config.rmq.NN_REQUEST_K_NAME, json.dumps(cur_request))
-                conn_err = False
-            except (ChannelWrongStateError,AMQPChannelError, ChannelClosed, ChannelError, 
-                ConnectionClosed, ConnectionBlockedTimeout, StreamLostError, AMQPConnectionError) as e:
-                bot_config.rmq.disconnect()
-                bot_config.rmq.try_to_establish_rabbitmq_connect()
+    publish(requests)
 
     logger.debug("Сообщения успешно отправлены на нейросетевую обработку")
     logger.debug("Ожидание результатов нейросетевой обработки")
@@ -97,6 +100,7 @@ def neural_handler(message) -> None:
             bot_config.rmq.disconnect()
             bot_config.rmq.try_to_establish_rabbitmq_connect()
             logger.warning("Соединение с RabbitMQ-сервисом восстановлено")
+            publish(requests)
 
     logger.debug("Результаты нейросетевой обработки получены")
 
