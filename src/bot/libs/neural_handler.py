@@ -5,6 +5,7 @@ from db.crud import tbl_requests
 import random
 import hashlib
 from libs import logger
+from pika.exceptions import ChannelWrongStateError,AMQPChannelError, ChannelClosed, ChannelError, ConnectionBlockedTimeout, StreamLostError, AMQPConnectionError, ConnectionClosed
 
 def neural_handler(message) -> None:
     """Интеллектуальная обработка текста.
@@ -32,50 +33,72 @@ def neural_handler(message) -> None:
 
     # Отправка сформированных запросов в нейросетевой модуль
     for cur_request in requests:
-        bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
-                            bot_config.rmq.NN_REQUEST_K_NAME,
-                            json.dumps(cur_request))
-    
+        conn_err = True
+        while conn_err:
+            try:
+                bot_config.rmq.publish_data(bot_config.rmq.REQUEST_E_NAME,
+                    bot_config.rmq.NN_REQUEST_K_NAME, json.dumps(cur_request))
+                conn_err = False
+            except (ChannelWrongStateError,AMQPChannelError, ChannelClosed, ChannelError, 
+                ConnectionClosed, ConnectionBlockedTimeout, StreamLostError, AMQPConnectionError) as e:
+                bot_config.rmq.disconnect()
+                bot_config.rmq.try_to_establish_rabbitmq_connect()
+
+    logger.debug("Сообщения успешно отправлены на нейросетевую обработку")
+    logger.debug("Ожидание результатов нейросетевой обработки")
+
     # Получение ответов сформированные запросы
     waiting_tickets = list(map(lambda v: v['ticket_id'], requests))
     responses = []
-
-    for method, properties, body in bot_config.rmq.channel.consume(
-        bot_config.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
-
-        # Валидация 1: получен json-ответ
-        formated_body = None
+    conn_err = True
+    while conn_err:    
         try:
-            formated_body = json.loads(body.decode('utf-8'))
-            if type(formated_body) is not dict:
-                raise TypeError
-        except (json.JSONDecodeError, TypeError) as e:
-            bot_config.rmq.acknowledge(method, 'nack', 
+            for method, properties, body in bot_config.rmq.channel.consume(
+                bot_config.rmq.RESPONSE_Q_NAME, auto_ack=False, exclusive=True):
+                logger.debug("Получено сообщение")
+
+                # Валидация 1: получен json-ответ
+                formated_body = None
+                try:
+                    formated_body = json.loads(body.decode('utf-8'))
+                    if type(formated_body) is not dict:
+                        raise TypeError
+                except (json.JSONDecodeError, TypeError) as e:
+                    bot_config.rmq.acknowledge(method, 'nack', 
                                         {'multiple':False, 'requeue':False})
-            continue
+                    continue
 
-        # Валидация 2: в ответе присутствуют все обязательные поля
-        expected_keys = set(['ticket_id', 'service', 'cmd', 'params'])
-        if len(expected_keys.difference(set(formated_body.keys()))) > 0:
-            bot_config.rmq.acknowledge(method, 'nack', 
+                # Валидация 2: в ответе присутствуют все обязательные поля
+                expected_keys = set(['ticket_id', 'service', 'cmd', 'params'])
+                if len(expected_keys.difference(set(formated_body.keys()))) > 0:
+                    bot_config.rmq.acknowledge(method, 'nack', 
                                         {'multiple':False, 'requeue':False})
-            continue
+                    continue
 
-        # Валидация 3: в ответе указан ожидаемый тикет
-        if formated_body['ticket_id'] not in waiting_tickets:
-            bot_config.rmq.acknowledge(method, 'nack', 
+                # Валидация 3: в ответе указан ожидаемый тикет
+                if formated_body['ticket_id'] not in waiting_tickets:
+                    bot_config.rmq.acknowledge(method, 'nack', 
                                         {'multiple':False, 'requeue':False})
-            continue
+                    continue
 
-        # Сохраняем валидный ответ
-        bot_config.rmq.acknowledge(method, 'ack')
-        responses.append(formated_body)
-        waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'],
-                                    waiting_tickets))
+                # Сохраняем валидный ответ
+                bot_config.rmq.acknowledge(method, 'ack')
+                responses.append(formated_body)
+                waiting_tickets = list(filter(lambda v: not v == formated_body['ticket_id'], waiting_tickets))
 
-        if not len(waiting_tickets):
-            bot_config.rmq.channel.stop_consuming()
-            break
+                if not len(waiting_tickets):
+                    bot_config.rmq.channel.stop_consuming()
+                    break
+
+            conn_err = False
+        except (ChannelWrongStateError,AMQPChannelError, ChannelClosed, ChannelError, 
+                ConnectionClosed, ConnectionBlockedTimeout, StreamLostError, AMQPConnectionError) as e:
+            logger.error("Потеря соединения с RabbitMQ-сервисом")
+            bot_config.rmq.disconnect()
+            bot_config.rmq.try_to_establish_rabbitmq_connect()
+            logger.warning("Соединение с RabbitMQ-сервисом восстановлено")
+
+    logger.debug("Результаты нейросетевой обработки получены")
 
     # Обработка ответа
     ner = {}

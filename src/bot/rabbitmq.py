@@ -2,7 +2,15 @@ from pathlib import Path
 from decouple import Config, RepositoryEnv
 import pika
 from pika.exchange_type import ExchangeType
-from pika.exceptions import AMQPConnectionError, ConnectionClosed, UnroutableError, StreamLostError
+from pika.exceptions import (
+    AMQPConnectionError,
+    ConnectionClosed, 
+    UnroutableError,
+    StreamLostError,
+    ChannelWrongStateError,
+    ConnectionWrongStateError,
+    ChannelClosed
+)
 import ssl
 from pathlib import Path
 import time
@@ -201,8 +209,9 @@ class RabbitMQ:
                                        properties=pika.BasicProperties(
                                            delivery_mode=pika.spec.PERSISTENT_DELIVERY_MODE),
                                        body=data)
-        except (AMQPConnectionError, ConnectionClosed, 
-                UnroutableError, StreamLostError) as e:
+        except (ChannelWrongStateError, ConnectionClosed, AMQPConnectionError,
+                UnroutableError, StreamLostError, ConnectionWrongStateError,
+                ChannelClosed) as e:
             ret_status, msg = -1, str(e)
         
         return (ret_status, msg)

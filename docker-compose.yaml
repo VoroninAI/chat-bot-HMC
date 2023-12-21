@@ -17,6 +17,9 @@ services:
       - 5672:5672
       - 5671:5671
       - 15672:15672
+    volumes:
+      - ./rabbitmq_create_user.sh:/rabbitmq_create_user.sh
+    command: bash /rabbitmq_create_user.sh
 
   bot:
     container_name: bot
