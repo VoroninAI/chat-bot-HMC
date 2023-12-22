@@ -862,7 +862,7 @@ class Bot:
         counter['tariff_type'] = tariff_type
         tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
-        print(counter['tariff_type'])
+        # print(counter['tariff_type'])
         if counter['tariff_type'] == 1:
             node = bot_config.graph.get_node_by_name('question_counters_1')
             node.text = 'Введите показания:'
