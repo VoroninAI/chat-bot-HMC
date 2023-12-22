@@ -49,68 +49,123 @@ class Bot:
         logger.info('Started bot')
         @bot_config.bot.message_handler(commands=['start'])
         def command_start_handle(message: dict) -> None:
-            self.command_start(message)
+            try:
+                self.command_start(message)
+            except Exception as e:
+                bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
+                logger.error(str(e))
         
         @bot_config.bot.message_handler(commands=['about_company'])
         def command_about_company_handle(message: dict) -> None:
-            command_about_company(message)
+            try:
+                command_about_company(message)
+            except Exception as e:
+                bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.message_handler(commands=['help'])
         def command_help_handle(message: dict) -> None:
-            command_help(message)
+            try:
+                command_help(message)
+            except Exception as e:
+                bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.message_handler(commands=['cancel'])
         def cancel_handle(message: dict) -> None:
-            self.cancel_verification_form(message)
+            try:
+                self.cancel_verification_form(message)
+            except Exception as e:
+                bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.message_handler(content_types=['contact'])
         def contact_handle(message):
-            self.contact_handler(message)
-            return
+            try:
+                self.contact_handler(message)
+            except Exception as e:
+                bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.message_handler(content_types=['text'])
         def text_message_handeler(message: dict) -> None:
-            self.message_handeler(message)
+            try:
+                self.message_handeler(message)
+            except Exception as e:
+                bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('do_choice_') \
                                                or call.data == 'other_addr' or call.data == 'del_addr')
         def choose_address_verification_answer_handler(call)-> None:
-            choose_address_verification_answer(call)
+            try:
+                choose_address_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('do_del_'))
         def delete_address_verification_answer_handler(call)-> None:
-            delete_address_verification_answer(call)
+            try:
+                delete_address_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['cancel_yes','cancel_no'])
         def cancel_verification_answer_handler(call) -> None:
-            self.cancel_verification_answer(call)
+            try:
+                self.cancel_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
         
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['class_yes','class_no'])
         def class_verification_answer_handler(call) -> None:
-            self.class_verification_answer(call)
+            try:
+                self.class_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('counters_'))
         def counter_verification_answer_handler(call)-> None:
-            self.counters_verification_answer(call)
+            try:
+                self.counters_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['correct_yes','correct_no'])
         def check_request_verification_answer_handler(call) -> None:
-            check_request_verification_answer(call)
+            try:
+                check_request_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data in ['confirm_yes','confirm_no'])
         def request_confirm__verification_answer_handler(call) -> None:
-            send_request_verification_answer(call)
+            try:
+                send_request_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
 
         @bot_config.bot.callback_query_handler(func=lambda call: call.data.startswith('edit_field_'))
         def edit_request_field_verification_answer_handler(call)-> None:
-            edit_request_field_verification_answer(call)
+            try:
+                edit_request_field_verification_answer(call)
+            except Exception as e:
+                bot_config.bot.send_message(call.message.chat.id, Messages.bot_error.value)
+                logger.error(str(e))
 
-        # while True:
-        #     try:
-        bot_config.bot.polling(none_stop=True, interval=0)
-            # except Exception as e:
-            #     logger.critical('Критическая ошибка, рестартую бота')
-            #     logger.critical(str(e))
+        while True:
+            try:
+                bot_config.bot.polling(none_stop=True, interval=0)
+            except Exception as e:
+                logger.critical('Критическая ошибка, рестартую бота')
+                logger.critical(str(e))
 
 
     def message_handeler(self, message: dict) -> None:
@@ -233,7 +288,7 @@ class Bot:
         except Exception as e:
             bot_config.bot.send_message(message.from_user.id, Messages.bot_error.value)
             # TODO: завершение заявки
-            raise e
+            # raise e
 
 
     def text_handler(self, message, last_button_id, cur_cnt_buttons_on_kb) -> None:
