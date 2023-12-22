@@ -10,6 +10,16 @@ services:
       POSTGRES_PASSWORD: postgres
     image: postgres
 
+  rabbitmq:
+    container_name: rabbitmq
+    image: rabbitmq:v5
+    ports:
+      - 5672:5672
+      - 5671:5671
+      - 15672:15672
+    # volumes:
+      # - ./rabbitmq_create_user.sh:/rabbitmq_create_user.sh
+    # command: bash /rabbitmq_create_user.sh
 
   bot:
     container_name: bot
@@ -49,13 +59,10 @@ services:
       HB_TIMEOUT: 0
       BC_TIMEOUT: 300
     volumes:
-      # - ./src/bot:/app
-      - ../.tls/:/app/.tls
+      - ./src/neuro_module/.tls/:/app/.tls
       - ../nn_models/:/app/models/
-      # - ./src/neuro_module/models/:/app/models/ # deprecated
       - ./src/rabbitmq_utils:/rabbitmq_utils
-      - ../.env:/app/.env
-      #- ./src/neuro_module/.env:/app/.env # deprecated
+      - ./src/neuro_module/.env:/app/.env
     stdin_open: true # docker run -i
     tty: true        # docker run -t
     deploy:
