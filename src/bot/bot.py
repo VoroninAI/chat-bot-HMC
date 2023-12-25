@@ -851,15 +851,76 @@ class Bot:
 
             counter['counter_1'] = None
 
+
         counter['counter_2'] = 0.0 if len(mdvalues) < 2 else None
         counter['counter_3'] = 0.0 if len(mdvalues) < 3 else None
 
         tariff_type = 1
+
         for i, val in enumerate(mdvalues):
             counter['prev_counter_' + str(val['tariff_type'])] = val['previos_value']
             tariff_type = max(tariff_type, val['tariff_type'])
 
         counter['tariff_type'] = tariff_type
+
+        #Проверка с предыдущими показаниями для разных тарифов
+        # Сравнение для одно тарифных счетчиков
+        if counter['tariff_type'] == 1:
+
+            if 'previos_value' in mdvalues[0] and mdvalues[0]['previos_value'] is not None and \
+            'counter_1' in request_fields and request_fields['counter_1'] is not None and \
+            request_fields['counter_1'] != '':
+                if float(request_fields['counter_1']) < float(mdvalues[0]['previos_value']):
+
+                    counter['counter_1'] = None
+                else:
+                    counter['counter_1'] = request_fields['counter_1']
+
+        # Сравнение для двух тарифных счетчиков
+        if counter['tariff_type'] == 2:
+            if 'previos_value' in mdvalues[0] and mdvalues[0]['previos_value'] is not None and \
+            'counter_1' in request_fields and request_fields['counter_1'] is not None and \
+            request_fields['counter_1'] != '':
+                if float(request_fields['counter_1']) < float(mdvalues[0]['previos_value']):
+                    counter['counter_1'] = None
+                else:
+                    counter['counter_1'] = request_fields['counter_1']
+
+            if 'previos_value' in mdvalues[1] and mdvalues[1]['previos_value'] is not None and \
+            'counter_2' in request_fields and request_fields['counter_2'] is not None and \
+            request_fields['counter_2'] != '':
+                if float(request_fields['counter_2']) < float(mdvalues[1]['previos_value']):
+                    counter['counter_2'] = None
+                else:
+                    counter['counter_2'] = request_fields['counter_2']
+
+
+        # Сравнение для трех тарифных счетчиков
+        if counter['tariff_type'] == 3:
+            if 'previos_value' in mdvalues[0] and mdvalues[0]['previos_value'] is not None and \
+            'counter_1' in request_fields and request_fields['counter_1'] is not None and \
+            request_fields['counter_1'] != '':
+                if float(request_fields['counter_1']) < float(mdvalues[0]['previos_value']):
+                    counter['counter_1'] = None
+                else:
+                    counter['counter_1'] = request_fields['counter_1']
+
+            if 'previos_value' in mdvalues[1] and mdvalues[1]['previos_value'] is not None and \
+            'counter_2' in request_fields and request_fields['counter_2'] is not None and \
+            request_fields['counter_2'] != '':
+                if float(request_fields['counter_2']) < float(mdvalues[1]['previos_value']):
+                    counter['counter_2'] = None
+                else:
+                    counter['counter_2'] = request_fields['counter_2']
+
+            if 'previos_value' in mdvalues[2] and mdvalues[2]['previos_value'] is not None and \
+            'counter_3' in request_fields and request_fields['counter_3'] is not None and \
+            request_fields['counter_3'] != '':
+                if float(request_fields['counter_3']) < float(mdvalues[2]['previos_value']):
+                    counter['counter_3'] = None
+                else:
+                    counter['counter_3'] = request_fields['counter_3']
+
         tbl_requests.update_fields(bot_config.session, id_chat, counter)
 
         # print(counter['tariff_type'])
